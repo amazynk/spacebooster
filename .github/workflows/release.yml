@@ -1,0 +1,171 @@
+name: Release
+
+# Push a tag vX.Y.Z (matching the version in Cargo.toml) to build the Mac disk image, signed
+# with the Developer ID and notarised by Apple, and open a draft GitHub release with it and
+# its checksum. A manual run builds the image without a release (without the Apple secrets it
+# packs an unsigned one to try) and also the Linux AppImage, .deb and tarball, which are not
+# released yet. The secrets are listed in packaging/macos/ci-sign.sh. The Flatpak and the
+# Windows package are still built by hand with the scripts in packaging/.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        name: Version from Cargo.toml (a tag must match it)
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match Cargo.toml's version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      # A tag is a release: it fails without the Developer ID and notarisation secrets.
+      REQUIRE_SIGNED: ${{ github.ref_type == 'tag' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Check the Apple secrets before the long build
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_APP_IDENTITY: ${{ secrets.APPLE_SIGN_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+        run: packaging/macos/ci-sign.sh --check
+      # No credentials in this step: the build runs every dependency's build script.
+      - name: Build arm64 and x86_64
+        run: |
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --locked -p spacebooster-cli --target "$t"
+          done
+      - name: Spacebooster.app and the disk image (signed, notarised and stapled)
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_APP_IDENTITY: ${{ secrets.APPLE_SIGN_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+        run: packaging/macos/ci-sign.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/Spacebooster-*.dmg
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    if: github.event_name == 'workflow_dispatch'
+    # The oldest supported runner, so the binary runs on glibc 2.35 and newer.
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ARCH: x86_64
+      NO_BUILD: "1"
+      # appimagetool is an AppImage itself, and the runner has no FUSE.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@v2
+      # The app's sound (cpal) builds against ALSA, and its text against fontconfig.
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libfontconfig1-dev
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+      - name: appimagetool
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL -o "$RUNNER_TEMP/bin/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/bin/appimagetool"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build
+        run: cargo build --release --locked -p spacebooster-cli
+      - name: AppImage
+        run: packaging/appimage.sh
+      - name: Tarball
+        run: packaging/tarball.sh && rm dist/*.sha256
+      - name: Debian package
+        run: cargo deb -p spacebooster-cli --no-build --deb-version "$VERSION" -o "dist/spacebooster_${VERSION}_amd64.deb"
+      - name: Run the packaged programs
+        run: |
+          unpacked=$(mktemp -d)
+          dpkg-deb --extract "dist/spacebooster_${VERSION}_amd64.deb" "$unpacked/debian"
+          tar -xzf "dist/spacebooster-$VERSION-linux-$ARCH.tar.gz" -C "$unpacked"
+          chmod +x "dist/Spacebooster-$VERSION-$ARCH.AppImage"
+          for bin in "$unpacked/debian/usr/bin/spacebooster" \
+            "$unpacked/spacebooster-$VERSION-linux-$ARCH/bin/spacebooster" \
+            "dist/Spacebooster-$VERSION-$ARCH.AppImage"; do
+            test "$("$bin" --version)" = "spacebooster $VERSION"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, macos]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        run: cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            --title "Spacebooster $VERSION" dist/*

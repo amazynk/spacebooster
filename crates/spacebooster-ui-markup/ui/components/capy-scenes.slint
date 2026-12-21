@@ -1,0 +1,261 @@
+// Capy around the app (prototype/onboarding.html, "Capy around the app"): small scenes for the
+// moments that are otherwise empty or worth a cheer. Each is a Mascot with a prop and a little
+// motion. Idle loops (on empty screens) play for a while, then come to rest, so an empty screen
+// left open doesn't keep the window redrawing.
+
+import { Theme } from "../theme.slint";
+import { Ui } from "../state.slint";
+import { Mascot } from "mascot.slint";
+
+// The clock for a scene: milliseconds since it appeared, while it's live.
+component Scene inherits Rectangle {
+    // How long an idle loop plays before it rests (0: as long as it's shown).
+    in property <duration> rest-after: 15s;
+    out property <bool> live: !Theme.reduce-motion;
+    out property <float> ms: root.live ? (animation-tick() - root.t0) / 1ms : 0;
+    property <duration> t0;
+    init => { root.t0 = animation-tick(); }
+    Timer {
+        interval: root.rest-after;
+        running: root.rest-after > 0ms && root.live;
+        triggered => {
+            self.running = false;
+            root.live = false;
+        }
+    }
+}
+
+// A four-point twinkle.
+component Twinkle inherits Path {
+    width: 16px;
+    height: 16px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M12 1c.8 5.4 3.6 8.2 11 11-7.4 2.8-10.2 5.6-11 11-.8-5.4-3.6-8.2-11-11 7.4-2.8 10.2-5.6 11-11z";
+    fill: Theme.gold;
+}
+
+// Scanning: Capy floats while the disc spins.
+export component ScanCapy inherits Scene {
+    in property <length> size: 150px;
+    rest-after: 0ms;
+    width: capy.width;
+    height: capy.height;
+    capy := Mascot { size: root.size; spin: 140; bob: true; }
+}
+
+// While cleaning: the disc spins and its orange junk shrinks as the run goes.
+export component CleanCapy inherits Scene {
+    rest-after: 0ms;
+    // The same box as LaunchCapy's, so Capy stays put when cleaning turns into the results.
+    width: 130px;
+    height: 124px;
+    capy := Mascot { size: 130px; spin: 140; bob: true; junk: 1 - Math.clamp(Ui.run-fraction, 0, 1); }
+}
+
+// Spotless: the orange junk slice clears into green, then a burst of sparkles.
+export component SpotlessCapy inherits Scene {
+    rest-after: 6s;
+    property <float> k: root.live ? Math.clamp((root.ms - 500) / 1200, 0, 1) : 1;
+    property <float> gone: 0.5 - 0.5 * Math.cos(root.k * 180deg);
+    property <float> burst: root.live ? Math.clamp((root.ms - 1650) / 900, 0, 1) : 1;
+    width: capy.width;
+    height: capy.height;
+    capy := Mascot { size: 170px; spin: root.live ? 18 : 0; bob: root.live; junk: 1 - root.gone; }
+    for p in [{ x: 0.06, y: 0.34 }, { x: 0.86, y: 0.6 }, { x: 0.64, y: 0.04 }, { x: 0.2, y: 0.78 }]: Twinkle {
+        x: root.width * p.x;
+        y: root.height * p.y;
+        opacity: root.burst <= 0 || root.burst >= 1 ? 0 : root.burst < 0.3 ? root.burst / 0.3 : 1 - (root.burst - 0.3) / 0.7;
+        transform-scale: 0.2 + 1.1 * Math.sin(root.burst * 180deg);
+        transform-rotation: root.burst * 60deg;
+    }
+}
+
+// Clean done: Capy rumbles, launches with both flames, and comes back down to land.
+export component LaunchCapy inherits Scene {
+    rest-after: 8s;
+    property <float> t: root.ms;
+    property <float> rise: Math.clamp((root.t - 350) / 550, 0, 1);
+    property <float> fall: Math.clamp((root.t - 900) / 600, 0, 1);
+    property <float> squash: Math.clamp((root.t - 1500) / 200, 0, 1);
+    property <bool> flying: root.live && root.t < 1500;
+    property <length> lift: !root.live ? 0px
+        : root.t < 350 ? 6px * root.t / 350
+        : root.t < 900 ? 6px - 82px * (1 - Math.pow(1 - root.rise, 3))
+        : root.t < 1500 ? -76px + 76px * root.fall * root.fall
+        : 0px;
+    property <length> jitter: root.live && root.t < 350 ? 2px * Math.sin(root.t * 3.4deg * 20) * (1 - root.t / 350) : 0px;
+    width: 130px;
+    height: 124px;
+    capy := Mascot {
+        x: root.jitter;
+        y: root.lift + 4px * Math.sin(root.squash * 180deg);
+        size: 130px;
+        spin: root.live && root.t < 1700 ? 140 : root.live ? 18 : 0;
+        thrust: root.flying ? 1 : 0;
+        boost: root.flying;
+        bob: root.live && root.t > 1700;
+        transform-scale-y: 1 - 0.07 * Math.sin(root.squash * 180deg);
+    }
+}
+
+// The bag is empty: Capy shakes it upside down and one moth flutters out.
+export component BagEmptyCapy inherits Scene {
+    property <float> p: Math.mod(root.ms, 2400) / 2400;
+    property <angle> shake: !root.live || root.p < 0.4 ? 0deg
+        : root.p < 0.45 ? -14deg * (root.p - 0.4) / 0.05
+        : root.p < 0.52 ? -14deg + 24deg * (root.p - 0.45) / 0.07
+        : root.p < 0.59 ? 10deg - 20deg * (root.p - 0.52) / 0.07
+        : root.p < 0.66 ? -10deg + 16deg * (root.p - 0.59) / 0.07
+        : root.p < 0.73 ? 6deg - 6deg * (root.p - 0.66) / 0.07
+        : 0deg;
+    property <float> moth: root.live && root.p > 0.6 ? (root.p - 0.6) / 0.4 : -1;
+    width: 292px;
+    height: 150px;
+    Mascot { y: 14px; size: 150px; disc: false; bob: root.live; }
+    // The bag, upside down, beside Capy (never over it); it turns about its own centre, so the
+    // shake stays inside the scene.
+    Rectangle {
+        x: 206px;
+        y: 22px;
+        width: 66px;
+        height: 74px;
+        transform-origin: { x: self.width / 2, y: self.height / 2 };
+        transform-rotation: 155deg + root.shake;
+        Path {
+            viewbox-width: 24;
+            viewbox-height: 27;
+            commands: "M8 9V6a4 4 0 0 1 8 0v3";
+            stroke: #121A3D;
+            stroke-width: 3px;
+            stroke-line-cap: round;
+        }
+        Path {
+            viewbox-width: 24;
+            viewbox-height: 27;
+            commands: "M3 9h18l-1.6 15H4.6z";
+            fill: Theme.gold;
+            stroke: #121A3D;
+            stroke-width: 2.5px;
+            stroke-line-join: round;
+        }
+        Path {
+            viewbox-width: 24;
+            viewbox-height: 27;
+            commands: "M3 9 A9 2.2 0 1 0 21 9 A9 2.2 0 1 0 3 9 Z";
+            fill: #121A3D;
+        }
+    }
+    // The moth.
+    if root.moth >= 0: Rectangle {
+        x: 210px - 24px * root.moth;
+        y: 92px + 40px * root.moth;
+        width: 26px;
+        height: 18px;
+        opacity: root.moth < 0.15 ? root.moth / 0.15 : 1 - root.moth;
+        transform-rotation: -40deg * root.moth;
+        Rectangle { x: 0; y: 4px; width: 13px; height: 10px; border-radius: 5px; background: #E8ECFF; }
+        Rectangle { x: 13px; y: 4px; width: 13px; height: 10px; border-radius: 5px; background: #E8ECFF; }
+        Rectangle { x: 11px; y: 2px; width: 4px; height: 14px; border-radius: 2px; background: Theme.faint; }
+    }
+}
+
+// The Safety net is empty: so Capy naps in it, swinging like a hammock.
+export component NetNapCapy inherits Scene {
+    property <angle> swing: root.live ? 5deg * Math.sin(root.ms / 3200 * 360deg) : 0deg;
+    width: 280px;
+    height: 170px;
+    // The posts.
+    Rectangle { x: 10px; y: 16px; width: 6px; height: 150px; border-radius: 3px; background: Theme.faint; }
+    Rectangle { x: root.width - 16px; y: 16px; width: 6px; height: 150px; border-radius: 3px; background: Theme.faint; }
+    // The hammock, Capy in it, swinging from between the posts.
+    Rectangle {
+        x: 20px;
+        y: 30px;
+        width: 240px;
+        height: 130px;
+        transform-origin: { x: self.width / 2, y: -60px };
+        transform-rotation: root.swing;
+        Mascot { x: 48px; y: -24px; size: 140px; disc: false; transform-rotation: -8deg; }
+        Path {
+            width: parent.width;
+            height: 110px;
+            viewbox-width: 240;
+            viewbox-height: 110;
+            commands: "M0 0 Q120 130 240 0 Z";
+            fill: #8CF5D833;
+            stroke: #8CF5D8;
+            stroke-width: 4px;
+        }
+        Path {
+            width: parent.width;
+            height: 110px;
+            viewbox-width: 240;
+            viewbox-height: 110;
+            commands: "M12 20 Q120 104 228 20 M30 42 Q120 98 210 42 M60 6 L60 56 M100 10 L100 64 M140 10 L140 64 M180 6 L180 56";
+            stroke: #8CF5D8AA;
+            stroke-width: 1.5px;
+        }
+    }
+    // Zz.
+    for z[i] in ["z", "Z"]: Text {
+        property <float> q: root.live ? Math.mod(root.ms / 2400 + i * 0.33, 1) : 0.5;
+        x: 150px + i * 18px + 14px * self.q;
+        y: 4px - i * 14px - 26px * self.q;
+        text: z;
+        color: Theme.muted;
+        font-family: Theme.display;
+        font-size: 20px;
+        font-weight: 700;
+        opacity: root.live ? (self.q < 0.5 ? self.q * 2 : 2 - self.q * 2) : 1;
+    }
+}
+
+// No duplicates: Capy sweeps a magnifier back and forth and finds nothing.
+export component LookCapy inherits Scene {
+    property <float> s: root.live ? Math.sin(root.ms / 2600 * 360deg) : 0;
+    width: 160px;
+    height: 120px;
+    Mascot { x: 5px; size: 150px; disc: false; bob: root.live; }
+    Rectangle {
+        x: (root.width - 64px) / 2 + 40px * root.s;
+        y: 34px;
+        width: 64px;
+        height: 64px;
+        transform-rotation: 8deg * root.s;
+        Path {
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: "M16.5 10 A6.5 6.5 0 1 0 3.5 10 A6.5 6.5 0 1 0 16.5 10 Z";
+            fill: #FFFFFF33;
+            stroke: Theme.gold;
+            stroke-width: 5px;
+        }
+        Path {
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: "M15 15 L21 21";
+            stroke: Theme.gold;
+            stroke-width: 7px;
+            stroke-line-cap: round;
+        }
+    }
+}
+
+// A search with no match: Capy peeks up from behind the search box.
+export component PeekCapy inherits Scene {
+    property <float> p: root.live ? Math.mod(root.ms, 3000) / 3000 : 0.5;
+    property <float> up: root.p < 0.3 ? 0.5 - 0.5 * Math.cos(root.p / 0.3 * 180deg) : root.p < 0.7 ? 1 : 0.5 + 0.5 * Math.cos((root.p - 0.7) / 0.3 * 180deg);
+    width: 220px;
+    height: 104px;
+    clip: true;
+    Mascot { x: 40px; y: 70px - 60px * root.up; size: 140px; disc: false; }
+    Rectangle {
+        y: root.height - 34px;
+        height: 34px;
+        border-radius: 12px;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+    }
+}

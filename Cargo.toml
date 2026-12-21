@@ -1,0 +1,98 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# `cargo build --release` and `cargo run -- …` at the root build and run the `spacebooster` binary.
+default-members = ["crates/spacebooster-cli"]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["spacebooster contributors"]
+publish = false
+
+[workspace.dependencies]
+fastwalk = { path = "crates/fastwalk" }
+spacebooster-core = { path = "crates/spacebooster-core" }
+spacebooster-testkit = { path = "crates/spacebooster-testkit" }
+spacebooster-ui = { path = "crates/spacebooster-ui" }
+spacebooster-ui-markup = { path = "crates/spacebooster-ui-markup" }
+
+anyhow = "1.0.102"
+# Content hashes for exact-duplicate detection. `pure`: no C/assembly build step (the Rust SIMD
+# paths stay), so cross-target checks need no C toolchain for it.
+blake3 = { version = "1.8.7", features = ["pure"] }
+chrono = "0.4.44"
+# Sound in the app: synthesised tones played on the default output (no sound files).
+cpal = "0.17.3"
+clap = { version = "4.6.1", features = ["derive", "wrap_help"] }
+clap_complete = "4.6.5"
+console = "0.16.3"
+crossterm = "0.29.0"
+ctrlc = "3.5.2"
+# One remaining `Confirm`/`Select` prompt (restore-conflict resolution).
+dialoguer = { version = "0.12.0", default-features = false }
+dirs = "6.0.0"
+humansize = "2.1.3"
+# Photo thumbnails in the app (duplicates, large files): decoders only, no encoders but PNG
+# (the demo saves window snapshots as PNG).
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
+indicatif = { version = "0.18.4", features = ["rayon"] }
+jwalk = "0.8.1"
+owo-colors = { version = "4.3.0", features = ["supports-colors"] }
+proptest = "1.12.0"
+ratatui = { version = "0.30.0", default-features = false, features = ["crossterm"] }
+rayon = "1.12.0"
+rusqlite = { version = "0.42", features = ["bundled"] }
+# Safe wrappers for the few POSIX calls the app needs: statvfs, getrlimit, kill(pid, 0).
+rustix = { version = "1.1.4", default-features = false, features = ["std", "fs", "process"] }
+# The desktop app (Slint 1.18, as in the family): winit windows drawn with femtovg on wgpu, the
+# software renderer as the fallback, and the accessibility bridge. Used under the Slint
+# Royalty-free Desktop licence (attribution in Settings → About), which allows an MIT app.
+slint = { version = "1.18.1", default-features = false, features = ["std", "compat-1-18", "backend-winit", "renderer-femtovg-wgpu", "renderer-software", "accessibility", "unstable-wgpu-30"] }
+slint-build = "1.18.1"
+# The system language for the app's default; already in the tree through Slint.
+sys-locale = "0.3.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.150"
+sysinfo = "0.39.2"
+tempfile = "3.27.0"
+thiserror = "2.0.18"
+toml = "1.1.2"
+# Cross-platform Recycle Bin / .Trash / XDG Trash integration. When the
+# user picks direct-delete (no quarantine), we route through this rather
+# than `unlink` so the OS-level recovery story stays intact.
+trash = "5.2.6"
+walkdir = "2.5.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+# The debug build of the app is big enough that macOS's linker notes its unwind table can't be
+# compacted. Nothing to fix here, and CI denies warnings.
+linker_messages = "allow"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# A patched copy of femtovg (Slint's GPU renderer), which rebuilt its GPU pipelines, shaders and
+# all, every frame: see `patches/README.md`. Drop it once upstream has the fix.
+[patch.crates-io]
+femtovg = { path = "patches/femtovg" }

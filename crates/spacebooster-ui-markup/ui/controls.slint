@@ -1,0 +1,650 @@
+// Hand-drawn controls shared by every screen. Each one has an accessible role, a label and a
+// default action, and is reachable with Tab; Space and Enter activate it.
+
+import { Theme } from "theme.slint";
+
+// Keyboard access for hand-drawn controls: a ring while focused, Space and Enter activate.
+export component Focus inherits FocusScope {
+    in property <length> radius: Theme.radius-sm + 2px;
+    // How far the ring sits outside the control; negative draws it inside (clipped lists).
+    in property <length> outset: 2px;
+    callback activate();
+    focus-on-click: false;
+
+    key-pressed(event) => {
+        if event.text == " " || event.text == Key.Return {
+            root.activate();
+            return accept;
+        }
+        reject
+    }
+
+    Rectangle {
+        x: -root.outset;
+        y: -root.outset;
+        width: root.width + 2 * root.outset;
+        height: root.height + 2 * root.outset;
+        border-radius: root.radius + root.outset;
+        border-width: Theme.focus-width;
+        border-color: Theme.focus;
+        visible: root.has-focus;
+    }
+}
+
+// Line icons on a 24-unit grid, by name. The engine's group icons use its own key names.
+export global Icons {
+    pure public function path(name: string) -> string {
+        if name == "home" { return "M3 11 12 3l9 8M5 10v10h14V10M10 20v-6h4v6"; }
+        if name == "results" { return "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"; }
+        if name == "duplicate" { return "M8 8h12v12H8zM4 16V4h12"; }
+        if name == "large" { return "M6 2h9l5 5v15H6zM14 2v6h6M9 16l3-3 3 3M12 13v6"; }
+        if name == "map" { return "M3 3h18v18H3zM3 13h10M13 3v18M13 9h8M8 13v8"; }
+        if name == "apps" || name == "app" { return "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"; }
+        if name == "quarantine" { return "M3 4h18v5H3zM5 9v11h14V9M10 13h4"; }
+        if name == "settings" { return "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"; }
+        if name == "installer" { return "M12 3v12M7 10l5 5 5-5M4 20h16"; }
+        if name == "disk_image" { return "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4"; }
+        if name == "archive" { return "M4 4h16v4H4zM5 8v12h14V8M10 12h4"; }
+        if name == "partial_download" { return "M12 3v9M8 8l4 4 4-4M4 17h4M10 17h4M16 17h4"; }
+        if name == "clock" { return "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3"; }
+        if name == "trash" { return "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"; }
+        if name == "browser" { return "M3 5h18v14H3zM3 9h18M6 7h1M9 7h1"; }
+        if name == "chat" { return "M4 5h16v11H10l-6 4z"; }
+        if name == "game" { return "M7 8h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h1M15 14h1"; }
+        if name == "temp" { return "M7 3h10v18H7zM10 7h4M10 11h4M10 15h2"; }
+        if name == "update" { return "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"; }
+        if name == "crash_report" { return "M12 3 2 20h20zM12 10v4M12 17v1"; }
+        if name == "thumbnail" || name == "picture" { return "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15 8a1 1 0 1 0 0 2a1 1 0 1 0 0-2"; }
+        if name == "logs" || name == "journal" { return "M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"; }
+        if name == "phone" { return "M7 2h10v20H7zM11 18h2"; }
+        if name == "mail" { return "M3 5h18v14H3zM3 6l9 7 9-7"; }
+        if name == "package" { return "M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"; }
+        if name == "video" { return "M3 6h13v12H3zM16 10l5-3v10l-5-3"; }
+        if name == "audio" { return "M9 18V5l11-2v13M6 15a3 3 0 1 0 0 6a3 3 0 1 0 0-6M17 13a3 3 0 1 0 0 6a3 3 0 1 0 0-6"; }
+        if name == "document" { return "M6 2h9l5 5v15H6zM14 2v6h6M9 13h7M9 17h7"; }
+        if name == "virtual_machine" { return "M3 4h18v12H3zM8 20h8M12 16v4"; }
+        if name == "leftover" { return "M3 6h6l2 2h10v11H3zM10 11l4 4M14 11l-4 4"; }
+        if name == "cloud" { return "M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5A4.3 4.3 0 0 0 7 18"; }
+        if name == "code" { return "M8 6l-6 6 6 6M16 6l6 6-6 6"; }
+        if name == "folder" { return "M3 6h6l2 2h10v11H3z"; }
+        if name == "open" { return "M14 3h7v7M21 3l-9 9M19 14v6H4V5h6"; }
+        if name == "undo" { return "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"; }
+        if name == "check" { return "M5 12l5 5 9-10"; }
+        if name == "search" { return "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M20 20l-4-4"; }
+        if name == "chevron-right" { return "M9 6l6 6-6 6"; }
+        if name == "chevron-down" { return "M6 9l6 6 6-6"; }
+        if name == "up" { return "M12 19V5M5 12l7-7 7 7"; }
+        if name == "shield" { return "M12 3l8 3v6c0 5-3.5 8-8 9c-4.5-1-8-4-8-9V6z"; }
+        if name == "close" { return "M6 6l12 12M18 6 6 18"; }
+        if name == "drive" { return "M3 6h18v12H3zM7 14h1M11 14h6"; }
+        if name == "warning" { return "M12 3 2 20h20zM12 10v4M12 17v1"; }
+        if name == "camera" { return "M3 7h4l2-3h6l2 3h4v13H3zM12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7"; }
+        if name == "model" { return "M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"; }
+        if name == "layers" { return "M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17l10 5 10-5"; }
+        if name == "toolchain" { return "M14 6a4 4 0 0 0-5 5L3 17v4h4l6-6a4 4 0 0 0 5-5l-3 3-3-1-1-3z"; }
+        if name == "sun" { return "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"; }
+        if name == "moon" { return "M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10"; }
+        if name == "send" { return "M3 11 21 3l-8 18-2-8z"; }
+        if name == "left" { return "M15 6l-6 6 6 6"; }
+        if name == "right" { return "M9 6l6 6-6 6"; }
+        if name == "gem" { return "M6 3h12l4 6-10 12L2 9zM2 9h20M9 3l3 18M15 3l-3 18"; }
+        if name == "flag" { return "M5 21V4M5 4h12l-2 4 2 4H5"; }
+        if name == "bag" { return "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"; }
+        if name == "trophy" { return "M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4v3h-4z"; }
+        if name == "play" { return "M7 4.5v15l12-7.5z"; }
+        if name == "stop" { return "M8 6h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"; }
+        if name == "star" { return "M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"; }
+        if name == "sparkle" { return "M12 3.5 13.9 9 19.5 11 13.9 13 12 18.5 10.1 13 4.5 11 10.1 9zM19 3v4M21 5h-4"; }
+        if name == "flame" { return "M12 2.5c.6 3.4 4.8 5.2 4.8 10.3a4.8 4.8 0 0 1-9.6 0c0-1.7.6-3 1.5-4.1.2 1.3.9 2.2 1.8 2.6-.3-3 .3-5.9 1.5-8.8z"; }
+        if name == "bolt" { return "M13 2 4 14h7l-1 8 9-12h-7z"; }
+        if name == "discord" { return "M7 5.5c3.3-1.1 6.7-1.1 10 0 2.4 3.3 3.6 7 3.3 11-1.7 1.4-3.6 2.4-5.6 3l-1.4-2.3M7 5.5C4.6 8.8 3.4 12.5 3.7 16.5c1.7 1.4 3.6 2.4 5.6 3l1.4-2.3M7.5 16c3 1.3 6 1.3 9 0M9.2 11.3a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6M14.8 11.3a1.3 1.3 0 1 0 0 2.6a1.3 1.3 0 1 0 0-2.6"; }
+        if name == "bulb" { return "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3"; }
+        if name == "info" { return "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M12 16v-4M12 8h.01"; }
+        if name == "lock" { return "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"; }
+        // `file` and anything unknown.
+        return "M6 2h9l5 5v15H6zM14 2v6h6";
+    }
+}
+
+export component Icon inherits Rectangle {
+    in property <string> name;
+    in property <color> tint: Theme.text;
+    in property <length> stroke: 1.8px;
+    // Solid shapes (star, play, bolt) are filled with the tint as well.
+    in property <bool> filled;
+    width: 20px;
+    height: 20px;
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 24;
+        viewbox-height: 24;
+        commands: Icons.path(root.name);
+        stroke: root.tint;
+        stroke-width: root.stroke;
+        stroke-line-join: round;
+        fill: root.filled ? root.tint : transparent;
+    }
+}
+
+// A raised "toy" button: a gradient face on a solid edge, which presses down when clicked.
+export component Button inherits Rectangle {
+    in property <string> text;
+    // What assistive technology reads, when the visible text isn't enough on its own.
+    in property <string> label: self.text;
+    in property <string> icon;
+    in property <bool> icon-filled;
+    // Green "go": the screen's main action.
+    in property <bool> primary;
+    // Gold: rewards and the bag.
+    in property <bool> gold;
+    // Quiet red; `armed` makes it solid red, for the last step of something that can't be undone.
+    in property <bool> danger;
+    in property <bool> armed;
+    in property <bool> big;
+    // The one big call to action on a screen (Start scan).
+    in property <bool> xl;
+    // Text only, no fill or edge until hovered (secondary actions inside rows and headers).
+    in property <bool> ghost;
+    // A compact button for rows and toolbars.
+    in property <bool> small;
+    // Greyed out and inert when false.
+    in property <bool> enabled: true;
+    callback clicked;
+    out property <bool> hovered: touch.has-hover;
+    property <length> depth: root.ghost ? 0 : root.xl ? 6px : root.small ? Theme.depth-small : Theme.depth-button;
+    property <length> face-height: root.xl ? 58px : root.big ? 48px : root.small ? Theme.control-sm : Theme.control-md;
+    property <bool> down: touch.pressed && root.enabled;
+    property <color> top: root.primary ? Theme.accent-hi : root.gold ? Theme.gold-hi : root.armed ? #FF7C92 : root.danger ? #7A3A6E : Theme.button-hi;
+    property <color> base: root.primary ? Theme.accent : root.gold ? Theme.gold : root.armed ? Theme.bad-fill : root.danger ? #6A2F5E : Theme.button;
+    property <color> edge: root.primary ? Theme.accent-edge : root.gold ? Theme.gold-edge : root.armed ? Theme.bad-edge : root.danger ? #3E1838 : Theme.button-edge;
+    property <color> ink: root.primary ? Theme.on-accent : root.gold ? Theme.gold-ink : root.armed ? #FFFFFF : root.danger ? Theme.bad : root.ghost && !touch.has-hover ? Theme.muted : Theme.text;
+    height: root.face-height + root.depth;
+    min-width: row.preferred-width + (root.xl ? 60px : root.big ? 40px : root.small ? 20px : 28px);
+    horizontal-stretch: 0;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    forward-focus: focus;
+
+    face := Rectangle {
+        y: root.down ? root.depth - 1px : 0;
+        height: root.face-height;
+        border-radius: root.xl ? 18px : root.big ? 14px : root.small ? 9px : 12px;
+        background: root.ghost
+            ? (touch.has-hover ? Theme.hover : transparent)
+            : @linear-gradient(180deg, touch.has-hover ? root.top.brighter(6%) : root.top 0%, touch.has-hover ? root.base.brighter(6%) : root.base 100%);
+        drop-shadow-offset-y: root.ghost ? 0 : root.down ? 1px : root.depth;
+        drop-shadow-blur: 0;
+        drop-shadow-color: root.ghost ? transparent : root.edge;
+        animate y, drop-shadow-offset-y { duration: Theme.motion-press; }
+        // The light line along the top of the face.
+        if !root.ghost: Rectangle {
+            x: parent.border-radius / 2;
+            y: 1px;
+            width: parent.width - parent.border-radius;
+            height: 1px;
+            background: Theme.highlight;
+        }
+        row := HorizontalLayout {
+            alignment: center;
+            spacing: Theme.space-2 - 1px;
+            if root.icon != "": VerticalLayout {
+                alignment: center;
+                Icon {
+                    name: root.icon;
+                    width: root.xl ? 22px : root.big ? 20px : root.small ? 14px : 16px;
+                    height: self.width;
+                    stroke: 2.2px;
+                    filled: root.icon-filled;
+                    tint: root.ink;
+                }
+            }
+            Text {
+                text: root.text;
+                font-family: Theme.display;
+                font-size: root.xl ? Theme.text-lg : root.big ? Theme.text-md + 2px : root.small ? Theme.text-xs + 1.5px : Theme.text-sm + 1px;
+                font-weight: root.big || root.xl ? 700 : 600;
+                color: root.ink;
+                vertical-alignment: center;
+            }
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        height: root.face-height;
+        y: face.y;
+        radius: face.border-radius;
+        activate => { if root.enabled { root.clicked(); } }
+    }
+}
+
+// A tick box. `mixed` draws a dash (some items of a group ticked). The owner decides what a
+// click does: it calls `toggled`, and the owner sets `checked`.
+export component Tick inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> mixed;
+    in property <bool> enabled: true;
+    in property <string> label;
+    in property <string> description;
+    callback toggled;
+    width: 22px;
+    height: 22px;
+    accessible-role: checkbox;
+    accessible-label: root.label;
+    accessible-description: root.description;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.toggled(); } }
+    forward-focus: focus;
+
+    // The box is drawn a little smaller than the 22 px it takes, so it's easy to hit.
+    Rectangle {
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        border-width: root.checked || root.mixed ? 0 : 2px;
+        border-color: !root.enabled ? Theme.border : t.has-hover ? Theme.gold : Theme.faint;
+        background: root.checked || root.mixed ? @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%) : Theme.track;
+        drop-shadow-offset-y: root.checked || root.mixed ? 2px : 0;
+        drop-shadow-blur: 0;
+        drop-shadow-color: Theme.accent-edge;
+        opacity: root.enabled ? 1 : 0.5;
+        Path {
+            width: 12px;
+            height: 12px;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            commands: root.checked ? "M5 12l5 5 9-10" : "M6 12h12";
+            stroke: Theme.on-accent;
+            stroke-width: 3.5px;
+            fill: transparent;
+            visible: root.checked || root.mixed;
+        }
+    }
+    t := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        radius: Theme.radius-sm;
+        activate => { if root.enabled { root.toggled(); } }
+    }
+}
+
+// An on/off switch with its label and an optional explanation underneath.
+export component Toggle inherits Rectangle {
+    in property <string> text;
+    in property <string> detail;
+    in property <bool> on;
+    in property <bool> enabled: true;
+    callback toggled;
+    min-height: col.preferred-height + 12px;
+    accessible-role: switch;
+    accessible-label: root.text;
+    accessible-description: root.detail;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.toggled(); } }
+    forward-focus: focus;
+    opacity: root.enabled ? 1 : 0.55;
+
+    HorizontalLayout {
+        padding-top: Theme.space-1 + 2px;
+        padding-bottom: Theme.space-1 + 2px;
+        spacing: Theme.space-4;
+        col := VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.text; color: Theme.text; font-size: Theme.text-sm + 1px; font-weight: Theme.weight-medium; wrap: word-wrap; }
+            if root.detail != "": Text { text: root.detail; color: Theme.muted; font-size: Theme.text-xs + 1px; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 0;
+            Rectangle {
+                width: 44px;
+                height: 26px;
+                border-radius: self.height / 2;
+                background: root.on ? Theme.accent-edge : Theme.track;
+                animate background { duration: Theme.motion-fast; }
+                Rectangle {
+                    x: root.on ? parent.width - self.width - 3px : 3px;
+                    y: 3px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: self.height / 2;
+                    background: root.on ? Theme.accent-hi : #AEB6F0;
+                    drop-shadow-offset-y: 2px;
+                    drop-shadow-blur: 0;
+                    drop-shadow-color: #0000004D;
+                    animate x { duration: Theme.reduce-motion ? 0ms : 180ms; easing: cubic-bezier(0.2, 1.6, 0.4, 1); }
+                }
+            }
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.toggled(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        activate => { if root.enabled { root.toggled(); } }
+    }
+}
+
+// One choice among a few, as a row of radio buttons in a sunk well; the chosen one is raised.
+export component Segmented inherits Rectangle {
+    in property <[string]> options;
+    in property <int> selected;
+    // Read for each option: what the whole group chooses.
+    in property <string> label;
+    callback picked(int);
+    horizontal-stretch: 0;
+    width: row.preferred-width;
+    height: 32px;
+    border-radius: Theme.radius-md;
+    background: Theme.track;
+    row := HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        alignment: start;
+        for option[i] in root.options: Rectangle {
+            min-width: caption.preferred-width + 22px;
+            border-radius: Theme.radius-sm + 1px;
+            background: i == root.selected ? Theme.raised : t.has-hover ? Theme.hover.with-alpha(0.5) : transparent;
+            drop-shadow-offset-y: i == root.selected ? 2px : 0;
+            drop-shadow-blur: 0;
+            drop-shadow-color: Theme.edge;
+            accessible-role: radio-button;
+            accessible-label: option;
+            accessible-description: root.label;
+            accessible-checkable: true;
+            accessible-checked: i == root.selected;
+            accessible-action-default => { root.picked(i); }
+            caption := Text {
+                text: option;
+                color: i == root.selected ? Theme.text : Theme.muted;
+                font-family: Theme.display;
+                font-size: Theme.text-sm;
+                font-weight: 600;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+            t := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.picked(i); }
+            }
+            Focus {
+                activate => { root.picked(i); }
+            }
+        }
+    }
+}
+
+// How careful to be: 0 safe, 1 check first, 2 careful.
+export component RiskBadge inherits Rectangle {
+    in property <int> risk;
+    in property <string> text;
+    height: 22px;
+    width: caption.preferred-width + 16px;
+    border-radius: self.height / 2;
+    background: root.risk == 0 ? Theme.ok-deep : root.risk == 1 ? Theme.warn-deep : Theme.bad-deep;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    caption := Text {
+        text: root.text;
+        font-size: Theme.text-xs;
+        font-weight: 800;
+        color: root.risk == 0 ? Theme.ok : root.risk == 1 ? Theme.warn : Theme.bad;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// A small coloured label: "Can't be undone", "Needs administrator", "Kept copy".
+export component Chip inherits Rectangle {
+    in property <string> text;
+    // 0 neutral, 1 warning, 2 danger, 3 good, 4 info.
+    in property <int> tone;
+    height: 20px;
+    width: caption.preferred-width + 16px;
+    border-radius: self.height / 2;
+    background: root.tone == 1 ? Theme.warn-deep : root.tone == 2 ? Theme.bad-deep : root.tone == 3 ? Theme.ok-deep : root.tone == 4 ? Theme.info-deep : Theme.raised;
+    caption := Text {
+        text: root.text;
+        font-size: Theme.text-xs;
+        font-weight: 800;
+        color: root.tone == 1 ? Theme.warn : root.tone == 2 ? Theme.bad : root.tone == 3 ? Theme.ok : root.tone == 4 ? Theme.info : Theme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// A used/free bar for a drive.
+export component SpaceBar inherits Rectangle {
+    in property <float> used;
+    in property <bool> low;
+    in property <string> label;
+    height: 12px;
+    border-radius: self.height / 2;
+    background: Theme.track;
+    clip: true;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: Math.round(root.used * 100) + "%";
+    // The share animates, not the width: a resize moves the fill with the window at once.
+    property <float> shown: clamp(root.used, 0, 1);
+    animate shown { duration: Theme.reduce-motion ? 0ms : 900ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    fill := Rectangle {
+        x: 0;
+        width: parent.width * root.shown;
+        height: parent.height;
+        border-radius: self.height / 2;
+        background: root.low ? Theme.used-low : Theme.used;
+        // The shine along the top of the fill.
+        Rectangle {
+            x: 4px;
+            y: 2px;
+            width: max(0, parent.width - 8px);
+            height: parent.height * 0.3;
+            border-radius: self.height / 2;
+            background: #FFFFFF66;
+        }
+    }
+}
+
+// A raised panel on a solid edge.
+export component Card inherits Rectangle {
+    background: Theme.card;
+    border-radius: Theme.radius-lg;
+    border-width: 2px;
+    border-color: #FFFFFF17;
+    drop-shadow-offset-y: Theme.depth-card;
+    drop-shadow-blur: 0;
+    drop-shadow-color: root.height > Theme.layer-max ? transparent : Theme.edge;
+}
+
+export component Heading inherits Text {
+    color: Theme.text;
+    font-family: Theme.display;
+    font-size: Theme.text-lg + 4px;
+    font-weight: 700;
+    accessible-role: AccessibleRole.text;
+}
+
+export component Muted inherits Text {
+    color: Theme.muted;
+    font-size: Theme.text-sm;
+    wrap: word-wrap;
+}
+
+// A page's title row: heading, a line under it, and room for actions on the right.
+export component PageHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    spacing: Theme.space-3;
+    VerticalLayout {
+        alignment: start;
+        spacing: Theme.space-1;
+        Heading { text: root.title; }
+        if root.subtitle != "": Muted { text: root.subtitle; }
+    }
+    @children
+}
+
+// Hover tips: a control hosts a TipSource, and the window's one TipLayer draws the bubble over
+// everything (so scroll views don't cut it off). Positions are in window coordinates.
+export global Tip {
+    in-out property <string> text;
+    // The control's top centre, and its bottom (the bubble goes below when there's no room above).
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> bottom;
+}
+
+// Put inside a control, filling it: after a moment of hover, `tip` shows above the control.
+export component TipSource inherits Rectangle {
+    in property <string> tip;
+    in property <bool> hovered;
+    // Hidden by a click until the pointer leaves and comes back.
+    property <bool> done;
+    accessible-role: none;
+    changed hovered => {
+        root.done = false;
+        if !root.hovered && Tip.text == root.tip { Tip.text = ""; }
+    }
+    // The control was used: no tip on it now.
+    public function dismiss() {
+        root.done = true;
+        if Tip.text == root.tip { Tip.text = ""; }
+    }
+    Timer {
+        interval: 500ms;
+        running: root.hovered && !root.done && root.tip != "" && Tip.text != root.tip;
+        triggered => {
+            Tip.x = root.absolute-position.x + root.width / 2;
+            Tip.y = root.absolute-position.y;
+            Tip.bottom = root.absolute-position.y + root.height;
+            Tip.text = root.tip;
+        }
+    }
+}
+
+// The bubble. Once, over the whole window.
+export component TipLayer inherits Rectangle {
+    if Tip.text != "": bubble := Rectangle {
+        property <length> above: Tip.y - self.height - 6px;
+        x: clamp(Tip.x - self.width / 2, 6px, root.width - self.width - 6px);
+        y: self.above >= 4px ? self.above : Tip.bottom + 6px;
+        width: min(label.preferred-width + 18px, 280px);
+        height: label.preferred-height + 10px;
+        border-radius: 7px;
+        background: #0B1038F2;
+        border-width: 1px;
+        border-color: #FFFFFF1F;
+        drop-shadow-offset-y: 4px;
+        drop-shadow-blur: 12px;
+        drop-shadow-color: #00000066;
+        accessible-role: none;
+        label := Text {
+            x: 9px;
+            width: parent.width - 18px;
+            text: Tip.text;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// "More about this": an (i) that opens a small card answering, in plain words, what a group
+// is, whether it's safe to remove and what happens when it's cleaned.
+export component InfoButton inherits Rectangle {
+    in property <string> title;
+    in property <string> what;
+    in property <int> risk;
+    in property <bool> irreversible;
+    in property <bool> online-only;
+    property <string> safe: root.risk == 0
+        ? @tr("Yes. Nothing personal, and apps make it again when they need it.")
+        : root.risk == 1
+            ? @tr("Probably, but have a look first: some of it may still be useful.")
+            : @tr("Only if you're sure. It may be yours, so nothing here is picked for you.");
+    property <string> after: root.irreversible
+        ? @tr("It's removed for good, so you'll be asked to confirm first.")
+        : root.online-only
+            ? @tr("It stays in your cloud and downloads again when you open it.")
+            : @tr("It waits in the Safety net first. One Undo puts it all back.");
+    // The badge: a filled dot with a bold "i", gold under the pointer; the hit area around it
+    // is bigger than it looks.
+    width: 28px;
+    height: 28px;
+    accessible-role: button;
+    accessible-label: @tr("More about {}", root.title);
+    accessible-description: root.what + " " + root.safe + " " + root.after;
+    accessible-action-default => { card.show(); }
+    forward-focus: focus;
+    Rectangle {
+        width: min(root.width, 16px);
+        height: self.width;
+        border-radius: self.width / 2;
+        background: touch.has-hover ? Theme.gold : #FFFFFF14;
+        animate background { duration: Theme.motion-fast; }
+        Text {
+            text: "i";
+            color: touch.has-hover ? Theme.gold-ink : Theme.faint;
+            font-family: Theme.display;
+            font-size: 11px;
+            font-weight: 800;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { card.show(); } }
+    focus := Focus { radius: root.width / 2; activate => { card.show(); } }
+    card := PopupWindow {
+        x: root.width - 320px;
+        y: root.height + 6px;
+        width: 320px;
+        Rectangle {
+            background: Theme.card;
+            border-radius: Theme.radius-lg;
+            border-width: 1px;
+            border-color: Theme.border;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-blur: 24px;
+            drop-shadow-color: #00000080;
+            VerticalLayout {
+                padding: Theme.space-4;
+                spacing: Theme.space-3;
+                Text { text: root.title; color: Theme.text; font-family: Theme.display; font-size: 15px; font-weight: 700; wrap: word-wrap; }
+                for qa in [
+                    { q: @tr("What is it?"), a: root.what },
+                    { q: @tr("Is it safe to remove?"), a: root.safe },
+                    { q: @tr("What happens when I clean it?"), a: root.after },
+                ]: VerticalLayout {
+                    spacing: 2px;
+                    Text { text: qa.q; color: Theme.gold; font-size: Theme.text-xs + 1px; font-weight: 800; }
+                    Text { text: qa.a; color: Theme.muted; font-size: Theme.text-sm; wrap: word-wrap; }
+                }
+            }
+        }
+    }
+}

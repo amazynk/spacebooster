@@ -1,0 +1,324 @@
+// Settings: what to look for, developer mode, the Safety net, look and sound, reminders.
+// One centred column, as in the prototype (prototype/arcade.html, settingsPage): small
+// uppercase headings over cards of rows, each row its name on the left and its control on
+// the right, a hairline between rows.
+
+import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Toggle } from "../components/forms.slint";
+import { ChipRow } from "../components/chips.slint";
+import { Surface } from "../components/cards.slint";
+import { PageHeader } from "../components/layout.slint";
+import { UseChips } from "../components/chips.slint";
+import { Ui } from "../state.slint";
+import { Button } from "../controls.slint";
+import { Page } from "../types.slint";
+
+// A card of setting rows.
+component Group inherits Surface {
+    min-height: body.preferred-height;
+    body := VerticalLayout {
+        padding-top: Theme.space-1;
+        padding-bottom: Theme.space-1;
+        @children
+    }
+}
+
+// The hairline between two rows of a group.
+component Line inherits Rectangle {
+    height: 1px;
+    background: Theme.hair;
+}
+
+// One switch, padded as a row.
+component SwitchRow inherits VerticalLayout {
+    in property <string> text;
+    in property <string> detail;
+    in property <bool> on;
+    callback toggled;
+    padding-left: Theme.space-4;
+    padding-right: Theme.space-4;
+    padding-top: Theme.space-1;
+    padding-bottom: Theme.space-1;
+    Toggle {
+        text: root.text;
+        detail: root.detail;
+        on: root.on;
+        toggled => { root.toggled(); }
+    }
+}
+
+// A small uppercase heading over a card of rows.
+component Section inherits VerticalLayout {
+    in property <string> title;
+    spacing: Theme.space-2;
+    Text {
+        x: 4px;
+        text: root.title.to-uppercase();
+        color: Theme.faint;
+        font-size: 13px;
+        font-family: Theme.display;
+        font-weight: Theme.weight-semibold;
+        letter-spacing: 0.9px;
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.title;
+    }
+    @children
+}
+
+// A question with one answer from a row of chips: on the right of its name, like a switch,
+// or under it when there are many answers (`stacked`).
+component ChoiceRow inherits VerticalLayout {
+    in property <string> title;
+    in property <[string]> options;
+    in property <int> selected;
+    in property <bool> stacked;
+    callback picked(int);
+    padding: Theme.space-4;
+    padding-top: Theme.space-3;
+    padding-bottom: Theme.space-3;
+    if root.stacked: VerticalLayout {
+        spacing: Theme.space-2;
+        Text { text: root.title; color: Theme.text; font-size: Theme.text-sm + 1px; font-weight: Theme.weight-semibold; }
+        // The title is read with each chip; it isn't repeated in front of them.
+        ChipRow {
+            label: root.title;
+            label-visible: false;
+            options: root.options;
+            selected: root.selected;
+            picked(i) => { root.picked(i); }
+        }
+    }
+    if !root.stacked: HorizontalLayout {
+        spacing: Theme.space-4;
+        Text {
+            horizontal-stretch: 1;
+            text: root.title;
+            color: Theme.text;
+            font-size: Theme.text-sm + 1px;
+            font-weight: Theme.weight-semibold;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+        ChipRow {
+            horizontal-stretch: 0;
+            label: root.title;
+            label-visible: false;
+            options: root.options;
+            selected: root.selected;
+            picked(i) => { root.picked(i); }
+        }
+    }
+}
+
+// A line of explanation at the bottom of a group.
+component Note inherits VerticalLayout {
+    in property <string> text;
+    padding: Theme.space-4;
+    padding-top: Theme.space-2;
+    padding-bottom: Theme.space-3;
+    Text { text: root.text; color: Theme.muted; font-size: Theme.text-xs + 1px; wrap: word-wrap; }
+}
+
+export component SettingsPage inherits Rectangle {
+    // Too narrow for a question and its answers on one line: answers go under it.
+    property <bool> narrow: self.width < 860px;
+    ScrollView {
+      // One column, no wider than the prototype's, in the middle of the window.
+      HorizontalLayout {
+        alignment: center;
+        padding: Theme.space-6;
+        VerticalLayout {
+            max-width: 720px;
+            horizontal-stretch: 1;
+            spacing: Theme.space-5;
+            alignment: start;
+            PageHeader { title: @tr("Settings"); }
+            Section {
+                title: @tr("What do you use this computer for?");
+                Group {
+                    VerticalLayout {
+                        padding: Theme.space-4;
+                        spacing: Theme.space-3;
+                        UseChips {
+                            uses: Ui.uses;
+                            any: Ui.uses-any;
+                            group-label: @tr("What do you use this computer for?");
+                            toggled(id) => { Ui.toggle-use(id); }
+                            cleared => { Ui.clear-uses(); }
+                        }
+                        Text {
+                            text: @tr("With none picked, we clean the junk every computer makes. Each one you pick adds its own places to Home, even before a scan finds them.");
+                            color: Theme.muted;
+                            font-size: Theme.text-xs + 1px;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+            Section {
+                title: @tr("What to look for");
+                Group {
+                    for s[i] in Ui.sections: VerticalLayout {
+                        SwitchRow {
+                            text: s.label;
+                            detail: s.detail;
+                            on: s.on;
+                            toggled => { Ui.set-section(s.key, !s.on); }
+                        }
+                        Line { }
+                    }
+                    SwitchRow {
+                        text: @tr("Developer mode");
+                        detail: Ui.developer-detail;
+                        on: Ui.developer;
+                        toggled => { Ui.set-developer(!Ui.developer); }
+                    }
+                }
+            }
+            Section {
+                title: @tr("Safety net");
+                Group {
+                    ChoiceRow {
+                        stacked: root.narrow;
+                        title: @tr("Keep cleaned items for");
+                        options: Ui.ttl-options;
+                        selected: Ui.ttl-index;
+                        picked(i) => { Ui.pick-ttl(i); }
+                    }
+                    Line { }
+                    ChoiceRow {
+                        stacked: root.narrow;
+                        title: @tr("Most space quarantine may use");
+                        options: Ui.cap-options;
+                        selected: Ui.cap-index;
+                        picked(i) => { Ui.pick-cap(i); }
+                    }
+                    Note { text: @tr("When quarantine is over its limit, the oldest sessions are deleted first."); }
+                }
+            }
+            Section {
+                title: @tr("Look and sound");
+                Group {
+                    ChoiceRow {
+                        stacked: true;
+                        title: @tr("Language");
+                        options: Ui.languages;
+                        selected: Ui.language-index;
+                        picked(i) => { Ui.pick-language(i); }
+                    }
+                    // No theme choice: the Arcade look has one art direction.
+                    Line { }
+                    SwitchRow {
+                        text: @tr("Sound effects");
+                        detail: @tr("Little chimes when you scan, pick and clean.");
+                        on: Ui.sound-on;
+                        toggled => { Ui.set-sound(!Ui.sound-on); }
+                    }
+                    if Ui.sound-on: VerticalLayout {
+                        Line { }
+                        ChoiceRow {
+                            stacked: root.narrow;
+                            title: @tr("Volume");
+                            options: Ui.volume-options;
+                            selected: Ui.volume-index;
+                            picked(i) => { Ui.pick-volume(i); }
+                        }
+                    }
+                }
+            }
+            Section {
+                title: @tr("Reminders");
+                Group {
+                    SwitchRow {
+                        text: @tr("Warn me when a drive is almost full");
+                        detail: @tr("A notification when free space runs low. Your system's scheduler runs a short check; Spacebooster doesn't stay open.");
+                        on: Ui.low-space;
+                        toggled => { Ui.set-low-space(!Ui.low-space); }
+                    }
+                    if Ui.low-space: VerticalLayout {
+                        Line { }
+                        ChoiceRow {
+                            stacked: root.narrow;
+                            title: @tr("Warn when free space is below");
+                            options: Ui.threshold-options;
+                            selected: Ui.threshold-index;
+                            picked(i) => { Ui.pick-threshold(i); }
+                        }
+                    }
+                    Line { }
+                    SwitchRow {
+                        text: @tr("Monthly reminder");
+                        detail: @tr("Once a month, says how much space you could safely free.");
+                        on: Ui.monthly;
+                        toggled => { Ui.set-monthly(!Ui.monthly); }
+                    }
+                    if Ui.watch-status != "": Note { text: Ui.watch-status; }
+                }
+            }
+            Section {
+                title: @tr("Amazynk");
+                Group {
+                    SwitchRow {
+                        text: @tr("Suggest other Amazynk apps");
+                        detail: @tr("Where one fits: Specular for photos and video, Pagebara for PDFs, Zynk to keep a copy on another device.");
+                        on: Ui.suggest-apps;
+                        toggled => { Ui.set-suggest-apps(!Ui.suggest-apps); }
+                    }
+                    Line { }
+                    HorizontalLayout {
+                        padding: Theme.space-4;
+                        padding-top: Theme.space-3;
+                        padding-bottom: Theme.space-3;
+                        spacing: Theme.space-4;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: @tr("More from Amazynk"); color: Theme.text; font-size: Theme.text-sm + 1px; font-weight: Theme.weight-semibold; }
+                            Text { text: @tr("Zynk, Specular and Pagebara: free, private apps from the makers of Spacebooster."); color: Theme.muted; font-size: Theme.text-xs + 1px; wrap: word-wrap; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Button {
+                                small: true;
+                                text: @tr("See the apps");
+                                clicked => { Ui.go(Page.amazynk); }
+                            }
+                        }
+                    }
+                }
+            }
+            Section {
+                title: @tr("About");
+                Group {
+                    VerticalLayout {
+                        padding: Theme.space-4;
+                        spacing: Theme.space-2;
+                        Text { text: Ui.version; color: Theme.text; font-size: Theme.text-sm + 1px; font-weight: Theme.weight-medium; }
+                        Text {
+                            text: @tr("No account, no tracking: Spacebooster works offline and never sends anything anywhere.");
+                            color: Theme.muted;
+                            font-size: Theme.text-xs + 1px;
+                            wrap: word-wrap;
+                        }
+                        // The first launch's welcome, with Capy, once more.
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: @tr("Show the welcome again");
+                                small: true;
+                                clicked => { Ui.show-welcome(); }
+                            }
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            AboutSlint { height: 80px; }
+                        }
+                    }
+                }
+            }
+        }
+      }
+    }
+}

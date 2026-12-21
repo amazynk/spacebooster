@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Spacebooster's Windows installer (WiX Toolset v4 or later):
+    wix build packaging\windows\spacebooster.wxs -arch x64 -ext WixToolset.Util.wixext ^
+      -d Version=0.1.0 -d BinDir=target\release -o dist\Spacebooster-0.1.0-x64.msi
+  packaging\windows\package.ps1 builds the binary, the portable .zip and, when `wix` is on
+  PATH, this MSI.
+
+  - Installs per machine into Program Files\Spacebooster, with a Start menu shortcut that
+    carries the app's AppUserModelID (com.amazynk.Spacebooster), which the low-space
+    notifications are shown under.
+  - Registers the `spacebooster:` URL scheme: a click on a notification opens
+    Spacebooster on its summary (the app subcommand with the summary flag).
+  - The shortcut starts the app through a headless conhost.exe, so no console window shows
+    (spacebooster.exe is also the command-line tool, a console program).
+  - Uninstalling removes the hourly check (Settings → Reminders) if one was set up.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Spacebooster" Manufacturer="Spacebooster contributors" Version="$(var.Version)"
+           UpgradeCode="6f1d3c8e-4b7a-4f0e-9a52-3c1e8d0b7a41" Scope="perMachine" Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Spacebooster is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="SpaceboosterIcon" SourceFile="packaging\windows\spacebooster.ico" />
+    <Property Id="ARPPRODUCTICON" Value="SpaceboosterIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://amazynk.com/spacebooster" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Spacebooster" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Spacebooster" Level="1">
+      <Component Directory="INSTALLFOLDER">
+        <File Id="SpaceboosterExe" Source="$(var.BinDir)\spacebooster.exe" KeyPath="yes" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+        <Shortcut Id="SpaceboosterShortcut" Name="Spacebooster" Description="Find and safely free space on your drives"
+                  Target="[System64Folder]conhost.exe" Arguments="--headless &quot;[INSTALLFOLDER]spacebooster.exe&quot; app"
+                  WorkingDirectory="INSTALLFOLDER" Icon="SpaceboosterIcon">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="com.amazynk.Spacebooster" />
+        </Shortcut>
+        <RegistryValue Root="HKLM" Key="Software\Spacebooster" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Id="UrlScheme" Directory="INSTALLFOLDER">
+        <RegistryKey Root="HKLM" Key="Software\Classes\spacebooster">
+          <RegistryValue Type="string" Value="URL:Spacebooster" KeyPath="yes" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLFOLDER]spacebooster.exe&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string"
+                         Value="&quot;[System64Folder]conhost.exe&quot; --headless &quot;[INSTALLFOLDER]spacebooster.exe&quot; app &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+    </Feature>
+
+    <!-- The hourly check is registered by the app; take it away with the app. -->
+    <SetProperty Id="RemoveWatchTask" Before="RemoveWatchTask" Sequence="execute"
+                 Value="&quot;[System64Folder]schtasks.exe&quot; /Delete /F /TN &quot;Spacebooster\Low space check&quot;" />
+    <CustomAction Id="RemoveWatchTask" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec64"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveWatchTask" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

@@ -1,0 +1,139 @@
+// The main window: navigation on the left, the current screen, and the bars and dialog that
+// belong to cleaning.
+
+import "fonts/Nunito-SemiBold.ttf";
+import "fonts/Nunito-Bold.ttf";
+import "fonts/Nunito-ExtraBold.ttf";
+import "fonts/Fredoka-Medium.ttf";
+import "fonts/Fredoka-SemiBold.ttf";
+import "fonts/Fredoka-Bold.ttf";
+
+import { Theme, ThemeMode } from "theme.slint";
+import { Icon, TipLayer } from "controls.slint";
+import { TopBar, Rail } from "components/frame.slint";
+import { CleanBar, UndoBar } from "rows.slint";
+import { Toast } from "components/feedback.slint";
+import { CleaningPanel, ResultsPanel } from "components/results.slint";
+import { Page, NavEntry, SideArea, SideGoal, WinChip, DriveView, GroupView, ItemView, LinkView, DupSetView, SessionView, TileView, CrumbView, ChoiceView, KindPair, MapRow, SwitchView, AppHint, AppCard } from "types.slint";
+import { Ui } from "state.slint";
+import { HomePage } from "pages/home.slint";
+import { ReviewPage } from "pages/review.slint";
+import { DuplicatesPage } from "pages/duplicates.slint";
+import { LargePage } from "pages/large.slint";
+import { MapPage } from "pages/map.slint";
+import { QuarantinePage } from "pages/quarantine.slint";
+import { SettingsPage } from "pages/settings.slint";
+import { GoalPage } from "pages/goal.slint";
+import { AreaPage } from "pages/area.slint";
+import { TrophiesPage } from "pages/trophies.slint";
+import { AmazynkPage } from "pages/amazynk.slint";
+import { Onboarding } from "pages/onboarding.slint";
+import { AreaView, GoalCardView, GoalGroupView, GoalItemView, ConfirmLine, BadgeView, PartView, ReviewSectionView, ReviewGroupView, ReviewItemView, TrophyView, RankView, FxPiece } from "components/models.slint";
+import { GalleryWindow } from "gallery.slint";
+
+export { GalleryWindow }
+export { AreaView, GoalCardView, GoalGroupView, GoalItemView, ConfirmLine, BadgeView, PartView, ReviewSectionView, ReviewGroupView, ReviewItemView, TrophyView, RankView, FxPiece }
+export { Theme, ThemeMode, Ui, Page, NavEntry, SideArea, SideGoal, WinChip, DriveView, GroupView, ItemView, LinkView, DupSetView, SessionView, TileView, CrumbView, ChoiceView, KindPair, MapRow, SwitchView, AppHint, AppCard }
+
+export component AppWindow inherits Window {
+    title: "Spacebooster";
+    icon: @image-url("icon.png");
+    preferred-width: 1180px;
+    preferred-height: 780px;
+    min-width: 900px;
+    min-height: 600px;
+    background: Theme.stage;
+    default-font-family: Theme.font;
+    default-font-size: Theme.text-sm + 1px;
+
+    // Shortcuts anywhere in the window: ⌘[ and ⌘] (Alt+← and Alt+→) go back and forward.
+    keys := FocusScope {
+        // Under the welcome the app isn't drawn, until Capy heads for the top bar.
+        visible: !Ui.onboarding || Ui.onboarding-leaving;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.modifiers.control && event.text == "[") || (event.modifiers.alt && event.text == Key.LeftArrow) {
+                Ui.back();
+                return accept;
+            }
+            if (event.modifiers.control && event.text == "]") || (event.modifiers.alt && event.text == Key.RightArrow) {
+                Ui.forward();
+                return accept;
+            }
+            // ⌘R scans (again), as Missions says.
+            if event.modifiers.control && (event.text == "r" || event.text == "R") && !Ui.searching {
+                Ui.find();
+                return accept;
+            }
+            reject
+        }
+        VerticalLayout {
+            TopBar { }
+            HorizontalLayout {
+                Rail { }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    Rectangle {
+                        vertical-stretch: 1;
+                        if Ui.page == Page.home: HomePage { }
+                        if Ui.page == Page.review: ReviewPage { }
+                        if Ui.page == Page.duplicates: DuplicatesPage { }
+                        if Ui.page == Page.large: LargePage { }
+                        if Ui.page == Page.map: MapPage { }
+                        if Ui.page == Page.quarantine: QuarantinePage { }
+                        if Ui.page == Page.settings: SettingsPage { }
+                        if Ui.page == Page.goal: GoalPage { }
+                        if Ui.page == Page.area: AreaPage { }
+                        if Ui.page == Page.trophies: TrophiesPage { }
+                        if Ui.page == Page.amazynk: AmazynkPage { }
+                        if Ui.undo-visible && (Ui.page == Page.goal || Ui.page == Page.area || Ui.page == Page.home || Ui.page == Page.review || Ui.page == Page.duplicates || Ui.page == Page.large): UndoBar {
+                            x: 24px;
+                            y: parent.height - self.height - (Ui.page == Page.goal || Ui.page == Page.review ? 80px : 16px);
+                            width: parent.width - 48px;
+                        }
+                    }
+                    if Ui.page == Page.duplicates || Ui.page == Page.large: CleanBar { }
+                }
+            }
+        }
+    }
+    // Cleaning, then what it freed.
+    if Ui.cleaning: CleaningPanel { }
+    if Ui.results-open && !Ui.cleaning: ResultsPanel {
+        init => { self.focus(); }
+    }
+    // Confetti over everything: an image from the GPU, or pieces on the software renderer.
+    if Ui.results-open: Image {
+        width: parent.width;
+        height: parent.height;
+        source: Ui.fx-confetti;
+        image-fit: fill;
+        accessible-role: none;
+    }
+    for p in Ui.fx-pieces: Rectangle {
+        x: p.x - p.w / 2;
+        y: p.y - p.h / 2;
+        width: p.w;
+        height: p.h;
+        border-radius: p.dot ? p.w / 2 : 2px;
+        background: p.color;
+        transform-rotation: p.angle;
+    }
+    // The first launch's welcome, over everything; it fades to Home as Capy lands on the top bar.
+    if Ui.onboarding: Onboarding {
+        width: parent.width;
+        height: parent.height;
+    }
+    // Hover tips, over everything else.
+    TipLayer { }
+    if Ui.toast != "": Toast {
+        x: (parent.width - self.width) / 2 + 49px;
+        y: 86px;
+        text: Ui.toast;
+        action-text: Ui.toast-action;
+        action-icon: "";
+        close-label: @tr("Dismiss");
+        action => { Ui.toast-act(); }
+        dismiss => { Ui.dismiss-toast(); }
+    }
+}

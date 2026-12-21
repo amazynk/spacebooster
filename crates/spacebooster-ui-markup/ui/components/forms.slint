@@ -1,0 +1,97 @@
+// Inputs: tick boxes, switches, and a slider (how much room to make for an update).
+
+import { Theme } from "../theme.slint";
+
+export { Tick, Toggle } from "../controls.slint";
+
+// A horizontal slider over `minimum..maximum` in whole `step`s. Drag or click the track;
+// arrow keys move one step, Page Up/Down ten.
+export component Slider inherits Rectangle {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in property <float> value;
+    in property <string> label;
+    // What screen readers say for the value: "25 GB".
+    in property <string> value-text;
+    callback changed(float);
+    height: 28px;
+    min-width: 160px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.value-text;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+    accessible-action-increment => { root.set(root.value + root.step); }
+    accessible-action-decrement => { root.set(root.value - root.step); }
+    forward-focus: keys;
+
+    property <float> span: max(root.maximum - root.minimum, 0.0001);
+    property <float> fraction: clamp((root.value - root.minimum) / root.span, 0, 1);
+
+    function set(v: float) {
+        root.changed(clamp(Math.round(v / root.step) * root.step, root.minimum, root.maximum));
+    }
+
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.track;
+        Rectangle {
+            x: 0;
+            width: parent.width * root.fraction;
+            border-radius: 2px;
+            background: Theme.accent;
+        }
+    }
+    Rectangle {
+        x: (root.width - self.width) * root.fraction;
+        y: (root.height - self.height) / 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: Theme.surface;
+        border-width: 2px;
+        border-color: Theme.accent;
+        drop-shadow-blur: Theme.shadow-1;
+        drop-shadow-color: Theme.shadow-color;
+    }
+    Rectangle {
+        x: -2px;
+        y: (root.height - 22px) / 2 - 2px;
+        width: root.width + 4px;
+        height: 26px;
+        border-radius: 13px;
+        border-width: Theme.focus-width;
+        border-color: Theme.focus;
+        visible: keys.has-focus;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down {
+                keys.focus();
+                root.set(root.minimum + clamp(self.mouse-x / root.width, 0, 1) * root.span);
+            }
+        }
+        moved => {
+            if self.pressed {
+                root.set(root.minimum + clamp(self.mouse-x / root.width, 0, 1) * root.span);
+            }
+        }
+    }
+    keys := FocusScope {
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.RightArrow || event.text == Key.UpArrow { root.set(root.value + root.step); return accept; }
+            if event.text == Key.LeftArrow || event.text == Key.DownArrow { root.set(root.value - root.step); return accept; }
+            if event.text == Key.PageUp { root.set(root.value + 10 * root.step); return accept; }
+            if event.text == Key.PageDown { root.set(root.value - 10 * root.step); return accept; }
+            if event.text == Key.Home { root.set(root.minimum); return accept; }
+            if event.text == Key.End { root.set(root.maximum); return accept; }
+            reject
+        }
+    }
+}

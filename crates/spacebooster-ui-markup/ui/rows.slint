@@ -1,0 +1,418 @@
+// Groups and items as every list screen shows them, and the bars and dialog around cleaning.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Focus, Icon, Button, Tick, RiskBadge, Chip, TipSource, InfoButton } from "controls.slint";
+import { Toast } from "components/feedback.slint";
+import { GroupView, ItemView, Page } from "types.slint";
+import { Ui } from "state.slint";
+import { AppButton } from "components/family.slint";
+
+// A square button with only an icon; `label` says what it does, and `tip` shows on hover.
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <string> tip;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 28px;
+    height: 28px;
+    border-radius: Theme.radius-sm + 1px;
+    background: touch.has-hover ? Theme.raised : transparent;
+    animate background { duration: Theme.motion-fast; }
+    opacity: root.enabled ? 1 : 0.4;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    forward-focus: focus;
+    Icon {
+        name: root.icon;
+        tint: touch.has-hover ? Theme.text : Theme.muted;
+        width: 16px;
+        height: 16px;
+    }
+    tip := TipSource { tip: root.tip; hovered: touch.has-hover; }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { tip.dismiss(); root.clicked(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        radius: root.border-radius;
+        activate => { if root.enabled { root.clicked(); } }
+    }
+}
+
+// The icon of a group or item, on a soft square tinted by risk.
+export component IconTile inherits Rectangle {
+    in property <string> icon;
+    in property <int> risk;
+    width: 36px;
+    height: 36px;
+    border-radius: Theme.radius-md;
+    background: root.risk == 0 ? Theme.ok-deep : root.risk == 1 ? Theme.warn-deep : Theme.bad-deep;
+    Icon {
+        name: root.icon;
+        tint: root.risk == 0 ? Theme.ok : root.risk == 1 ? Theme.warn : Theme.bad;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+// A preview: the thumbnail when there is one, else the item's icon.
+export component Preview inherits Rectangle {
+    in property <ItemView> item;
+    width: 32px;
+    height: 32px;
+    border-radius: Theme.radius-md - 2px;
+    background: Theme.raised;
+    clip: self.height < Theme.layer-max;
+    if root.item.has-thumb: Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.item.thumb;
+        image-fit: cover;
+        accessible-role: none;
+    }
+    if !root.item.has-thumb: Icon {
+        name: root.item.icon;
+        tint: Theme.muted;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+// One item inside an expanded group: tick, preview, name and where it is, labels, date, size,
+// and Show / Open. Rows are separated by a hairline, edge to edge inside the group's card.
+export component ItemRow inherits Rectangle {
+    in property <ItemView> item;
+    in property <bool> show-preview;
+    // The last row draws no hairline under it.
+    in property <bool> last;
+    min-height: col.preferred-height;
+    background: hover.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.motion-fast; }
+    hover := TouchArea { }
+    col := VerticalLayout {
+        row := HorizontalLayout {
+            padding-top: Theme.space-2;
+            padding-bottom: Theme.space-2;
+            padding-left: Theme.space-4;
+            padding-right: Theme.space-3;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                Tick {
+                    checked: root.item.ticked;
+                    enabled: root.item.tickable;
+                    label: root.item.name;
+                    description: root.item.size;
+                    toggled => { Ui.toggle-item(root.item.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Preview { item: root.item; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 1px;
+                horizontal-stretch: 1;
+                Text {
+                    text: root.item.name;
+                    color: Theme.text;
+                    font-size: Theme.text-sm + 1px;
+                    font-weight: Theme.weight-medium;
+                    overflow: elide;
+                }
+                if root.item.detail != "": Text {
+                    text: root.item.detail;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    overflow: elide;
+                }
+                if root.item.note != "": Text {
+                    text: root.item.note;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    wrap: word-wrap;
+                }
+            }
+            if root.item.kept: VerticalLayout {
+                alignment: center;
+                Chip { text: @tr("Kept copy"); tone: 3; }
+            }
+            if root.item.personal && !root.item.kept: VerticalLayout {
+                alignment: center;
+                Chip { text: @tr("Personal"); tone: 4; }
+            }
+            if root.item.online-only: VerticalLayout {
+                alignment: center;
+                Chip { text: @tr("Keep online only"); tone: 4; }
+            }
+            if root.item.irreversible: VerticalLayout {
+                alignment: center;
+                Chip { text: @tr("Can't be undone"); tone: 2; }
+            }
+            if root.item.admin: VerticalLayout {
+                alignment: center;
+                Chip { text: @tr("Needs administrator"); tone: 1; }
+            }
+            if root.item.date != "": Text {
+                text: root.item.date;
+                color: Theme.muted;
+                font-size: Theme.text-sm;
+                vertical-alignment: center;
+                horizontal-stretch: 0;
+            }
+            Text {
+                text: root.item.size;
+                color: Theme.text;
+                font-size: Theme.text-sm;
+                font-weight: Theme.weight-semibold;
+                min-width: 72px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                horizontal-stretch: 0;
+            }
+            HorizontalLayout {
+                spacing: 2px;
+                horizontal-stretch: 0;
+                // Open it in one of Amazynk's apps (Specular, Pagebara), or get the app.
+                if root.item.app != "": VerticalLayout {
+                    alignment: center;
+                    AppButton {
+                        app: root.item.app;
+                        label: root.item.app-label;
+                        clicked => { Ui.open-in-app(root.item.id); }
+                    }
+                }
+                if root.item.can-reveal: VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: "folder";
+                        label: @tr("Show {} in the file manager", root.item.name);
+                        tip: Ui.reveal-text;
+                        clicked => { Ui.reveal(root.item.id); }
+                    }
+                }
+                if root.item.can-open: VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: "open";
+                        label: @tr("Open {}", root.item.name);
+                        tip: @tr("Open");
+                        clicked => { Ui.open(root.item.id); }
+                    }
+                }
+            }
+        }
+        if !root.last: Rectangle {
+            height: 1px;
+            background: Theme.hair;
+        }
+    }
+}
+
+// A group: tick-all, icon, title and why, labels, size and risk, and the expand button; its
+// items below a hairline when expanded.
+export component GroupCard inherits Rectangle {
+    in property <GroupView> group;
+    in property <bool> show-preview;
+    min-height: col.preferred-height;
+    background: Theme.card;
+    border-radius: Theme.radius-lg;
+    border-width: 1px;
+    border-color: Theme.border;
+    drop-shadow-blur: Theme.shadow-1;
+    drop-shadow-offset-y: Theme.shadow-1 / 3;
+    drop-shadow-color: Theme.shadow-color;
+    clip: self.height < Theme.layer-max;
+
+    col := VerticalLayout {
+        HorizontalLayout {
+            padding: Theme.space-4;
+            padding-top: Theme.space-3 + 2px;
+            padding-bottom: Theme.space-3 + 2px;
+            padding-right: Theme.space-3;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                Tick {
+                    checked: root.group.tick == 2;
+                    mixed: root.group.tick == 1;
+                    enabled: root.group.tickable;
+                    label: root.group.title;
+                    description: root.group.tick == 1 ? @tr("Some items selected") : root.group.size;
+                    toggled => { Ui.toggle-group(root.group.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconTile { icon: root.group.icon; risk: root.group.risk; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    Text {
+                        text: root.group.title;
+                        color: Theme.text;
+                        font-size: Theme.text-md;
+                        font-weight: Theme.weight-semibold;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        RiskBadge { height: 20px; risk: root.group.risk; text: root.group.risk-text; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        InfoButton {
+                            title: root.group.title;
+                            what: root.group.why;
+                            risk: root.group.risk;
+                            irreversible: root.group.irreversible;
+                            online-only: root.group.online-only;
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                Text {
+                    text: root.group.why;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    wrap: word-wrap;
+                }
+                if root.group.notice != "" || root.group.irreversible || root.group.admin || root.group.online-only: HorizontalLayout {
+                    padding-top: Theme.space-1;
+                    spacing: Theme.space-2;
+                    alignment: start;
+                    if root.group.irreversible: Chip { text: @tr("Can't be undone: you'll be asked to confirm"); tone: 2; }
+                    if root.group.admin: Chip { text: @tr("Needs administrator rights"); tone: 1; }
+                    if root.group.online-only: Chip { text: @tr("Frees space, deletes nothing"); tone: 4; }
+                    if root.group.notice != "": Text {
+                        text: root.group.notice;
+                        color: Theme.warn;
+                        font-size: Theme.text-xs + 1px;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 1px;
+                horizontal-stretch: 0;
+                Text {
+                    text: root.group.size;
+                    color: Theme.strong;
+                    font-size: Theme.text-md;
+                    font-weight: Theme.weight-semibold;
+                    horizontal-alignment: right;
+                }
+                Text {
+                    text: root.group.count;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    horizontal-alignment: right;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: Theme.radius-sm + 1px;
+                    background: chev.has-hover ? Theme.raised : transparent;
+                    accessible-role: button;
+                    accessible-label: root.group.expanded ? @tr("Hide the items of {}", root.group.title) : @tr("Show the {} of {}", root.group.count, root.group.title);
+                    accessible-expandable: true;
+                    accessible-expanded: root.group.expanded;
+                    accessible-action-default => { Ui.expand-group(root.group.id); }
+                    accessible-action-expand => { Ui.expand-group(root.group.id); }
+                    Icon {
+                        name: root.group.expanded ? "chevron-down" : "chevron-right";
+                        tint: Theme.muted;
+                        width: 16px;
+                        height: 16px;
+                    }
+                    chev := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { Ui.expand-group(root.group.id); }
+                    }
+                    Focus {
+                        radius: parent.border-radius;
+                        activate => { Ui.expand-group(root.group.id); }
+                    }
+                }
+            }
+        }
+        if root.group.expanded: VerticalLayout {
+            Rectangle { height: 1px; background: Theme.hair; }
+            for item[i] in root.group.items: ItemRow {
+                item: item;
+                show-preview: root.show-preview;
+                last: i == root.group.items.length - 1 && root.group.more == "";
+            }
+            if root.group.more != "": HorizontalLayout {
+                padding: Theme.space-3;
+                padding-left: Theme.space-4;
+                Text {
+                    text: root.group.more;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                }
+            }
+        }
+    }
+}
+
+// What's in Review, and the way there: the screens with ticks collect, Review cleans.
+export component CleanBar inherits Rectangle {
+    height: 64px;
+    background: Theme.surface;
+    Rectangle { y: 0; height: 1px; background: Theme.border; }
+    HorizontalLayout {
+        padding-left: Theme.space-5;
+        padding-right: Theme.space-5;
+        spacing: Theme.space-4;
+        Text {
+            text: Ui.selection;
+            color: Theme.text;
+            font-size: Theme.text-sm + 1px;
+            font-weight: Theme.weight-medium;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            accessible-role: AccessibleRole.text;
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: Ui.review-text;
+                primary: true;
+                enabled: Ui.can-review;
+                clicked => { Ui.go(Page.review); }
+            }
+        }
+    }
+}
+
+// After cleaning: what moved, and one Undo for all of it, as a toast centred over the page.
+export component UndoBar inherits Rectangle {
+    height: 48px;
+    Toast {
+        x: (parent.width - self.width) / 2;
+        text: Ui.undo-text;
+        action-text: Ui.can-undo ? @tr("Undo") : "";
+        close-label: @tr("Dismiss");
+        action => { Ui.undo(); }
+        dismiss => { Ui.dismiss-undo(); }
+    }
+}

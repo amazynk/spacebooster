@@ -1,0 +1,648 @@
+// The first launch: a few short screens with Capy, then the scan. It plays like a game intro
+// (prototype/onboarding.html): Capy is one character the whole way. "Next" rumbles, lifts off in
+// one arc while the old page falls away below and the next comes down from above, and lands on it.
+// The last step's "Scan my drive" flies Capy up and left into the logo spot on the top bar while
+// the screens fade to Home, where the scan is already running.
+//
+// Timings, in ms from the press (all from the prototype):
+//   step: rumble 0–260, flight 260–1160 (page swap halfway), landing squash 1160–1360;
+//   home: rumble 0–380, trip 380–1880, then Home.
+
+import { Theme } from "../theme.slint";
+import { Ui } from "../state.slint";
+import { Button } from "../controls.slint";
+import { UseChips } from "../components/chips.slint";
+import { Mascot } from "../components/mascot.slint";
+
+// A step's kicker, title and words.
+component Heading inherits VerticalLayout {
+    in property <string> kicker;
+    in property <string> title;
+    in property <string> text;
+    spacing: 12px;
+    Text {
+        text: root.kicker;
+        color: Theme.gold;
+        font-family: Theme.display;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+    }
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-family: Theme.display;
+        font-size: 40px;
+        font-weight: 700;
+        wrap: word-wrap;
+        accessible-role: AccessibleRole.text;
+    }
+    if root.text != "": Text {
+        text: root.text;
+        color: Theme.muted;
+        font-size: 16px;
+        wrap: word-wrap;
+    }
+}
+
+// "What I clean": one side of junk vs yours.
+component Side inherits Rectangle {
+    in property <string> tag;
+    in property <bool> yours;
+    in property <string> title;
+    in property <[string]> lines;
+    border-radius: 16px;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.border;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 6px;
+        HorizontalLayout {
+            alignment: start;
+            Rectangle {
+                border-radius: 99px;
+                background: root.yours ? Theme.gold : Theme.accent;
+                HorizontalLayout {
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    padding-top: 4px;
+                    padding-bottom: 4px;
+                    Text { text: root.tag; color: root.yours ? Theme.gold-ink : Theme.on-accent; font-family: Theme.display; font-size: 12px; font-weight: 700; }
+                }
+            }
+        }
+        Text { text: root.title; color: Theme.text; font-family: Theme.display; font-size: 16.5px; font-weight: 700; }
+        for line in root.lines: HorizontalLayout {
+            spacing: 6px;
+            Text { text: root.yours ? "•" : "✓"; color: root.yours ? Theme.gold : Theme.accent-hi; font-size: 14px; font-weight: 800; }
+            Text { text: line; color: Theme.muted; font-size: 14px; wrap: word-wrap; horizontal-stretch: 1; }
+        }
+    }
+}
+
+// A rounded pill of text ("What is it?").
+component Pill inherits Rectangle {
+    in property <string> text;
+    border-radius: 99px;
+    background: #FFFFFF12;
+    border-width: 1px;
+    border-color: Theme.border;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+        Text { text: root.text; color: Theme.text; font-family: Theme.display; font-size: 14px; font-weight: 600; }
+    }
+}
+
+// A numbered line (the Safety net's three promises, Full Disk Access's two steps).
+component Numbered inherits Rectangle {
+    in property <string> number;
+    in property <string> text;
+    border-radius: 14px;
+    background: Theme.track;
+    HorizontalLayout {
+        padding: 10px;
+        padding-right: 14px;
+        spacing: 12px;
+        Rectangle {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: #8CF5D8;
+            Text { text: root.number; color: #063D2F; font-family: Theme.display; font-size: 15px; font-weight: 700; }
+        }
+        Text { text: root.text; color: Theme.text; font-size: 15px; vertical-alignment: center; wrap: word-wrap; horizontal-stretch: 1; }
+    }
+}
+
+// A four-point twinkle.
+component Spark inherits Path {
+    in property <float> phase;
+    in property <duration> now;
+    width: 18px;
+    height: 18px;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: "M12 1c.8 5.4 3.6 8.2 11 11-7.4 2.8-10.2 5.6-11 11-.8-5.4-3.6-8.2-11-11 7.4-2.8 10.2-5.6 11-11z";
+    opacity: Theme.reduce-motion ? 1 : 0.7 + 0.3 * Math.cos((root.now / 1600ms + root.phase) * 360deg);
+}
+
+export component Onboarding inherits Rectangle {
+    clip: true;
+
+    // Steps: 0 hello, 1 what I clean, 2 Safety net, 3 what you do, 4 Full Disk Access (macOS
+    // only), 5 ready.
+    property <int> count: Ui.onboard-mac ? 6 : 5;
+    in-out property <int> step;
+    property <int> from;
+
+    // The clock. Onboarding is always moving (Capy floats, its disc turns), so it reads the
+    // animation clock directly.
+    property <duration> now: animation-tick();
+    property <duration> enter-at;
+    property <duration> fly-at: -100s;
+    property <duration> home-at;
+    property <bool> homing;
+    init => {
+        root.enter-at = animation-tick();
+        Ui.onboarding-sound("hello");
+        focus.focus();
+    }
+
+    // The flight between steps, in ms: rumble, flight (the page swaps halfway), landing squash.
+    property <float> f-rumble: 260;
+    property <float> f-flight: 900;
+    property <float> f-land: root.f-rumble + root.f-flight;
+    property <float> f-end: root.f-land + 200;
+    property <float> f-swap: root.f-rumble + root.f-flight / 2;
+    // Milliseconds since "Next" and since "Scan my drive".
+    property <float> fel: (root.now - root.fly-at) / 1ms;
+    property <bool> flying: root.fel < root.f-end;
+    property <float> hel: root.homing ? (root.now - root.home-at) / 1ms : 0;
+    property <bool> busy: root.flying || root.homing;
+    // The page on show swaps halfway through the flight.
+    property <int> shown: root.flying && root.fel < root.f-swap ? root.from : root.step;
+    property <int> kind: !Ui.onboard-mac && root.shown >= 4 ? root.shown + 1 : root.shown;
+
+    pure function clamp01(x: float) -> float { return Math.max(0, Math.min(1, x)); }
+    pure function sine(t: float) -> float { return 0.5 - 0.5 * Math.cos(t * 180deg); }
+    pure function cin(t: float) -> float { return t * t * t; }
+    pure function cout(t: float) -> float { return 1 - Math.pow(1 - t, 3); }
+    pure function cubic(t: float) -> float { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    pure function lerp(a: float, b: float, t: float) -> float { return a + (b - a) * t; }
+    pure function back-out(t: float) -> float { return 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2); }
+    // The rumble before lift-off: a shake that dies down while Capy crouches 10 px.
+    pure function rumble-x(r: float) -> float { return (1 - r) * 3 * Math.sin(r * 60 * 57.29578deg); }
+    pure function rumble-y(r: float) -> float { return 10 * root.cout(r) + (1 - r) * 3 * Math.cos(r * 47 * 57.29578deg); }
+
+    // Layout: Capy's stage on the left, the words on the right.
+    property <length> stage-x: 64px;
+    property <length> stage-w: root.width * 0.5 - root.stage-x;
+    property <length> cx: root.stage-x + root.stage-w / 2;
+    property <length> cy: root.height * 0.47;
+    property <length> hero-w: Math.min(390px, root.height * 0.52, root.stage-w * 0.85);
+    property <length> hero-h: root.hero-w * 380 / 400;
+    property <length> copy-x: root.width * 0.5 + 20px;
+    property <length> copy-w: Math.min(470px, root.width * 0.5 - 84px);
+
+    // The float, held still while Capy flies.
+    property <length> bob-live: Theme.reduce-motion ? 0px : -10px * (0.5 - 0.5 * Math.cos(root.now / 2600ms * 360deg));
+    property <length> bob-held;
+    property <length> bob: root.busy ? root.bob-held : root.bob-live;
+
+    // The flight between steps.
+    property <float> rt: root.clamp01(root.fel / root.f-rumble);
+    property <float> ft: root.clamp01((root.fel - root.f-rumble) / root.f-flight);
+    property <float> qt: root.clamp01((root.fel - root.f-land) / (root.f-end - root.f-land));
+    property <float> fe: root.sine(root.ft);
+    // The trip home: where Capy sits inside the top bar's logo (a 36 px tile 18 px in and 17 px
+    // down, showing art units 66–446 × 72–452), so it lands exactly on it.
+    property <length> tx: 18px + (260 - 66) * 36px / 380;
+    property <length> ty: 17px + (270 - 72) * 36px / 380;
+    property <float> sc: 36px * 400 / 380 / root.hero-w;
+    property <float> dx: (root.tx - root.cx) / 1px;
+    property <float> dy: (root.ty - root.cy - root.bob-held) / 1px;
+    property <float> hr: root.clamp01(root.hel / 380);
+    property <float> ht: root.clamp01((root.hel - 380) / 1500);
+    property <float> he: root.cubic(root.ht);
+    // Up first (no drift right), then a sweep left a touch past the logo that settles into it.
+    property <float> bez-x: 3 * (1 - root.he) * root.he * root.he * root.dx * 1.3 + root.he * root.he * root.he * root.dx;
+    property <float> bez-y: Math.pow(1 - root.he, 3) * 10 + 3 * Math.pow(1 - root.he, 2) * root.he * root.dy * 0.45 + 3 * (1 - root.he) * root.he * root.he * root.dy * 0.95 + root.he * root.he * root.he * root.dy;
+
+    property <float> hx: root.homing ? (root.hel < 380 ? root.rumble-x(root.hr) : root.bez-x) : root.flying && root.fel < root.f-rumble ? root.rumble-x(root.rt) : 0;
+    property <float> hy: root.homing ? (root.hel < 380 ? root.rumble-y(root.hr) : root.bez-y)
+        : !root.flying ? 0
+        : root.fel < root.f-rumble ? root.rumble-y(root.rt)
+        : root.fel < root.f-land ? root.lerp(10, 0, root.fe) - 210 * Math.sin(root.fe * 180deg)
+        : 6 * Math.sin(root.qt * 180deg);
+    property <float> hrot: root.homing ? (root.hel < 380 ? 0 : -6 * Math.sin(root.he * 180deg))
+        : root.flying && root.fel >= root.f-rumble && root.fel < root.f-land ? -4 * Math.sin(root.fe * 180deg) : 0;
+    // Shrinks steadily on the way home, reaching the logo's size just at the end of the sweep.
+    property <float> hs: root.homing ? (root.hel < 380 ? 1 : root.lerp(1, root.sc, root.sine(Math.min(1, root.he / 0.92))))
+        : root.flying && root.fel >= root.f-rumble && root.fel < root.f-land ? 1 + 0.04 * Math.sin(root.fe * 180deg) : 1;
+    property <float> hsy: root.homing ? (root.hel < 380 ? 1 - 0.06 * root.hr : root.lerp(0.94, 1, Math.min(1, root.ht * 4)))
+        : !root.flying ? 1
+        : root.fel < root.f-rumble ? 1 - 0.06 * root.rt
+        : root.fel < root.f-land ? root.lerp(0.94, 1, Math.min(1, root.ft * 4))
+        : 1 - 0.07 * Math.sin(root.qt * 180deg);
+    // Flames: big while flying; on the way home they die down near the end.
+    property <bool> boosting: root.homing ? root.ht < 0.78 : root.flying;
+    property <float> thrust: root.homing ? root.clamp01(1 - (root.ht - 0.78) / 0.1) : root.flying ? 1 : 0;
+
+    // The first appearance: Capy zooms in.
+    property <float> ent: Theme.reduce-motion ? 1 : root.clamp01((root.now - root.enter-at) / 600ms);
+    property <float> enq: root.back-out(root.ent);
+
+    // Step 2 leans in.
+    property <angle> pose: root.kind == 1 ? -8deg : 0deg;
+    animate pose { duration: 500ms; easing: cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+    // The world scrolls past: the old page falls away below, the new one comes down from above.
+    property <length> out-y: root.flying && root.ft < 0.5 ? 900px * root.cin(root.ft / 0.5) : 0px;
+    property <length> props-y: !root.flying ? 0px : root.ft < 0.5 ? root.out-y : -900px * (1 - root.cout((root.ft - 0.5) / 0.5));
+    property <length> copy-y: !root.flying ? 0px : root.ft < 0.5 ? root.out-y : -900px * (1 - root.cout(Math.max(0, root.ft - 0.55) / 0.45));
+    property <bool> warping: root.flying && root.ft > 0.12 && root.ft < 0.82;
+
+    // Leaving for Home: the words go first, then the background.
+    property <float> words-op: root.homing ? 1 - root.clamp01(root.hel / 400) : 1;
+    property <float> bg-op: root.homing ? 1 - root.clamp01((root.hel - 350) / 800) : 1;
+    background: root.homing ? transparent : #0E1240;
+
+    // Smoke: on lift-off, on landing, and leaving for Home (1 s each).
+    property <float> puff: root.fel >= root.f-land && root.fel < root.f-land + 1000 ? (root.fel - root.f-land) / 1000
+        : root.fel >= 0 && root.fel < 1000 ? root.fel / 1000
+        : root.homing && root.hel < 1000 ? root.hel / 1000 : -1;
+    // A small shake of the screen as Capy lands.
+    property <float> sk: root.flying && root.fel >= root.f-land ? (root.fel - root.f-land) / (root.f-end - root.f-land) : 1;
+    property <length> shake-x: 3px * Math.sin(root.sk * 720deg) * (1 - root.sk);
+    property <length> shake-y: 3px * Math.cos(root.sk * 720deg) * (1 - root.sk);
+
+    // Speech and held things show once Capy has landed, popping in.
+    property <bool> calm: !root.busy;
+
+    function next() {
+        if root.busy { return; }
+        if root.step >= root.count - 1 {
+            root.home();
+            return;
+        }
+        root.from = root.step;
+        root.step += 1;
+        if !Theme.reduce-motion {
+            root.bob-held = root.bob-live;
+            root.fly-at = animation-tick();
+            Ui.onboarding-sound("step");
+        }
+    }
+    function back() {
+        if root.busy || root.step == 0 { return; }
+        root.step -= 1;
+    }
+    function skip() {
+        // On the Full Disk Access step, "Not now" just moves on.
+        if root.kind == 4 {
+            root.next();
+        } else if !root.busy {
+            root.step = root.count - 1;
+        }
+    }
+    function home() {
+        Ui.onboarding-leaving = true;
+        Ui.onboarding-scan();
+        if Theme.reduce-motion {
+            Ui.onboarding-done();
+            return;
+        }
+        root.bob-held = root.bob-live;
+        root.home-at = animation-tick();
+        root.homing = true;
+        Ui.onboarding-sound("home");
+    }
+    Timer {
+        interval: 1880ms;
+        running: root.homing;
+        triggered => {
+            self.running = false;
+            Ui.onboarding-done();
+        }
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.RightArrow || event.text == Key.Return {
+                root.next();
+                return accept;
+            }
+            if event.text == Key.LeftArrow {
+                root.back();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    scene := Rectangle {
+        x: root.shake-x;
+        y: root.shake-y;
+        width: root.width;
+        height: root.height;
+
+        // Background: the stage's royal blue with a glow behind Capy.
+        Rectangle {
+            opacity: root.bg-op;
+            background: @linear-gradient(180deg, #2F3BB8 0%, #232C90 45%, #171D66 100%);
+            Rectangle {
+                x: root.cx - self.width / 2;
+                y: root.cy - self.height / 2;
+                width: root.height * 1.1;
+                height: root.height * 1.1;
+                background: @radial-gradient(circle, #3D4BD666 0%, transparent 60%);
+            }
+        }
+        // Stars; they rush past while Capy flies.
+        for i in 22: Rectangle {
+            property <float> fx: Math.mod(i * 0.377 + 0.05, 1);
+            property <float> fy: Math.mod(i * 0.611 + 0.13, 1);
+            property <length> rush: root.warping ? Math.mod(root.now / 300ms, 1) * 160px : 0px;
+            x: root.width * self.fx;
+            y: Math.mod(root.height * self.fy + self.rush, root.height);
+            width: Math.mod(i, 3) == 0 ? 2.5px : 1.5px;
+            height: root.warping ? self.width * 3 : self.width;
+            border-radius: 2px;
+            background: #FFFFFF;
+            opacity: (0.4 + Math.mod(i, 4) * 0.15) * root.words-op;
+        }
+        // Speed lines, only while warping.
+        if root.warping: Rectangle {
+          for i in 26: Rectangle {
+            property <float> lane: Math.mod(i * 37, 100) / 100;
+            property <length> len: 80px + Math.mod(i * 53, 160) * 1px;
+            x: root.width * self.lane;
+            y: Math.mod(root.now / 380ms + i * 0.18, 1) * (root.height + 300px) - 300px;
+            width: 2px;
+            height: self.len;
+            border-radius: 2px;
+            background: @linear-gradient(180deg, #FFFFFF00 0%, #FFFFFFAA 100%);
+            opacity: 0.3 + Math.mod(i, 4) * 0.15;
+          }
+        }
+
+        // What's behind Capy on each step: sparkles on the first and last.
+        Rectangle {
+            y: root.props-y;
+            opacity: root.words-op;
+            if root.kind == 0 || root.kind == 5: Spark { x: root.stage-x + root.stage-w * 0.12; y: root.height * 0.2; fill: Theme.gold; now: root.now; }
+            if root.kind == 0 || root.kind == 5: Spark { x: root.stage-x + root.stage-w * 0.82; y: root.height * 0.64; fill: #8CF5D8; now: root.now; phase: 0.3; }
+            if root.kind == 0: Spark { x: root.stage-x + root.stage-w * 0.72; y: root.height * 0.12; fill: #FFFFFF; now: root.now; phase: 0.6; }
+        }
+
+        // Smoke puffs under Capy.
+        for i in 8: Rectangle {
+            property <float> drift: [-90, -50, -15, 15, 50, 90, -130, 130][i];
+            property <float> p: root.puff;
+            property <float> grow: self.p < 0.25 ? 0.3 : 0.3 + 2.3 * (self.p - 0.25) / 0.75;
+            property <length> base-x: root.homing ? root.cx : root.cx;
+            visible: self.p >= 0;
+            width: 46px * self.grow;
+            height: self.width;
+            border-radius: self.width / 2;
+            x: self.base-x + self.drift * 0.5px + self.drift * 1px * Math.max(0, self.p - 0.25) - self.width / 2;
+            y: root.cy + root.hero-h * 0.42 - self.height / 2;
+            background: #E8ECFF;
+            opacity: self.p < 0.25 ? 0 : self.p < 0.45 ? 0.75 * (self.p - 0.25) / 0.2 : 0.75 * (1 - (self.p - 0.45) / 0.55);
+        }
+
+        // Capy.
+        hero := Rectangle {
+            width: root.hero-w;
+            height: root.hero-h;
+            x: root.cx - self.width / 2 + root.hx * 1px - 120px * (1 - root.enq);
+            y: root.cy - self.height / 2 + root.bob + root.hy * 1px + 80px * (1 - root.enq);
+            opacity: Math.min(1, root.ent * 3);
+            transform-origin: { x: self.width / 2, y: self.height / 2 };
+            transform-rotation: root.pose + root.hrot * 1deg - 12deg * (1 - root.enq);
+            transform-scale-x: root.hs * (0.6 + 0.4 * root.enq);
+            transform-scale-y: root.hs * root.hsy * (0.6 + 0.4 * root.enq);
+            Mascot {
+                vector: false;
+                size: root.hero-w;
+                spin: root.busy ? 140 : 18;
+                thrust: root.thrust;
+                boost: root.boosting;
+            }
+        }
+
+        // What Capy holds: in front of Capy, popping in after the landing.
+        if root.kind == 2: Image {
+            x: root.stage-x + root.stage-w * 0.9 - self.width;
+            y: root.cy + root.hero-h * 0.5 - self.height - 10px;
+            width: 96px;
+            height: 108px;
+            source: @image-url("../images/capy/shield.png");
+            opacity: root.calm ? 1 : 0;
+            transform-scale: root.calm ? 1 : 0.2;
+            animate opacity, transform-scale { duration: root.calm ? 500ms : 0ms; delay: root.calm ? 100ms : 0ms; easing: cubic-bezier(0.3, 1.7, 0.5, 1); }
+            accessible-role: none;
+        }
+        if root.kind == 4: Image {
+            x: root.stage-x + root.stage-w * 0.9 - self.width;
+            y: root.cy - 6px;
+            width: 84px;
+            height: 84px;
+            source: @image-url("../images/capy/key.png");
+            transform-rotation: -20deg;
+            opacity: root.calm ? 1 : 0;
+            transform-scale: root.calm ? 1 : 0.2;
+            animate opacity, transform-scale { duration: root.calm ? 500ms : 0ms; delay: root.calm ? 100ms : 0ms; easing: cubic-bezier(0.3, 1.7, 0.5, 1); }
+            accessible-role: none;
+        }
+
+        // Capy's speech, above Capy, once it has landed.
+        bubble := Rectangle {
+            x: root.cx + root.hero-w * 0.08;
+            y: root.cy - root.hero-h * 0.5 - 18px;
+            width: Math.min(260px, bubble-text.preferred-width + 34px);
+            height: bubble-text.preferred-height + 24px;
+            background: #FFFFFF;
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+            border-bottom-right-radius: 18px;
+            border-bottom-left-radius: 4px;
+            drop-shadow-offset-y: 6px;
+            drop-shadow-color: #00000033;
+            opacity: root.calm ? root.words-op : 0;
+            transform-scale: root.calm ? 1 : 0.4;
+            animate opacity, transform-scale { duration: root.calm ? 500ms : 0ms; delay: root.calm ? 250ms : 0ms; easing: cubic-bezier(0.3, 1.6, 0.5, 1); }
+            bubble-text := Text {
+                x: 17px;
+                width: parent.width - 34px;
+                text: [
+                    @tr("Hi! I’m Capy."),
+                    @tr("Junk goes. Your stuff stays."),
+                    @tr("Changed your mind? One Undo."),
+                    @tr("Tell me what you do. Or don’t!"),
+                    @tr("I need a key to look inside."),
+                    @tr("Ready when you are!"),
+                ][root.kind];
+                color: #1D2480;
+                font-family: Theme.display;
+                font-size: 16px;
+                font-weight: 700;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+        }
+
+        // The words.
+        words := Rectangle {
+            x: root.copy-x;
+            y: root.cy - self.height / 2 + root.copy-y;
+            width: root.copy-w;
+            height: copy.preferred-height;
+            opacity: root.words-op;
+            copy := VerticalLayout {
+                spacing: 16px;
+                if root.kind == 0: Heading {
+                    kicker: @tr("WELCOME TO SPACEBOOSTER");
+                    title: @tr("Let’s find you some space.");
+                    text: @tr("I look through your drive, show where the space went, and clear the junk your computer makes by itself. Safely, and only with your OK.");
+                }
+                if root.kind == 1: Heading {
+                    kicker: @tr("WHAT I CLEAN");
+                    title: @tr("Junk goes. Yours stays.");
+                }
+                if root.kind == 1: HorizontalLayout {
+                    spacing: 12px;
+                    Side {
+                        tag: @tr("Picked for you");
+                        title: @tr("Junk I clear");
+                        lines: [@tr("App caches"), @tr("Old logs, crash reports"), @tr("Used installers")];
+                    }
+                    Side {
+                        yours: true;
+                        tag: @tr("Only if you pick it");
+                        title: @tr("Yours stays yours");
+                        lines: [@tr("Photos and videos"), @tr("Documents, music"), @tr("Big files, copies")];
+                    }
+                }
+                if root.kind == 1: Text { text: @tr("Everything I show answers:"); color: Theme.muted; font-size: 15px; }
+                if root.kind == 1: HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Pill { text: @tr("What is it?"); }
+                    Pill { text: @tr("Is it safe?"); }
+                    Pill { text: @tr("What happens when it goes?"); }
+                }
+                if root.kind == 2: Heading {
+                    kicker: @tr("THE SAFETY NET");
+                    title: @tr("Nothing is gone for good.");
+                }
+                if root.kind == 2: VerticalLayout {
+                    spacing: 8px;
+                    Numbered { number: "1"; text: @tr("Everything you clean waits in the Safety net first."); }
+                    Numbered { number: "2"; text: @tr("One Undo puts it all back where it was."); }
+                    Numbered { number: "3"; text: @tr("After a while it empties itself, so the space really frees up."); }
+                }
+                if root.kind == 3: Heading {
+                    kicker: @tr("WHAT DO YOU DO?");
+                    title: @tr("Pick what you do on this computer.");
+                }
+                if root.kind == 3: UseChips {
+                    uses: Ui.uses;
+                    any: Ui.uses-any;
+                    group-label: @tr("What do you use this computer for?");
+                    toggled(id) => { Ui.toggle-use(id); }
+                    cleared => { Ui.clear-uses(); }
+                }
+                if root.kind == 3: Text {
+                    text: Ui.uses-any ? @tr("Each one you pick gets its own place on Home.") : @tr("None picked? I clean the junk every computer makes.");
+                    color: Theme.faint;
+                    font-size: 14.5px;
+                    wrap: word-wrap;
+                }
+                if root.kind == 4: Heading {
+                    kicker: @tr("ONE THING ON MAC");
+                    title: @tr("Let me look everywhere.");
+                    text: @tr("macOS hides some folders until you allow it. With Full Disk Access I can find the junk in Mail, Messages and app folders too. I never send anything anywhere.");
+                }
+                if root.kind == 4: Rectangle {
+                    border-radius: 16px;
+                    background: Theme.surface;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    VerticalLayout {
+                        padding: 14px;
+                        spacing: 8px;
+                        Numbered { number: "1"; text: @tr("Open System Settings → Privacy & Security → Full Disk Access"); }
+                        Numbered { number: "2"; text: @tr("Turn on Spacebooster"); }
+                        HorizontalLayout {
+                            alignment: start;
+                            padding-top: 4px;
+                            Button {
+                                text: @tr("Open System Settings");
+                                icon: "open";
+                                clicked => { Ui.open-disk-access(); }
+                            }
+                        }
+                    }
+                }
+                if root.kind == 5: Heading {
+                    kicker: @tr("ALL SET");
+                    title: @tr("Let’s see where your space went.");
+                    text: @tr("The scan only reads. Nothing is touched until you pick it and hold Clean.");
+                }
+            }
+        }
+
+        // The steps, bottom to top, like the floors Capy climbs.
+        VerticalLayout {
+            x: 26px;
+            y: (root.height - self.preferred-height) / 2;
+            width: 9px;
+            height: self.preferred-height;
+            spacing: 10px;
+            opacity: root.words-op;
+            accessible-role: AccessibleRole.text;
+            accessible-label: @tr("Step {} of {}", root.step + 1, root.count);
+            for i in root.count: Rectangle {
+                property <int> s: root.count - 1 - i;
+                width: 9px;
+                height: self.s == root.shown ? 30px : 9px;
+                border-radius: 4.5px;
+                background: self.s == root.shown ? Theme.accent : self.s < root.shown ? #74E65588 : #FFFFFF2E;
+                animate height { duration: 350ms; easing: cubic-bezier(0.3, 1.4, 0.5, 1); }
+                animate background { duration: 250ms; }
+            }
+        }
+
+        // Skip, Back, Next: out of the way while Capy flies.
+        HorizontalLayout {
+            x: root.width - self.preferred-width - 40px;
+            y: root.height - self.preferred-height - 24px;
+            width: self.preferred-width;
+            height: self.preferred-height;
+            spacing: 10px;
+            opacity: root.busy ? 0 : 1;
+            animate opacity { duration: 250ms; }
+            if root.kind != 5: VerticalLayout {
+                alignment: center;
+                Button {
+                    text: root.kind == 4 ? @tr("Not now") : @tr("Skip");
+                    ghost: true;
+                    enabled: !root.busy;
+                    clicked => { root.skip(); }
+                }
+            }
+            if root.step > 0: Button {
+                text: @tr("Back");
+                big: true;
+                enabled: !root.busy;
+                clicked => { root.back(); }
+            }
+            Button {
+                text: root.kind == 0 ? @tr("Let’s go") : root.kind == 4 ? @tr("Done, next") : root.kind == 5 ? @tr("Scan my drive") : @tr("Next");
+                primary: true;
+                big: true;
+                enabled: !root.busy;
+                clicked => { root.next(); }
+            }
+        }
+    }
+
+    // Letterbox bars while Capy flies between steps, like a film.
+    Rectangle {
+        y: 0;
+        height: root.flying ? 44px : 0px;
+        background: #05071E;
+        animate height { duration: 350ms; easing: cubic-bezier(0.3, 0, 0.2, 1); }
+    }
+    Rectangle {
+        y: root.height - self.height;
+        height: root.flying ? 44px : 0px;
+        background: #05071E;
+        animate height { duration: 350ms; easing: cubic-bezier(0.3, 0, 0.2, 1); }
+    }
+}

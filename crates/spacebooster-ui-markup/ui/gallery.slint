@@ -1,0 +1,501 @@
+// The living style guide: every component in its states, with sample data
+// from the prototype. Opened with `spacebooster app --gallery`; it is a developer tool, so its
+// sample texts are not translated.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme, ThemeMode } from "theme.slint";
+import { Button, IconButton } from "components/buttons.slint";
+import { ChipRow, FilterChip, Badge, Segmented, RiskBadge, Chip } from "components/chips.slint";
+import { GoalCard, StatTile, Surface, Skeleton } from "components/cards.slint";
+import { GroupList, GoalRow, SkeletonRow } from "components/lists.slint";
+import { GoalHeader, SidebarItem, SectionLabel, Section } from "components/layout.slint";
+import { Toast, ConfirmSheet, EmptyState, ProgressBar, SpaceBar } from "components/feedback.slint";
+import { Slider, Tick, Toggle } from "components/forms.slint";
+import { GoalScreen } from "components/goal-screen.slint";
+import { GoalCardView, GoalGroupView, GoalItemView, BadgeView, PartView, ConfirmLine } from "components/models.slint";
+
+export { GoalCardView, GoalGroupView, GoalItemView, BadgeView, PartView, ConfirmLine }
+
+component Specimen inherits VerticalLayout {
+    in property <string> name;
+    spacing: Theme.space-2;
+    Text { text: root.name; color: Theme.muted; font-size: Theme.text-xs; font-family: "Inter"; }
+    @children
+}
+
+component Swatch inherits VerticalLayout {
+    in property <string> name;
+    in property <color> value;
+    spacing: Theme.space-1;
+    width: 92px;
+    Rectangle {
+        height: 44px;
+        border-radius: Theme.radius-md;
+        background: root.value;
+        border-width: 1px;
+        border-color: Theme.border;
+    }
+    Text { text: root.name; color: Theme.text; font-size: Theme.text-xs; }
+}
+
+export component GalleryWindow inherits Window {
+    title: "Spacebooster · Components";
+    icon: @image-url("icon.png");
+    preferred-width: 1240px;
+    preferred-height: 860px;
+    min-width: 900px;
+    min-height: 600px;
+    background: Theme.stage;
+    default-font-family: Theme.font;
+    default-font-size: 14px;
+
+    // Which section is shown.
+    in-out property <int> section: 0;
+    property <[string]> sections: ["Tokens", "Buttons & chips", "Cards", "Lists", "Feedback", "Forms", "Goal screen"];
+    property <[string]> section-icons: ["settings", "apps", "layers", "logs", "check", "toolchain", "phone"];
+
+    // Interactive sample state.
+    property <int> months: 2;
+    property <bool> switch-on: true;
+    property <float> need: 25;
+    property <bool> tick-a: true;
+    property <bool> perm-a;
+    property <bool> perm-b;
+    property <[bool]> families: [true, true, false, true];
+    property <bool> show-sheet;
+
+    property <[GoalCardView]> cards: [
+        { id: "simulators", icon: "phone", title: "Simulators", total: "38.4 GB", stale: "31.2 GB not used in 6 months", stale-fraction: 0.81 },
+        { id: "builds", icon: "layers", title: "Project builds", total: "21.7 GB", stale: "17.0 GB not touched in 3 months", stale-fraction: 0.78 },
+        { id: "models", icon: "model", title: "AI models", total: "64.0 GB", stale: "26 GB not used in 3 months", stale-fraction: 0.4 },
+        { id: "games", icon: "game", title: "Games you haven't played", total: "", stale: "", loading: true },
+        { id: "music", icon: "audio", title: "Music libraries", total: "", stale: "Nothing to clean", empty: true },
+    ];
+
+    property <[GoalGroupView]> groups: [
+        {
+            id: "iphone", title: "iPhone", detail: "4 simulators", size: "18.6 GB", mixed: true,
+            items: [
+                { id: "s1", icon: "phone", name: "iPhone 15 Pro", detail: "iOS 17.5 · 4F2A…91C0", size: "4.2 GB", last-used: "last booted 9 months ago", ticked: true,
+                  parts: [{ name: "Apps and data", size: "3.9 GB", how: "Gone for good: reinstall your app from Xcode" }, { name: "Caches", size: "310 MB", how: "Rebuilt on next boot" }], expanded: true },
+                { id: "s2", icon: "phone", name: "iPhone 14", detail: "iOS 16.4 · runtime removed", size: "3.1 GB", last-used: "last booted 1 year ago", ticked: true,
+                  badges: [{ text: "Unavailable", tone: 4 }] },
+                { id: "s3", icon: "phone", name: "iPhone 16 Pro Max", detail: "iOS 18.2", size: "6.8 GB", last-used: "running now", locked: true,
+                  badges: [{ text: "Booted", tone: 3 }] },
+                { id: "s4", icon: "phone", name: "iPhone SE (3rd generation)", detail: "iOS 17.0", size: "4.5 GB", last-used: "last booted 2 months ago" },
+            ]
+        },
+        {
+            id: "runtimes", title: "Runtimes & images", detail: "2 runtimes", size: "14.9 GB",
+            items: [
+                { id: "r1", icon: "drive", name: "iOS 16.4 runtime", detail: "No simulator uses it", size: "7.4 GB", last-used: "last used 1 year ago", permanent: true,
+                  badges: [{ text: "Can't be undone", tone: 2 }] },
+                { id: "r2", icon: "drive", name: "iOS 18.2 runtime", detail: "Newest for iOS: always kept", size: "7.5 GB", last-used: "in use", locked: true,
+                  badges: [{ text: "Kept", tone: 0 }] },
+            ]
+        },
+    ];
+
+    HorizontalLayout {
+        // Sidebar.
+        Rectangle {
+            width: 232px;
+            background: Theme.sidebar;
+            VerticalLayout {
+                padding: Theme.space-3 + 2px;
+                padding-top: Theme.space-5;
+                spacing: Theme.space-1;
+                alignment: start;
+                HorizontalLayout {
+                    padding-left: Theme.space-2;
+                    padding-bottom: Theme.space-4;
+                    Text { text: "Components"; color: Theme.strong; font-size: Theme.text-md + 2px; font-weight: Theme.weight-semibold; }
+                }
+                SectionLabel { text: "SECTIONS"; }
+                for s[i] in root.sections: SidebarItem {
+                    icon: root.section-icons[i];
+                    text: s;
+                    active: i == root.section;
+                    clicked => { root.section = i; }
+                }
+                Rectangle { height: Theme.space-4; }
+                SectionLabel { text: "THEME"; }
+                Segmented {
+                    options: ["System", "Light", "Dark"];
+                    selected: Theme.mode == ThemeMode.light ? 1 : Theme.mode == ThemeMode.dark ? 2 : 0;
+                    label: "Theme";
+                    picked(i) => { Theme.mode = i == 1 ? ThemeMode.light : i == 2 ? ThemeMode.dark : ThemeMode.system; }
+                }
+            }
+        }
+
+        // Content.
+        Rectangle {
+            horizontal-stretch: 1;
+
+            if root.section == 0: ScrollView {
+                VerticalLayout {
+                    padding: Theme.space-6;
+                    spacing: Theme.space-6;
+                    alignment: start;
+                    Section {
+                        title: "Colour roles";
+                        subtitle: "Pages use roles, never raw colours. tools/contrast.py checks every text pair in both themes.";
+                        HorizontalLayout {
+                            spacing: Theme.space-3;
+                            alignment: start;
+                            Swatch { name: "bg"; value: Theme.bg; }
+                            Swatch { name: "sidebar"; value: Theme.sidebar; }
+                            Swatch { name: "surface"; value: Theme.surface; }
+                            Swatch { name: "card"; value: Theme.card; }
+                            Swatch { name: "raised"; value: Theme.raised; }
+                            Swatch { name: "hover"; value: Theme.hover; }
+                            Swatch { name: "border"; value: Theme.border; }
+                            Swatch { name: "hair"; value: Theme.hair; }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space-3;
+                            alignment: start;
+                            Swatch { name: "text"; value: Theme.text; }
+                            Swatch { name: "muted"; value: Theme.muted; }
+                            Swatch { name: "accent"; value: Theme.accent; }
+                            Swatch { name: "accent-deep"; value: Theme.accent-deep; }
+                            Swatch { name: "ok"; value: Theme.ok; }
+                            Swatch { name: "warn"; value: Theme.warn; }
+                            Swatch { name: "bad"; value: Theme.bad; }
+                            Swatch { name: "info"; value: Theme.info; }
+                        }
+                    }
+                    Section {
+                        title: "Type scale";
+                        subtitle: "Inter. 11 · 13 · 15 · 20 · 28 · 34, regular / medium / semibold.";
+                        Text { text: "38.4 GB — display 34"; color: Theme.strong; font-size: Theme.text-xxl; font-weight: Theme.weight-semibold; }
+                        Text { text: "Simulators — heading 28"; color: Theme.strong; font-size: Theme.text-xl; font-weight: Theme.weight-semibold; }
+                        Text { text: "Biggest wins on this Mac — title 20"; color: Theme.text; font-size: Theme.text-lg; font-weight: Theme.weight-semibold; }
+                        Text { text: "iPhone 15 Pro — emphasis 15"; color: Theme.text; font-size: Theme.text-md; font-weight: Theme.weight-medium; }
+                        Text { text: "Last booted 9 months ago — body 13"; color: Theme.text; font-size: Theme.text-sm; }
+                        Text { text: "CAN'T BE UNDONE — caption 11"; color: Theme.muted; font-size: Theme.text-xs; font-weight: Theme.weight-semibold; }
+                    }
+                    Section {
+                        title: "Spacing and radius";
+                        subtitle: "4 · 8 · 12 · 16 · 24 · 32, and radius 6 · 10 · 14 · 20 · pill.";
+                        HorizontalLayout {
+                            spacing: Theme.space-3;
+                            alignment: start;
+                            for w in [Theme.space-1, Theme.space-2, Theme.space-3, Theme.space-4, Theme.space-5, Theme.space-6]: VerticalLayout {
+                                alignment: end;
+                                Rectangle { width: w; height: w; background: Theme.accent; border-radius: 2px; }
+                            }
+                            Rectangle { width: Theme.space-6; }
+                            for r in [Theme.radius-sm, Theme.radius-md, Theme.radius-lg, Theme.radius-xl, 24px]: Rectangle {
+                                width: 48px;
+                                height: 48px;
+                                border-radius: r;
+                                background: Theme.accent-deep;
+                                border-width: 1px;
+                                border-color: Theme.accent;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.section == 1: ScrollView {
+                VerticalLayout {
+                    padding: Theme.space-6;
+                    spacing: Theme.space-6;
+                    alignment: start;
+                    Section {
+                        title: "Buttons";
+                        subtitle: "Primary for the one action of a screen, secondary for the rest, ghost inside rows, danger when it can't be undone.";
+                        HorizontalLayout {
+                            spacing: Theme.space-3;
+                            alignment: start;
+                            Button { text: "Clean 11.2 GB"; primary: true; }
+                            Button { text: "Show in Finder"; icon: "folder"; }
+                            Button { text: "Never suggest"; ghost: true; }
+                            Button { text: "Delete runtime"; danger: true; }
+                            Button { text: "Disabled"; primary: true; enabled: false; }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space-3;
+                            alignment: start;
+                            Button { text: "Find space"; primary: true; big: true; icon: "search"; }
+                            Button { text: "Undo"; small: true; icon: "undo"; }
+                            Button { text: "Copy path"; small: true; ghost: true; }
+                            IconButton { icon: "open"; label: "Open"; tip: "Open"; }
+                            IconButton { icon: "folder"; label: "Show in Finder"; }
+                        }
+                    }
+                    Section {
+                        title: "Filter chips";
+                        subtitle: "One staleness filter per goal; some goals add a row of on/off chips.";
+                        ChipRow {
+                            label: "Not used for";
+                            options: ["1 month", "3 months", "6 months", "12 months", "Any time"];
+                            selected: root.months;
+                            picked(i) => { root.months = i; }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space-2;
+                            alignment: start;
+                            for f[i] in ["iPhone", "iPad", "Apple Watch", "Android"]: FilterChip {
+                                text: f;
+                                selected: root.families[i];
+                                clicked => { root.families[i] = !root.families[i]; }
+                            }
+                        }
+                    }
+                    Section {
+                        title: "Badges";
+                        subtitle: "Neutral, warning, danger, good, info.";
+                        HorizontalLayout {
+                            spacing: Theme.space-2;
+                            alignment: start;
+                            Badge { badge: { text: "Kept", tone: 0 }; }
+                            Badge { badge: { text: "No lockfile", tone: 1 }; icon: "warning"; }
+                            Badge { badge: { text: "Can't be undone", tone: 2 }; }
+                            Badge { badge: { text: "In use", tone: 3 }; }
+                            Badge { badge: { text: "Unavailable", tone: 4 }; }
+                            RiskBadge { risk: 0; text: "Safe"; }
+                            RiskBadge { risk: 1; text: "Check first"; }
+                            RiskBadge { risk: 2; text: "Careful"; }
+                        }
+                    }
+                    Section {
+                        title: "Segmented";
+                        Segmented { options: ["Size", "Last used", "Name"]; selected: 1; label: "Sort by"; }
+                    }
+                }
+            }
+
+            if root.section == 2: ScrollView {
+                VerticalLayout {
+                    padding: Theme.space-6;
+                    spacing: Theme.space-6;
+                    alignment: start;
+                    Section {
+                        title: "Goal cards";
+                        subtitle: "Normal, still measuring (skeleton), and nothing found (dimmed, never hidden).";
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            GoalCard { goal: root.cards[0]; }
+                            GoalCard { goal: root.cards[1]; }
+                            GoalCard { goal: root.cards[2]; }
+                        }
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            GoalCard { goal: root.cards[3]; }
+                            GoalCard { goal: root.cards[4]; }
+                            Rectangle { horizontal-stretch: 1; min-width: 220px; }
+                        }
+                    }
+                    Section {
+                        title: "Stat tiles";
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            StatTile { icon: "check"; label: "Freed this month"; value: "42.6 GB"; detail: "in 5 cleanups"; }
+                            StatTile { icon: "quarantine"; label: "In quarantine"; value: "11.2 GB"; detail: "kept for 30 days"; }
+                            StatTile { icon: "drive"; label: "Free on Macintosh HD"; value: "112 GB"; detail: "of 512 GB"; }
+                        }
+                    }
+                    Section {
+                        title: "Surface and skeletons";
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            Surface {
+                                height: 96px;
+                                VerticalLayout {
+                                    padding: Theme.space-4;
+                                    spacing: Theme.space-2;
+                                    Skeleton { height: 16px; width: 50%; }
+                                    Skeleton { height: 12px; width: 80%; }
+                                    Skeleton { height: 12px; width: 65%; }
+                                }
+                            }
+                            Surface {
+                                height: 96px;
+                                VerticalLayout {
+                                    padding: Theme.space-4;
+                                    alignment: center;
+                                    Text { text: "Elevation 1: shadow in light, hairline in dark"; color: Theme.muted; font-size: Theme.text-sm; }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.section == 3: ScrollView {
+                VerticalLayout {
+                    padding: Theme.space-6;
+                    spacing: Theme.space-6;
+                    alignment: start;
+                    Section {
+                        title: "Grouped list";
+                        subtitle: "Group header with tick-all (mixed here), rows with badges, a locked row, an expanded row with parts and how each comes back.";
+                        for g in root.groups: GroupList {
+                            group: g;
+                            tick-label: "Select all in " + g.title;
+                            expand-label: "Show parts";
+                        }
+                    }
+                    Section {
+                        title: "Loading";
+                        Rectangle {
+                            background: Theme.card;
+                            border-radius: Theme.radius-lg;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            VerticalLayout {
+                                SkeletonRow { }
+                                SkeletonRow { }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if root.section == 4: Rectangle {
+                ScrollView {
+                    VerticalLayout {
+                        padding: Theme.space-6;
+                        spacing: Theme.space-6;
+                        alignment: start;
+                        Section {
+                            title: "Toast";
+                            subtitle: "After cleaning: what moved and Undo for the whole session.";
+                            HorizontalLayout {
+                                alignment: start;
+                                Toast { text: "Moved 11.2 GB to quarantine"; action-text: "Undo"; close-label: "Dismiss"; }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                Toast { icon: "warning"; warning: true; text: "Couldn't remove 1 item: it's in use"; close-label: "Dismiss"; }
+                            }
+                        }
+                        Section {
+                            title: "Confirm sheet";
+                            subtitle: "Undoable items as a summary; each permanent item needs its own tick before Clean works.";
+                            HorizontalLayout {
+                                alignment: start;
+                                Button { text: "Open as a sheet"; clicked => { root.show-sheet = true; } }
+                            }
+                            HorizontalLayout {
+                                alignment: start;
+                                ConfirmSheet {
+                                    title: "Clean 18.8 GB?";
+                                    summary: "These go to quarantine for 30 days. Undo brings them back.";
+                                    lines: [{ text: "iPhone 15 Pro simulator", size: "4.2 GB" }, { text: "iPhone 14 simulator (unavailable)", size: "3.1 GB" }];
+                                    permanent-title: "Can't be undone · tick each one";
+                                    permanent: [{ id: "a", text: "iOS 16.4 runtime: download again in Xcode → Settings → Components (≈7 GB)", size: "7.4 GB", ticked: root.perm-a }, { id: "b", text: "Docker build cache", size: "4.1 GB", ticked: root.perm-b }];
+                                    confirm-text: "Clean 18.8 GB";
+                                    cancel-text: "Cancel";
+                                    can-confirm: root.perm-a && root.perm-b;
+                                    toggle-permanent(id) => { if id == "a" { root.perm-a = !root.perm-a; } else { root.perm-b = !root.perm-b; } }
+                                }
+                            }
+                        }
+                        Section {
+                            title: "Empty state";
+                            Surface {
+                                EmptyState { title: "Nothing to clean here"; text: "No simulator has gone unused for 6 months. Try a shorter time."; }
+                            }
+                        }
+                        Section {
+                            title: "Progress and space";
+                            Specimen { name: "ProgressBar 40%"; ProgressBar { fraction: 0.4; label: "Looking"; } }
+                            Specimen { name: "SpaceBar"; SpaceBar { used: 0.78; label: "Macintosh HD"; } }
+                            Specimen { name: "SpaceBar, nearly full"; SpaceBar { used: 0.95; low: true; label: "Data"; } }
+                        }
+                    }
+                }
+                if root.show-sheet: Rectangle {
+                    Rectangle { background: Theme.scrim; TouchArea { } }
+                    ConfirmSheet {
+                        x: (parent.width - self.width) / 2;
+                        y: (parent.height - self.height) / 2;
+                        title: "Clean 7.3 GB?";
+                        summary: "These go to quarantine for 30 days. Undo brings them back.";
+                        lines: [{ text: "iPhone 15 Pro simulator", size: "4.2 GB" }, { text: "iPhone 14 simulator", size: "3.1 GB" }];
+                        confirm-text: "Clean 7.3 GB";
+                        cancel-text: "Cancel";
+                        can-confirm: true;
+                        confirm => { root.show-sheet = false; }
+                        cancel => { root.show-sheet = false; }
+                    }
+                }
+            }
+
+            if root.section == 5: ScrollView {
+                VerticalLayout {
+                    padding: Theme.space-6;
+                    spacing: Theme.space-6;
+                    alignment: start;
+                    Section {
+                        title: "Tick boxes";
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            alignment: start;
+                            Tick { checked: root.tick-a; label: "Ticked"; toggled => { root.tick-a = !root.tick-a; } }
+                            Tick { mixed: true; label: "Mixed"; }
+                            Tick { label: "Off"; }
+                            Tick { enabled: false; label: "Locked"; }
+                        }
+                    }
+                    Section {
+                        title: "Switch";
+                        Toggle {
+                            text: "Remind me when a drive is almost full";
+                            detail: "Checks once an hour with the system scheduler.";
+                            on: root.switch-on;
+                            toggled => { root.switch-on = !root.switch-on; }
+                        }
+                    }
+                    Section {
+                        title: "Slider";
+                        subtitle: "Make room for a system update: how much is needed.";
+                        HorizontalLayout {
+                            spacing: Theme.space-4;
+                            Slider {
+                                horizontal-stretch: 1;
+                                minimum: 5;
+                                maximum: 100;
+                                value: root.need;
+                                label: "Space needed";
+                                value-text: Math.round(root.need) + " GB";
+                                changed(v) => { root.need = v; }
+                            }
+                            Text { text: Math.round(root.need) + " GB"; color: Theme.strong; font-size: Theme.text-md; font-weight: Theme.weight-semibold; vertical-alignment: center; width: 64px; }
+                        }
+                    }
+                }
+            }
+
+            if root.section == 6: GoalScreen {
+                title: "Simulators";
+                description: "Simulators Xcode and Android Studio made. Removing one erases the apps and data inside it.";
+                total: "38.4 GB";
+                stale: "31.2 GB";
+                stale-label: "Not used in 6 mo";
+                selected: "7.3 GB";
+                filter-label: "Not used for";
+                filter-options: ["1 month", "3 months", "6 months", "12 months"];
+                filter: root.months;
+                extra-options: ["iPhone", "iPad", "Apple Watch", "Android"];
+                extra-selected: root.families;
+                groups: root.groups;
+                tick-label: "Select all";
+                expand-label: "Show parts";
+                selection: "2 selected here · 7.3 GB";
+                review-text: "Review 2 items · 7.3 GB";
+                can-review: true;
+                recommend-text: "Select recommended · 4.2 GB";
+                can-recommend: true;
+                can-clear: true;
+                pick-filter(i) => { root.months = i; }
+                toggle-extra(i) => { root.families[i] = !root.families[i]; }
+            }
+        }
+    }
+}

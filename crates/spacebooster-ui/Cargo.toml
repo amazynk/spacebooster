@@ -1,0 +1,36 @@
+[package]
+name = "spacebooster-ui"
+description = "Spacebooster's desktop app (Slint): home, results, duplicates, large files, space map, apps, quarantine and settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+spacebooster-core.workspace = true
+spacebooster-ui-markup.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+cpal = { workspace = true, optional = true }
+image.workspace = true
+rayon.workspace = true
+fastwalk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+slint.workspace = true
+sys-locale.workspace = true
+
+[features]
+default = ["sound"]
+# Sound effects (cpal). Off, the app is silent; on Linux it needs ALSA's headers to build.
+sound = ["dep:cpal"]
+
+[dev-dependencies]
+spacebooster-testkit.workspace = true
+# Slint's headless backend and element queries, for the accessibility tests; versioned with Slint.
+i-slint-backend-testing = "=1.18.1"
+tempfile.workspace = true
+
+[lints]
+workspace = true

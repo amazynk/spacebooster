@@ -1,0 +1,52 @@
+# Local Flatpak build from this checkout:
+#   packaging/flatpak-sources.sh        # writes packaging/linux/cargo-sources.json from Cargo.lock
+#   flatpak-builder --user --force-clean --state-dir=target/flatpak/state \
+#     --repo=target/flatpak/repo target/flatpak/build packaging/linux/com.amazynk.Spacebooster.yml
+#   flatpak build-bundle target/flatpak/repo dist/Spacebooster-<version>-x86_64.flatpak \
+#     com.amazynk.Spacebooster
+# Spacebooster uses no unstable features, but the Flatpak SDK's stable Rust can be older than
+# the pinned nightly; RUSTC_BOOTSTRAP=1 lets it accept the few newly stabilised APIs early.
+id: com.amazynk.Spacebooster
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: spacebooster
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # A disk cleaner has to see the drives and the folders it measures and cleans (caches,
+  # Downloads, the Trash, other drives). No network: Spacebooster works offline.
+  - --filesystem=host
+  # Notifications from the scheduled low-space check.
+  - --talk-name=org.freedesktop.Notifications
+  # Settings → Reminders registers `flatpak run … watch --once` with the host's systemd user
+  # timer, through `flatpak-spawn --host systemctl --user …` (watch/schedule.rs). Only used when
+  # a reminder is switched on.
+  - --talk-name=org.freedesktop.Flatpak
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/spacebooster/cargo
+    CARGO_NET_OFFLINE: 'true'
+    RUSTC_BOOTSTRAP: '1'
+modules:
+  - name: spacebooster
+    buildsystem: simple
+    build-commands:
+      - cargo --offline build --release -p spacebooster-cli --locked
+      - install -Dm755 target/release/spacebooster /app/bin/spacebooster
+      - install -Dm644 packaging/linux/com.amazynk.Spacebooster.desktop /app/share/applications/com.amazynk.Spacebooster.desktop
+      - install -Dm644 packaging/linux/com.amazynk.Spacebooster.metainfo.xml /app/share/metainfo/com.amazynk.Spacebooster.metainfo.xml
+      - install -Dm644 packaging/linux/com.amazynk.Spacebooster.svg /app/share/icons/hicolor/scalable/apps/com.amazynk.Spacebooster.svg
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - target
+          - fuzz/target
+          - .git
+      - cargo-sources.json

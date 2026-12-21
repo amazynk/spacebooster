@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+<!-- A key, for Full Disk Access. -->
+<defs></defs>
+<circle cx="8" cy="12" r="5" fill="#FFC42E" stroke="#121A3D" stroke-width="1.5"/><circle cx="8" cy="12" r="1.8" fill="#121A3D"/><path d="M13 12h9v3M19 12v2.5" fill="none" stroke="#FFC42E" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

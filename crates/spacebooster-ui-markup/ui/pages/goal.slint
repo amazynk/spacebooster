@@ -1,0 +1,52 @@
+// One goal: the goal-screen template filled from the engine. Ticking here
+// only collects: the items go to Review, which is where cleaning happens.
+
+import { GoalScreen } from "../components/goal-screen.slint";
+import { Ui } from "../state.slint";
+import { Page } from "../types.slint";
+
+export component GoalPage inherits Rectangle {
+    GoalScreen {
+        home-label: @tr("Missions");
+        icon: Ui.goal-icon;
+        tone: Ui.goal-tone;
+        bag-fraction: Ui.goal-bag-fraction;
+        hint: Ui.goal-hint;
+        area: Ui.goal-area-title;
+        title: Ui.goal-title;
+        description: Ui.goal-description;
+        total: Ui.goal-total;
+        stale: Ui.goal-stale;
+        stale-label: Ui.goal-stale-label;
+        selected: Ui.goal-selected;
+        loading: Ui.goal-loading;
+        filter-label: @tr("Not used for");
+        filter-options: Ui.goal-filters;
+        filter: Ui.goal-filter;
+        recommend-text: Ui.goal-recommend-text;
+        can-recommend: Ui.goal-can-recommend;
+        can-clear: Ui.goal-can-clear;
+        groups: Ui.goal-groups;
+        actions: Ui.goal-actions;
+        sort-key: Ui.goal-sort;
+        sort-flipped: Ui.goal-sort-flipped;
+        tick-label: @tr("Select all");
+        expand-label: @tr("Show parts");
+        empty-title: @tr("Nothing to show here");
+        empty-text: Ui.goal-empty-text;
+        selection: Ui.goal-selection;
+        review-text: Ui.review-text;
+        can-review: Ui.can-review;
+        pick-filter(i) => { Ui.pick-goal-filter(i); }
+        sort(key) => { Ui.sort-goal(key); }
+        toggle-group(id) => { Ui.toggle-goal-group(id); }
+        toggle-item(id) => { Ui.toggle-item(id); }
+        expand-item(id) => { Ui.expand-goal-item(id); }
+        act(id) => { Ui.toggle-item(id); }
+        go-home => { Ui.go(Page.home); }
+        go-area => { Ui.toggle-area(Ui.goal-area-id); }
+        select-recommended => { Ui.select-goal-recommended(); }
+        clear-selection => { Ui.clear-goal(); }
+        review => { Ui.go(Page.review); }
+    }
+}

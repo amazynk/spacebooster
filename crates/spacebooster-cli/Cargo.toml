@@ -1,0 +1,94 @@
+[package]
+name = "spacebooster-cli"
+description = "Spacebooster's command line: arguments, picker, TUI, report printing, shell integration and the `spacebooster` binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "spacebooster"
+path = "src/main.rs"
+
+[features]
+default = ["cli", "app"]
+# Kept for compatibility with `--features cli` / `--no-default-features --features cli`; the CLI is always built.
+cli = []
+# The desktop app (Slint): `spacebooster app`, `spacebooster gui`, and `spacebooster` with no
+# arguments when started from a desktop rather than a terminal. Without it the binary is
+# terminal-only and has no GUI dependencies.
+app = ["dep:spacebooster-ui"]
+
+[dependencies]
+spacebooster-core = { workspace = true, features = ["clap"] }
+fastwalk.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+console.workspace = true
+crossterm.workspace = true
+dialoguer.workspace = true
+dirs.workspace = true
+humansize.workspace = true
+indicatif.workspace = true
+owo-colors.workspace = true
+ratatui.workspace = true
+rayon.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+spacebooster-ui = { workspace = true, optional = true }
+sysinfo.workspace = true
+toml.workspace = true
+walkdir.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+spacebooster-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
+
+# `cargo deb -p spacebooster-cli` (after a release build) → target/debian/spacebooster_<v>_<arch>.deb
+[package.metadata.deb]
+name = "spacebooster"
+maintainer = "Amazynk <help@amazynk.com>"
+copyright = "Spacebooster contributors"
+license-file = ["../../LICENSE", "0"]
+extended-description = """\
+Spacebooster shows how much space each drive has, finds what can safely go (caches, system \
+leftovers, old installers, the Trash, duplicates, large files, unused apps) and frees it with \
+one click. Everything removed goes to a quarantine first, so one Undo brings it all back. \
+Also a fast command-line cleaner for developers."""
+section = "utils"
+priority = "optional"
+depends = "$auto"
+recommends = "libnotify-bin"
+assets = [
+    ["target/release/spacebooster", "usr/bin/", "755"],
+    ["../../packaging/linux/com.amazynk.Spacebooster.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/com.amazynk.Spacebooster.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/linux/com.amazynk.Spacebooster.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../README.md", "usr/share/doc/spacebooster/", "644"],
+]
+
+# `cargo generate-rpm -p crates/spacebooster-cli` (after a release build) → target/generate-rpm/
+[package.metadata.generate-rpm]
+name = "spacebooster"
+summary = "Find and safely free space on your drives"
+license = "MIT"
+url = "https://amazynk.com/spacebooster"
+assets = [
+    { source = "target/release/spacebooster", dest = "/usr/bin/spacebooster", mode = "755" },
+    { source = "../../packaging/linux/com.amazynk.Spacebooster.desktop", dest = "/usr/share/applications/com.amazynk.Spacebooster.desktop", mode = "644" },
+    { source = "../../packaging/linux/com.amazynk.Spacebooster.metainfo.xml", dest = "/usr/share/metainfo/com.amazynk.Spacebooster.metainfo.xml", mode = "644" },
+    { source = "../../packaging/linux/com.amazynk.Spacebooster.svg", dest = "/usr/share/icons/hicolor/scalable/apps/com.amazynk.Spacebooster.svg", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/spacebooster/README.md", mode = "644", doc = true },
+]
+[package.metadata.generate-rpm.recommends]
+libnotify = "*"

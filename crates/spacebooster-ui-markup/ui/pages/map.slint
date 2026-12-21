@@ -1,0 +1,494 @@
+// Space map: a squarified treemap of a folder or drive, laid out in Rust. Colour, a pattern and
+// a label tell kinds apart; arrows move between tiles, Enter opens a folder, Backspace goes up.
+// The list beside it shows the same tiles for screen readers and keyboard users.
+
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Focus, Icon } from "../controls.slint";
+import { Button } from "../components/buttons.slint";
+import { RadioChip } from "../components/chips.slint";
+import { Surface } from "../components/cards.slint";
+import { PageHeader, SectionLabel } from "../components/layout.slint";
+import { IconButton } from "../rows.slint";
+import { Ui } from "../state.slint";
+import { HintBar } from "../components/family.slint";
+
+// Patterns per tile kind, on a 100-unit square scaled to the tile.
+export global Patterns {
+    pure public function path(kind: int) -> string {
+        if kind == 1 { return "M0 20L20 0M0 40L40 0M0 60L60 0M0 80L80 0M0 100L100 0M20 100L100 20M40 100L100 40M60 100L100 60M80 100L100 80"; }
+        if kind == 2 { return "M10 10h3M30 10h3M50 10h3M70 10h3M90 10h3M20 30h3M40 30h3M60 30h3M80 30h3M10 50h3M30 50h3M50 50h3M70 50h3M90 50h3M20 70h3M40 70h3M60 70h3M80 70h3M10 90h3M30 90h3M50 90h3M70 90h3M90 90h3"; }
+        if kind == 3 { return "M0 12H100M0 37H100M0 62H100M0 87H100"; }
+        if kind == 4 { return "M12 0V100M37 0V100M62 0V100M87 0V100"; }
+        if kind == 5 { return "M0 50L50 0M0 100L100 0M50 100L100 50M0 50L50 100M0 0L100 100M50 0L100 50"; }
+        if kind == 6 { return "M0 25H100M0 50H100M0 75H100M25 0V100M50 0V100M75 0V100"; }
+        if kind == 7 { return "M100 20L80 0M100 60L40 0M100 100L0 0M60 100L0 40M20 100L0 80"; }
+        return "";
+    }
+}
+
+component Swatch inherits Rectangle {
+    in property <int> kind;
+    width: 18px;
+    height: 18px;
+    border-radius: Theme.radius-sm - 2px;
+    background: Theme.tiles[root.kind];
+    clip: true;
+    Path {
+        width: parent.width;
+        height: parent.height;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        commands: Patterns.path(root.kind);
+        stroke: Theme.tile-pattern;
+        stroke-width: 1.5px;
+        fill: transparent;
+        visible: root.kind != 0;
+    }
+}
+
+export component MapPage inherits Rectangle {
+    VerticalLayout {
+        padding: Theme.space-6;
+        spacing: Theme.space-3;
+        PageHeader {
+            title: @tr("Space map");
+            subtitle: @tr("Each rectangle is a file or folder, sized by the space it takes. Open a folder to look inside.");
+        }
+        HorizontalLayout {
+            spacing: Theme.space-2;
+            alignment: start;
+            for r in Ui.map-roots: RadioChip {
+                text: r.label;
+                selected: r.key == Ui.map-root;
+                group-label: @tr("Folder or drive to map");
+                clicked => { Ui.map-pick-root(r.key); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Theme.space-1;
+            alignment: start;
+            height: Theme.control-md;
+            IconButton {
+                icon: "up";
+                label: @tr("Up one folder");
+                tip: @tr("Up one folder");
+                enabled: Ui.map-can-up;
+                clicked => { Ui.map-up(); }
+            }
+            for c[i] in Ui.map-crumbs: HorizontalLayout {
+                spacing: Theme.space-1;
+                if i > 0: VerticalLayout {
+                    alignment: center;
+                    Icon { name: "chevron-right"; tint: Theme.muted; width: 14px; height: 14px; }
+                }
+                Rectangle {
+                    min-width: cl.preferred-width + Theme.space-3;
+                    border-radius: Theme.radius-sm;
+                    background: ct.has-hover ? Theme.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("Go to {}", c.name);
+                    accessible-action-default => { Ui.map-crumb(c.depth); }
+                    cl := Text {
+                        text: c.name;
+                        color: i == Ui.map-crumbs.length - 1 ? Theme.text : Theme.accent-text;
+                        font-size: Theme.text-sm;
+                        font-weight: i == Ui.map-crumbs.length - 1 ? Theme.weight-semibold : Theme.weight-regular;
+                        vertical-alignment: center;
+                        horizontal-alignment: center;
+                    }
+                    ct := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { Ui.map-crumb(c.depth); }
+                    }
+                    Focus {
+                        radius: Theme.radius-sm;
+                        activate => { Ui.map-crumb(c.depth); }
+                    }
+                }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: Ui.map-status;
+                color: Theme.muted;
+                font-size: Theme.text-xs + 1px;
+                vertical-alignment: center;
+            }
+            IconButton {
+                icon: "update";
+                label: @tr("Measure this folder again");
+                tip: @tr("Measure again");
+                enabled: Ui.map-can-refresh;
+                clicked => { Ui.map-refresh(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: Theme.space-4;
+            vertical-stretch: 1;
+            canvas := Rectangle {
+                horizontal-stretch: 1;
+                border-radius: Theme.radius-lg;
+                background: Theme.card;
+                border-width: 1px;
+                border-color: Theme.border;
+                clip: true;
+                changed width => { Ui.map-resized(self.width, self.height); }
+                changed height => { Ui.map-resized(self.width, self.height); }
+                init => { Ui.map-resized(self.width, self.height); }
+                for t[i] in Ui.tiles: Rectangle {
+                    x: t.x;
+                    y: t.y;
+                    width: t.w;
+                    height: t.h;
+                    // A folder showing its contents is a darker frame round them, so a folder
+                    // inside it (the same colour) still stands out.
+                    background: t.nested ? Theme.tiles[t.kind].darker(28%) : Theme.tiles[t.kind];
+                    // Even gaps between tiles stand in for edges; corners a little rounded.
+                    border-radius: min(self.width, self.height) < 12px ? 1px : t.inner ? 3px : 5px;
+                    if t.patterned: Path {
+                        width: parent.width;
+                        height: parent.height;
+                        viewbox-width: 100;
+                        viewbox-height: 100;
+                        commands: Patterns.path(t.kind);
+                        stroke: Theme.tile-pattern;
+                        stroke-width: 1.5px;
+                        fill: transparent;
+                    }
+                    // The name strip: in line with the boxes inside, which start 6 px in.
+                    if t.nested: Text {
+                        x: 6px;
+                        y: 3px;
+                        width: parent.width - 12px;
+                        height: 16px;
+                        text: t.name + "  " + t.size;
+                        color: Theme.tile-ink;
+                        font-size: Theme.text-xs;
+                        font-weight: Theme.weight-semibold;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    if t.labelled && !t.nested: VerticalLayout {
+                        padding: Theme.space-1 + 2px;
+                        spacing: 0px;
+                        alignment: start;
+                        Text {
+                            text: t.name;
+                            color: Theme.tile-ink;
+                            font-size: Theme.text-xs + 1px;
+                            font-weight: Theme.weight-semibold;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: t.size + " · " + t.kind-text;
+                            color: Theme.tile-ink;
+                            font-size: Theme.text-xs;
+                            overflow: elide;
+                        }
+                    }
+                }
+                // A lighter ring on the tile under the pointer, while a chosen one keeps the panel.
+                if Ui.map-hovered >= 0 && Ui.map-hovered < Ui.tiles.length: Rectangle {
+                    x: Ui.tiles[Ui.map-hovered].x;
+                    y: Ui.tiles[Ui.map-hovered].y;
+                    width: Ui.tiles[Ui.map-hovered].w;
+                    height: Ui.tiles[Ui.map-hovered].h;
+                    border-width: 2px;
+                    border-color: #FFFFFFA6;
+                }
+                // The selected tile's ring, drawn above every tile.
+                if Ui.map-selected >= 0 && Ui.map-selected < Ui.tiles.length: Rectangle {
+                    x: Ui.tiles[Ui.map-selected].x;
+                    y: Ui.tiles[Ui.map-selected].y;
+                    width: Ui.tiles[Ui.map-selected].w;
+                    height: Ui.tiles[Ui.map-selected].h;
+                    border-width: 3px;
+                    border-color: Theme.focus;
+                }
+                // Hover shows what a tile is; a click opens a folder (zooming in) or picks a file, which then
+                // keeps the side panel while the pointer goes to its buttons (a second click lets go).
+                touch := TouchArea {
+                    mouse-cursor: pointer;
+                    changed mouse-x => { if self.has-hover { Ui.map-point(self.mouse-x, self.mouse-y); } }
+                    changed mouse-y => { if self.has-hover { Ui.map-point(self.mouse-x, self.mouse-y); } }
+                    changed has-hover => { if !self.has-hover { Ui.map-leave(); } }
+                    clicked => {
+                        keys.focus();
+                        Ui.map-click(self.mouse-x, self.mouse-y);
+                    }
+                }
+                // Right-click: a menu for the tile under the pointer. Above the TouchArea, which
+                // would otherwise take the click; a left click passes through to it. Files and
+                // folders only: a group of small files has nothing to act on.
+                ContextMenuArea {
+                    enabled: Ui.map-under-real;
+                    Menu {
+                        MenuItem { title: @tr("Add to cleanup"); activated => { Ui.map-menu("add"); } }
+                        if Ui.map-under-folder: MenuItem { title: @tr("Look inside"); activated => { Ui.map-menu("enter"); } }
+                        MenuSeparator { }
+                        MenuItem { title: Ui.reveal-text; activated => { Ui.map-menu("reveal"); } }
+                        MenuItem { title: @tr("Open"); activated => { Ui.map-menu("open"); } }
+                    }
+                }
+                keys := FocusScope {
+                    accessible-role: image;
+                    accessible-label: @tr("Space map of {}", Ui.map-crumbs.length > 0 ? Ui.map-crumbs[Ui.map-crumbs.length - 1].name : "");
+                    accessible-description: @tr("Arrow keys move between items, a click or Enter opens a folder, Backspace or Escape goes up.");
+                    key-pressed(event) => {
+                        if event.text == Key.LeftArrow { Ui.map-key("left"); return accept; }
+                        if event.text == Key.RightArrow { Ui.map-key("right"); return accept; }
+                        if event.text == Key.UpArrow { Ui.map-key("up"); return accept; }
+                        if event.text == Key.DownArrow { Ui.map-key("down"); return accept; }
+                        if event.text == Key.Return || event.text == " " { Ui.map-enter(); return accept; }
+                        if event.text == Key.Backspace || event.text == Key.Escape { Ui.map-up(); return accept; }
+                        reject
+                    }
+                    Rectangle {
+                        border-radius: Theme.radius-lg;
+                        border-width: Theme.focus-width;
+                        border-color: Theme.focus;
+                        visible: keys.has-focus;
+                    }
+                }
+                if Ui.map-scanning && Ui.tiles.length == 0: Text {
+                    text: @tr("Measuring…");
+                    color: Theme.muted;
+                    font-size: Theme.text-sm + 1px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+            VerticalLayout {
+                width: 320px;
+                spacing: Theme.space-3;
+                // The tile under the pointer or the selection: what it is, and what to do with it.
+                Surface {
+                    min-height: info.preferred-height;
+                    vertical-stretch: 0;
+                    info := VerticalLayout {
+                        padding: Theme.space-4;
+                        spacing: Theme.space-2;
+                        alignment: start;
+                        // Always two lines tall, so moving from tile to tile doesn't jolt the
+                        // panel; a longer name is cut off with a fade, and shown in full on hover.
+                        name-box := Rectangle {
+                            height: 2 * probe.preferred-height;
+                            clip: true;
+                            probe := Text {
+                                text: "Ag";
+                                font-size: Theme.text-md;
+                                font-weight: Theme.weight-semibold;
+                                visible: false;
+                                accessible-role: none;
+                            }
+                            name := Text {
+                                x: 0;
+                                y: 0;
+                                width: parent.width;
+                                height: self.preferred-height;
+                                text: Ui.map-info-name;
+                                color: Theme.text;
+                                font-size: Theme.text-md;
+                                font-weight: Theme.weight-semibold;
+                                wrap: word-wrap;
+                                accessible-role: AccessibleRole.text;
+                            }
+                            if name.preferred-height > name-box.height + 1px: Rectangle {
+                                x: parent.width - 56px;
+                                y: probe.preferred-height;
+                                width: 56px;
+                                height: probe.preferred-height;
+                                background: @linear-gradient(90deg, Theme.card.transparentize(1) 0%, Theme.card 55%);
+                                Text {
+                                    x: parent.width - self.preferred-width;
+                                    text: "…";
+                                    color: Theme.text;
+                                    font-size: Theme.text-md;
+                                    font-weight: Theme.weight-semibold;
+                                    accessible-role: none;
+                                }
+                            }
+                            name-hover := TouchArea { }
+                        }
+                        Text {
+                            text: Ui.map-info-detail;
+                            color: Theme.muted;
+                            font-size: Theme.text-xs + 1px;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            padding-top: Theme.space-1;
+                            spacing: Theme.space-1;
+                            alignment: start;
+                            VerticalLayout {
+                                alignment: center;
+                                Button {
+                                    text: @tr("Add to cleanup");
+                                    label: @tr("Add {} to the cleanup", Ui.map-info-name);
+                                    icon: "check";
+                                    small: true;
+                                    enabled: Ui.map-info-real;
+                                    clicked => { Ui.map-add(); }
+                                }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: "chevron-right";
+                                    label: @tr("Look inside {}", Ui.map-info-name);
+                                    tip: @tr("Look inside");
+                                    enabled: Ui.map-info-folder;
+                                    clicked => { Ui.map-enter(); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: "folder";
+                                    label: @tr("Show {} in the file manager", Ui.map-info-name);
+                                    tip: Ui.reveal-text;
+                                    enabled: Ui.map-info-real;
+                                    clicked => { Ui.map-reveal(); }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                IconButton {
+                                    icon: "open";
+                                    label: @tr("Open {}", Ui.map-info-name);
+                                    tip: @tr("Open");
+                                    enabled: Ui.map-info-real;
+                                    clicked => { Ui.map-open(); }
+                                }
+                            }
+                        }
+                    }
+                    // The whole name, over the card, while the pointer is on a cut-off one.
+                    if name-hover.has-hover && name.preferred-height > name-box.height + 1px: Rectangle {
+                        x: Theme.space-4 - 8px;
+                        y: Theme.space-4 - 6px;
+                        width: parent.width - 2 * Theme.space-4 + 16px;
+                        height: whole.preferred-height + 12px;
+                        border-radius: Theme.radius-md;
+                        background: Theme.raised;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        drop-shadow-blur: Theme.shadow-2 / 2;
+                        drop-shadow-color: Theme.shadow-color;
+                        whole := Text {
+                            x: 8px;
+                            y: 6px;
+                            width: parent.width - 16px;
+                            height: self.preferred-height;
+                            text: Ui.map-info-name;
+                            color: Theme.text;
+                            font-size: Theme.text-md;
+                            font-weight: Theme.weight-semibold;
+                            wrap: word-wrap;
+                            accessible-role: none;
+                        }
+                    }
+                }
+                // Mostly photos, video or PDFs: one of Amazynk's apps opens the folder.
+                HintBar { hint: Ui.map-hint; stacked: true; }
+                // What each colour and pattern means.
+                Surface {
+                    min-height: legend.preferred-height;
+                    vertical-stretch: 0;
+                    legend := VerticalLayout {
+                        padding: Theme.space-3 + 2px;
+                        spacing: Theme.space-2 - 2px;
+                        accessible-role: list;
+                        accessible-label: @tr("Colours and patterns");
+                        for k in Ui.map-kinds: HorizontalLayout {
+                            spacing: Theme.space-2 - 2px;
+                            HorizontalLayout {
+                                spacing: Theme.space-2;
+                                width: 50%;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Swatch { kind: k.a-kind; }
+                                }
+                                Text { text: k.a-label; color: Theme.muted; font-size: Theme.text-xs + 1px; vertical-alignment: center; overflow: elide; }
+                            }
+                            HorizontalLayout {
+                                spacing: Theme.space-2;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Swatch { kind: k.b-kind; }
+                                }
+                                Text { text: k.b-label; color: Theme.muted; font-size: Theme.text-xs + 1px; vertical-alignment: center; overflow: elide; }
+                            }
+                        }
+                    }
+                }
+                // The same tiles as a list, for screen readers and the keyboard.
+                Surface {
+                    vertical-stretch: 1;
+                    clip: true;
+                    ListView {
+                        for row in Ui.map-list: Rectangle {
+                            height: Theme.control-md + 2px;
+                            background: row.index == Ui.map-selected ? Theme.nav-active : lt.has-hover ? Theme.hover : transparent;
+                            accessible-role: list-item;
+                            accessible-label: row.name;
+                            accessible-description: row.size + ", " + row.kind-text;
+                            accessible-item-selectable: true;
+                            accessible-item-selected: row.index == Ui.map-selected;
+                            accessible-action-default => { Ui.map-select(row.index); }
+                            lt := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { Ui.map-select(row.index); }
+                                double-clicked => {
+                                    Ui.map-select(row.index);
+                                    Ui.map-enter();
+                                }
+                            }
+                            // The map's right-click menu, for this row (not a group of small files).
+                            ContextMenuArea {
+                                enabled: row.real;
+                                Menu {
+                                    MenuItem { title: @tr("Add to cleanup"); activated => { Ui.map-select(row.index); Ui.map-add(); } }
+                                    if row.kind == 0: MenuItem { title: @tr("Look inside"); activated => { Ui.map-select(row.index); Ui.map-enter(); } }
+                                    MenuSeparator { }
+                                    MenuItem { title: Ui.reveal-text; activated => { Ui.map-select(row.index); Ui.map-reveal(); } }
+                                    MenuItem { title: @tr("Open"); activated => { Ui.map-select(row.index); Ui.map-open(); } }
+                                }
+                            }
+                            HorizontalLayout {
+                                padding-left: Theme.space-3;
+                                padding-right: Theme.space-3;
+                                spacing: Theme.space-2 + 2px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Swatch { kind: row.kind; }
+                                }
+                                Text {
+                                    text: row.name;
+                                    color: Theme.text;
+                                    font-size: Theme.text-sm;
+                                    font-weight: row.index == Ui.map-selected ? Theme.weight-semibold : Theme.weight-regular;
+                                    overflow: elide;
+                                    vertical-alignment: center;
+                                    horizontal-stretch: 1;
+                                }
+                                Text {
+                                    text: row.size;
+                                    color: Theme.muted;
+                                    font-size: Theme.text-xs + 1px;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Focus {
+                                outset: -2px;
+                                radius: Theme.radius-sm - 2px;
+                                activate => { Ui.map-select(row.index); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,149 @@
+// Capy, Spacebooster's mascot: the logo's capybara on its disc, drawn in layers so it can move.
+// Every layer (images/capy/source/*.svg, or PNGs of them at 2 px a unit; see `vector`) shares
+// one frame, 60 80 400 380 in the art's units (the logo's own coordinates);
+// `unit` turns a unit into pixels. The disc's green (free) and orange (junk) slices are paths
+// drawn here, so the disc can turn and the junk can clear away.
+
+import { Theme } from "../theme.slint";
+
+export component Mascot inherits Rectangle {
+    // Width; the height follows the art (shorter without the disc).
+    in property <length> size: 200px;
+    in property <bool> disc: true;
+    // How fast the disc turns, in degrees a second (0: still). Idle 18, scanning or flying 140.
+    in property <float> spin;
+    // How much of the orange junk slice is left: 1 all of it, 0 cleared into green.
+    in property <float> junk: 1;
+    // 0 to 1: the flame under the disc, when Capy flies.
+    in property <float> thrust;
+    // Flying: a bigger, faster jetpack flame.
+    in property <bool> boost;
+    // A gentle up-and-down float, and the flame's flicker.
+    in property <bool> bob;
+    // Holds the float where it is (while the onboarding hero flies).
+    in property <bool> hold;
+    // Drawn from the SVGs at its real size, so the outlines stay crisp (a Capy that keeps its
+    // size: the top bar's logo, the scenes). Off for a Capy that scales as it moves (the
+    // onboarding's hero), which uses the 2 px-a-unit PNGs; the GPU scales those cheaply.
+    in property <bool> vector: true;
+
+    out property <length> unit: root.size / 400;
+    width: root.size;
+    height: root.size * (root.disc ? 380 : 300) / 400;
+
+    property <bool> moving: !Theme.reduce-motion && (root.spin != 0 || root.thrust > 0 || root.boost || root.bob);
+    property <float> ms: root.moving ? animation-tick() / 1ms : 0;
+    // The float, frozen while `hold` is on.
+    property <length> float-y: -10px * (0.5 - 0.5 * Math.cos(root.ms / 2600 * 360deg));
+    property <length> held-y;
+    changed hold => { root.held-y = root.float-y; }
+    property <length> lift: !root.bob || Theme.reduce-motion ? 0px : root.hold ? root.held-y : root.float-y;
+
+    // The flame: a quick flicker, bigger and faster while flying.
+    property <float> f: 0.5 + 0.5 * Math.sin(root.ms / 360 * 360deg);
+    property <float> g: 0.5 + 0.5 * Math.sin(root.ms / 180 * 360deg);
+    property <float> h: 0.5 + 0.5 * Math.sin(root.ms / 160 * 360deg);
+
+    // The disc's turn, in degrees.
+    property <float> off: root.spin == 0 || Theme.reduce-motion ? 0 : Math.mod(root.ms / 1000 * root.spin, 360);
+    // The slices as the logo draws them: green from -36° to 42.4°, orange from there to 78.2°
+    // (0° is to the right, clockwise). As the junk clears, green grows into the orange.
+    property <float> green-end: 42.4 + (78.2 - 42.4) * (1 - root.junk);
+
+    // A point on the platter's rim, as "x y" in the art's units.
+    pure function rim(a: float) -> string {
+        return (256 + 178 * Math.cos(a * 1deg)) + " " + (370 + 62 * Math.sin(a * 1deg));
+    }
+    // A slice from angle `a` to `b`, from the centre out to the rim.
+    pure function slice(a: float, b: float) -> string {
+        if (b - a < 0.3) {
+            return "M 256 370 L 256 370 Z";
+        }
+        return "M 256 370 L " + root.rim(a) + " A 178 62 0 " + (b - a > 180 ? "1" : "0") + " 1 " + root.rim(b) + " Z";
+    }
+
+    art := Rectangle {
+        y: root.lift;
+        width: root.size;
+        height: root.size * 380 / 400;
+
+        // The flame under the disc, while flying.
+        if root.thrust > 0 && root.disc: Image {
+            x: (204 - 60) * root.unit;
+            y: (430 - 80) * root.unit;
+            width: 104 * root.unit;
+            height: 124 * root.unit;
+            source: root.vector ? @image-url("../images/capy/source/exhaust.svg") : @image-url("../images/capy/exhaust.png");
+            opacity: root.thrust;
+            transform-origin: { x: 52 * root.unit, y: 6 * root.unit };
+            transform-scale-x: 0.85 + 0.25 * root.h;
+            transform-scale-y: 0.8 + 0.45 * root.h;
+            accessible-role: none;
+        }
+        // The jetpack's flame, scaled from where it leaves the nozzle.
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: @image-url("../images/capy/flame.png");
+            transform-origin: { x: (112 - 60) * root.unit, y: (300 - 80) * root.unit };
+            transform-scale-x: root.boost ? 1.25 + 0.35 * root.g : 1 + 0.08 * root.f;
+            transform-scale-y: root.boost ? 1.4 + 0.7 * root.g : 1 + 0.16 * root.f;
+            accessible-role: none;
+        }
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.vector ? @image-url("../images/capy/source/body.svg") : @image-url("../images/capy/body.png");
+            accessible-role: none;
+        }
+        if root.disc: Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.vector ? @image-url("../images/capy/source/platter.svg") : @image-url("../images/capy/platter.png");
+            accessible-role: none;
+        }
+        if root.disc: Path {
+            width: parent.width;
+            height: parent.height;
+            viewbox-x: 60;
+            viewbox-y: 80;
+            viewbox-width: 400;
+            viewbox-height: 380;
+            commands: root.slice(-36 + root.off, root.green-end + root.off);
+            fill: @linear-gradient(135deg, #5BE86A 0%, #24B836 100%);
+            stroke: #121A3D;
+            stroke-width: Math.max(1.2px, 9 * root.unit);
+            stroke-line-join: round;
+        }
+        if root.disc: Path {
+            width: parent.width;
+            height: parent.height;
+            viewbox-x: 60;
+            viewbox-y: 80;
+            viewbox-width: 400;
+            viewbox-height: 380;
+            commands: root.slice(root.green-end + root.off, 78.2 + root.off);
+            fill: @linear-gradient(135deg, #FFB354 0%, #FF7D24 100%);
+            stroke: #121A3D;
+            stroke-width: Math.max(1.2px, 9 * root.unit);
+            stroke-line-join: round;
+        }
+        // A shine streak on the far side, so a fast turn reads as turning.
+        if root.disc && root.spin > 60: Path {
+            width: parent.width;
+            height: parent.height;
+            viewbox-x: 60;
+            viewbox-y: 80;
+            viewbox-width: 400;
+            viewbox-height: 380;
+            commands: root.slice(root.off + 180, root.off + 196);
+            fill: #FFFFFF59;
+        }
+        if root.disc: Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.vector ? @image-url("../images/capy/source/hub.svg") : @image-url("../images/capy/hub.png");
+            accessible-role: none;
+        }
+    }
+}

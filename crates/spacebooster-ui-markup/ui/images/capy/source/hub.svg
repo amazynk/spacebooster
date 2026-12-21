@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 80 400 380" width="400" height="380">
+<!-- The disc's hub, drawn over the slices. -->
+<defs><linearGradient id="hub-top" x1="0" y1="0" x2="0" y2="1"> <stop offset="0%" stop-color="#FFFFFF" /> <stop offset="100%" stop-color="#D4E0F2" /> </linearGradient></defs>
+<ellipse cx="256" cy="374" rx="46" ry="20" fill="#8C9CBA" stroke="#121A3D" stroke-width="8" /> <ellipse cx="256" cy="368" rx="46" ry="20" fill="url(#hub-top)" stroke="#121A3D" stroke-width="8" /> <ellipse cx="256" cy="368" rx="16" ry="7" fill="#121A3D" />
+</svg>

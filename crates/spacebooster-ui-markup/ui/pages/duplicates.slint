@@ -1,0 +1,318 @@
+// Duplicates: each set of identical files in a card, one row per copy with its preview; choose
+// which copy to keep. Nothing is ticked for you. Built from the component library
+//.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icon, Tick, Chip } from "../controls.slint";
+import { Button } from "../components/buttons.slint";
+import { ChipRow } from "../components/chips.slint";
+import { Surface } from "../components/cards.slint";
+import { PageHeader } from "../components/layout.slint";
+import { EmptyState } from "../components/feedback.slint";
+import { IconButton } from "../rows.slint";
+import { ItemView } from "../types.slint";
+import { Ui } from "../state.slint";
+
+// Exact copies are found here; photos that only look alike are Specular's job.
+component SimilarPhotos inherits Surface {
+    min-height: body.preferred-height;
+    body := HorizontalLayout {
+        padding: Theme.space-4 + 2px;
+        spacing: Theme.space-4;
+        VerticalLayout {
+            alignment: start;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: Theme.radius-md;
+                background: Theme.info-deep;
+                Icon { name: "picture"; tint: Theme.info; width: 20px; height: 20px; }
+            }
+        }
+        VerticalLayout {
+            spacing: Theme.space-2;
+            horizontal-stretch: 1;
+            Text {
+                text: @tr("Find similar photos and bursts with Specular");
+                color: Theme.text;
+                font-size: Theme.text-md;
+                font-weight: Theme.weight-semibold;
+                wrap: word-wrap;
+                accessible-role: AccessibleRole.text;
+            }
+            Text {
+                text: Ui.specular-installed
+                    ? @tr("Spacebooster finds exact copies. Specular, the family's image viewer, also finds photos that look alike and bursts of shots, and helps you keep the best.")
+                    : @tr("Spacebooster finds exact copies. Specular, the family's image viewer, also finds photos that look alike and bursts of shots. It isn't installed yet.");
+                color: Theme.muted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+            }
+            if Ui.specular-installed: VerticalLayout {
+                padding-top: Theme.space-1;
+                spacing: Theme.space-3;
+                ChipRow {
+                    label: @tr("Photos folder");
+                    options: Ui.photo-folders;
+                    selected: Ui.photo-folder;
+                    picked(i) => { Ui.pick-photo-folder(i); }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: Theme.space-3;
+                    Button {
+                        text: @tr("Open in Specular");
+                        icon: "open";
+                        label: @tr("Open {} in Specular", Ui.photo-folders[Ui.photo-folder]);
+                        clicked => { Ui.open-specular(); }
+                    }
+                    Text {
+                        text: @tr("Then choose Similar shots in the View menu.");
+                        color: Theme.muted;
+                        font-size: Theme.text-xs + 1px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+            if !Ui.specular-installed: HorizontalLayout {
+                padding-top: Theme.space-1;
+                alignment: start;
+                spacing: Theme.space-3;
+                Button {
+                    text: @tr("Get Specular");
+                    icon: "installer";
+                    clicked => { Ui.get-specular(); }
+                }
+                Text {
+                    text: Ui.get-specular-note;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+// The copy's picture, or its icon when there is none.
+component Thumb inherits Rectangle {
+    in property <ItemView> item;
+    width: 44px;
+    height: 44px;
+    border-radius: Theme.radius-md - 2px;
+    background: Theme.raised;
+    clip: self.height < Theme.layer-max;
+    if root.item.has-thumb: Image {
+        width: parent.width;
+        height: parent.height;
+        source: root.item.thumb;
+        image-fit: cover;
+        accessible-role: image;
+        accessible-label: @tr("Preview of {}", root.item.name);
+    }
+    if !root.item.has-thumb: Icon {
+        name: root.item.icon;
+        tint: Theme.muted;
+        width: 22px;
+        height: 22px;
+    }
+}
+
+// One copy: tick (or the kept label), preview, where it is, when, and Keep / Show / Open.
+component CopyRow inherits Rectangle {
+    in property <ItemView> item;
+    in property <bool> last;
+    min-height: col.preferred-height;
+    background: hover.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.motion-fast; }
+    hover := TouchArea { }
+    col := VerticalLayout {
+        HorizontalLayout {
+            padding-top: Theme.space-2 + 2px;
+            padding-bottom: Theme.space-2 + 2px;
+            padding-left: Theme.space-4;
+            padding-right: Theme.space-3;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                width: 22px;
+                if !root.item.kept: Tick {
+                    checked: root.item.ticked;
+                    enabled: root.item.tickable;
+                    label: @tr("Remove {}", root.item.detail);
+                    toggled => { Ui.toggle-item(root.item.id); }
+                }
+                if root.item.kept: Icon { name: "lock"; tint: Theme.accent-text; width: 16px; height: 16px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Thumb { item: root.item; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    alignment: start;
+                    Text {
+                        text: root.item.name;
+                        color: Theme.text;
+                        font-size: Theme.text-sm + 1px;
+                        font-weight: Theme.weight-medium;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    if root.item.kept: VerticalLayout {
+                        alignment: center;
+                        Chip { text: @tr("Kept copy"); tone: 3; }
+                    }
+                }
+                Text {
+                    text: root.item.detail;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    overflow: elide;
+                }
+            }
+            Text {
+                width: 110px;
+                text: root.item.date;
+                color: Theme.muted;
+                font-size: Theme.text-xs + 1px;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            HorizontalLayout {
+                spacing: Theme.space-1;
+                alignment: end;
+                width: 3 * 28px + 2 * Theme.space-1;
+                if !root.item.kept: VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: "check";
+                        label: @tr("Keep this copy: {}", root.item.detail);
+                        tip: @tr("Keep this copy");
+                        clicked => { Ui.keep-copy(root.item.id); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: "folder";
+                        label: @tr("Show {} in the file manager", root.item.detail);
+                        tip: Ui.reveal-text;
+                        clicked => { Ui.reveal(root.item.id); }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    IconButton {
+                        icon: "open";
+                        label: @tr("Open {}", root.item.detail);
+                        tip: @tr("Open");
+                        clicked => { Ui.open(root.item.id); }
+                    }
+                }
+            }
+        }
+        if !root.last: Rectangle { height: 1px; background: Theme.hair; }
+    }
+}
+
+export component DuplicatesPage inherits Rectangle {
+    ScrollView {
+        VerticalLayout {
+            padding: Theme.space-6;
+            // Room for the undo bar, which floats over the bottom of the page.
+            padding-bottom: Ui.undo-visible ? 96px : Theme.space-6;
+            spacing: Theme.space-3;
+            alignment: start;
+            VerticalLayout {
+                padding-bottom: Theme.space-2;
+                PageHeader {
+                    title: @tr("Duplicates");
+                    subtitle: Ui.dup-summary;
+                }
+            }
+            VerticalLayout {
+                spacing: Theme.space-2;
+                ChipRow {
+                    label: @tr("Which copy to keep");
+                    options: Ui.keep-rules;
+                    selected: Ui.keep-rule;
+                    picked(i) => { Ui.pick-keep-rule(i); }
+                }
+                Text {
+                    text: @tr("Exact copies only, byte for byte. Tick the copies you want to remove; the kept copy is never removed.");
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    wrap: word-wrap;
+                }
+            }
+            SimilarPhotos { }
+            if Ui.dup-sets.length == 0 && (Ui.searching || Ui.files-searching): Surface {
+                min-height: empty.preferred-height;
+                empty := EmptyState {
+                    capy: true;
+                    title: Ui.progress;
+                }
+            }
+            // None found: Capy looked everywhere with the magnifier.
+            if Ui.dup-sets.length == 0 && !Ui.searching && !Ui.files-searching: Surface {
+                min-height: none.preferred-height;
+                none := EmptyState {
+                    capy: true;
+                    title: @tr("No duplicate files found.");
+                    text: @tr("Looked everywhere. Every file here is one of a kind.");
+                }
+            }
+            for set in Ui.dup-sets: Surface {
+                min-height: setcol.preferred-height;
+                clip: self.height < Theme.layer-max;
+                setcol := VerticalLayout {
+                    HorizontalLayout {
+                        padding: Theme.space-4;
+                        padding-bottom: Theme.space-3;
+                        spacing: Theme.space-3;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: Theme.radius-md;
+                                background: Theme.raised;
+                                Icon { name: "duplicate"; tint: Theme.muted; width: 20px; height: 20px; }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: set.title;
+                                color: Theme.text;
+                                font-size: Theme.text-md;
+                                font-weight: Theme.weight-semibold;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: set.detail;
+                                color: Theme.muted;
+                                font-size: Theme.text-xs + 1px;
+                                overflow: elide;
+                            }
+                        }
+                    }
+                    Rectangle { height: 1px; background: Theme.hair; }
+                    for copy[i] in set.copies: CopyRow {
+                        item: copy;
+                        last: i == set.copies.length - 1;
+                    }
+                }
+            }
+        }
+    }
+}

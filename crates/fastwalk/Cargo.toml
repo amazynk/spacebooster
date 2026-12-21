@@ -1,0 +1,94 @@
+[package]
+name = "fastwalk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+description = "Cross-platform kernel-batched filesystem walker. Linux io_uring + getdents64; macOS getattrlistbulk; Windows FindFirstFileExW."
+repository = "https://github.com/amazynk/spacebooster"
+documentation = "https://docs.rs/fastwalk"
+authors = ["fastwalk contributors"]
+keywords = ["filesystem", "walker", "io-uring", "getattrlistbulk", "performance"]
+categories = ["filesystem", "os"]
+readme = "README.md"
+# Keep the published tarball lean: target/ never ships, and the
+# benches/ directory (if present locally) is dev-only.
+exclude = [
+    "/.github/",
+    "/target/",
+    "/benches/",
+    "*.swp",
+]
+
+[dependencies]
+rayon = "1.12"
+thiserror = "2.0"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# io_uring + the `libc::statx` struct/constants are gated to glibc
+# Linux in the libc crate. On musl/uclibc we fall back to the
+# fstatat-based walker (compiled out of `src/bsd/`).
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+io-uring = "0.7"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+] }
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+
+# The workspace lints (see the root Cargo.toml), except `unsafe_code`: this is the one crate
+# allowed `unsafe`, so it is `deny` with a per-item `#[allow(unsafe_code)]` on each syscall
+# wrapper, a `// SAFETY:` comment on each block, and an inventory in UNSAFE.md. (`forbid`
+# can't be relaxed per item, and a `[lints]` table can't extend `workspace = true`.)
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+# Sizes, inode numbers and timestamps cross between u64/i64/usize at the syscall boundary;
+# each cast is either lossless on supported targets or clamped first.
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+# Contradicts the `unreachable_pub` rule above: items in private modules are `pub(crate)`.
+redundant_pub_crate = "allow"
+# Many of our hot loops use indexed access intentionally for cache locality.
+needless_range_loop = "allow"
+# Backticks around every syscall name (io_uring, statx, getdents64...) is
+# more noise than signal in a low-level FS crate.
+doc_markdown = "allow"
+
+[package.metadata.docs.rs]
+# Build the Linux fastpath docs (most feature-rich) for docs.rs.
+default-target = "x86_64-unknown-linux-gnu"
+# Also surface the macOS + Windows surfaces in the rendered docs.
+targets = [
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+rustdoc-args = ["--cfg", "docsrs"]

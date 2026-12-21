@@ -1,0 +1,468 @@
+// The window's frame in the Arcade look: the top bar (Back and Forward, your level, the main
+// drive and what you've freed) and the rail of screens down the left.
+
+import { Mascot } from "mascot.slint";
+import { Theme } from "../theme.slint";
+import { Focus, Icon, TipSource } from "../controls.slint";
+import { Page, NavEntry, DriveView } from "../types.slint";
+import { Ui } from "../state.slint";
+
+// A square button in the top bar: raised, with a white arrow, when it can go somewhere;
+// flat and dim when it can't, so the two never look alike.
+component HudButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 36px;
+    height: 36px;
+    border-radius: Theme.radius-md;
+    background: !root.enabled ? transparent
+        : touch.pressed ? Theme.button
+        : @linear-gradient(180deg, touch.has-hover ? Theme.button-hi.brighter(10%) : Theme.button-hi 0%, Theme.button 100%);
+    border-width: root.enabled ? 0 : 1.5px;
+    border-color: Theme.border;
+    drop-shadow-offset-y: root.enabled && !touch.pressed ? 3px : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: root.enabled ? Theme.button-edge : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    forward-focus: focus;
+    Icon {
+        y: (parent.height - self.height) / 2 + (touch.pressed ? 1px : 0);
+        name: root.icon;
+        width: 18px;
+        height: 18px;
+        stroke: 2.6px;
+        tint: root.enabled ? Theme.text : Theme.faint.with-alpha(0.45);
+    }
+    tip := TipSource { tip: root.label; hovered: touch.has-hover; }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { tip.dismiss(); root.clicked(); }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        radius: root.border-radius;
+        activate => { if root.enabled { root.clicked(); } }
+    }
+}
+
+// The level as a gold hexagon on its edge.
+export component LevelBadge inherits Rectangle {
+    in property <int> level;
+    in property <length> size: 40px;
+    width: root.size;
+    height: root.size * 1.1 + 3px;
+    // The edge under it, then the face.
+    for layer[i] in [Theme.gold-edge, Theme.gold]: Path {
+        y: i == 0 ? 3px : 0;
+        width: root.size;
+        height: root.size * 1.1;
+        viewbox-width: 100;
+        viewbox-height: 100;
+        commands: "M50 0 100 22 100 72 50 100 0 72 0 22z";
+        fill: i == 0 ? layer : @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%);
+        stroke-width: 0;
+    }
+    Text {
+        y: 0;
+        height: root.size * 1.1;
+        text: root.level;
+        color: Theme.gold-ink;
+        font-family: Theme.display;
+        font-size: root.size * 0.48;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
+
+// A rounded bar in a sunk track, with the shine along the top of its fill.
+export component Meter inherits Rectangle {
+    in property <float> fraction;
+    in property <brush> fill;
+    height: 12px;
+    border-radius: self.height / 2;
+    background: Theme.track;
+    clip: true;
+    // The share animates, not the width: a resize moves the fill with the window at once.
+    property <float> shown: clamp(root.fraction, 0, 1);
+    animate shown { duration: Theme.reduce-motion ? 0ms : 900ms; easing: cubic-bezier(0.2, 0.8, 0.2, 1); }
+    Rectangle {
+        x: 0;
+        width: parent.width * root.shown;
+        border-radius: parent.border-radius;
+        background: root.fill;
+        Rectangle {
+            x: 4px;
+            y: 2px;
+            width: max(0, parent.width - 8px);
+            height: parent.height * 0.3;
+            border-radius: self.height / 2;
+            background: #FFFFFF66;
+        }
+    }
+}
+
+// A drive's gauge: what's yours, what can go (orange), then what's free (glowing mint; red
+// when nearly full).
+export component DriveGauge inherits Rectangle {
+    in property <DriveView> drive;
+    height: 16px;
+    border-radius: self.height / 2;
+    background: Theme.track;
+    clip: true;
+    Rectangle {
+        x: 0;
+        width: parent.width * clamp(root.drive.used - root.drive.freeable, 0, 1);
+        background: #5360D8;
+    }
+    Rectangle {
+        x: parent.width * clamp(root.drive.used - root.drive.freeable, 0, 1);
+        width: parent.width * clamp(root.drive.freeable, 0, 1);
+        background: @linear-gradient(180deg, #FFB45E 0%, Theme.junk 100%);
+    }
+    Rectangle {
+        x: parent.width * clamp(root.drive.used, 0, 1);
+        width: parent.width - self.x;
+        background: root.drive.low
+            ? @linear-gradient(180deg, #FF93A6 0%, #FF5672 100%)
+            : @linear-gradient(180deg, #8CF5D8 0%, Theme.free 100%);
+    }
+    Rectangle {
+        x: 0;
+        y: 2px;
+        height: 30%;
+        background: #FFFFFF40;
+    }
+}
+
+export component TopBar inherits Rectangle {
+    height: 70px;
+    background: #181E6C;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 16px;
+        spacing: 14px;
+        // The app's mark.
+        VerticalLayout {
+            horizontal-stretch: 0;
+            alignment: center;
+            // Capy on its navy tile, the logo; a faint rim keeps the tile apart from the navy bar.
+            // Drawn with the same layers as the onboarding's Capy, which flies in and lands
+            // exactly here (art units 66–446 × 72–452 in 36 px); the tile fades in under it.
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                accessible-role: none;
+                Rectangle {
+                    border-radius: 9px;
+                    background: @linear-gradient(135deg, #192563 0%, #121A4B 60%, #0A0F2E 100%);
+                    border-width: 1px;
+                    border-color: #FFFFFF26;
+                    opacity: Ui.onboarding ? 0 : 1;
+                    animate opacity { duration: 350ms; }
+                }
+                Rectangle {
+                    border-radius: 9px;
+                    clip: !Ui.onboarding;
+                    opacity: Ui.onboarding ? 0 : 1;
+                    Mascot {
+                        x: (60 - 66) * 36px / 380;
+                        y: (80 - 72) * 36px / 380;
+                        size: 400 * 36px / 380;
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                HudButton {
+                    icon: "left";
+                    label: @tr("Back");
+                    enabled: Ui.can-back;
+                    clicked => { Ui.back(); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                HudButton {
+                    icon: "right";
+                    label: @tr("Forward");
+                    enabled: Ui.can-forward;
+                    clicked => { Ui.forward(); }
+                }
+            }
+        }
+        // The level, its rank and the XP bar: a button to the trophies.
+        level := Rectangle {
+            horizontal-stretch: 0;
+            border-radius: 12px;
+            background: Ui.page == Page.trophies ? Theme.surface : level-touch.has-hover ? Theme.hover.with-alpha(0.6) : transparent;
+            animate background { duration: Theme.motion-fast; }
+            accessible-role: button;
+            accessible-label: @tr("Level {} · {} · {}", Ui.level, Ui.rank, Ui.xp-text);
+            accessible-description: @tr("Open your trophies");
+            accessible-action-default => { Ui.go(Page.trophies); }
+            forward-focus: level-focus;
+            HorizontalLayout {
+            padding-left: 6px;
+            padding-right: 8px;
+            padding-top: 4px;
+            padding-bottom: 4px;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                LevelBadge { level: Ui.level; }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 4px;
+                width: 168px;
+                HorizontalLayout {
+                    Text {
+                        text: Ui.rank;
+                        color: Theme.text;
+                        font-family: Theme.display;
+                        font-size: 14px;
+                        font-weight: 600;
+                        overflow: elide;
+                        accessible-role: none;
+                    }
+                    Text {
+                        text: Ui.xp-text;
+                        color: Theme.faint;
+                        font-size: 10.5px;
+                        font-weight: 800;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                }
+                Meter {
+                    fraction: Ui.xp-fraction;
+                    fill: @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%);
+                }
+            }
+            }
+            level-tip := TipSource { tip: @tr("Your trophies"); hovered: level-touch.has-hover; }
+            level-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { level-tip.dismiss(); Ui.go(Page.trophies); }
+            }
+            level-focus := Focus {
+                radius: level.border-radius;
+                activate => { Ui.go(Page.trophies); }
+            }
+        }
+        // The drive the home folder is on: what's yours, what can go, and what's free.
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 240px;
+            for d in Ui.drives: Rectangle {
+              if d.primary: VerticalLayout {
+                x: max(0, (parent.width - self.width) / 2);
+                width: min(parent.width, 560px);
+                alignment: center;
+                spacing: 5px;
+                accessible-role: AccessibleRole.text;
+                accessible-label: d.label;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: d.name.to-uppercase();
+                        color: Theme.faint;
+                        font-family: Theme.display;
+                        font-size: 11px;
+                        font-weight: 600;
+                        letter-spacing: 0.9px;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            height: 18px;
+                            width: state.preferred-width + 16px;
+                            border-radius: self.height / 2;
+                            background: d.low ? #FF56723A : #50E6962E;
+                            state := Text {
+                                text: d.low ? @tr("Getting full") : @tr("Looking good");
+                                color: d.low ? #FF9BAC : Theme.ok;
+                                font-size: 11px;
+                                font-weight: 800;
+                                accessible-role: none;
+                            }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: d.detail;
+                        color: Theme.muted;
+                        font-family: Theme.display;
+                        font-size: 14px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                }
+                // The gauge: yours, can go, then free (glowing mint; red when nearly full).
+                DriveGauge { drive: d; }
+              }
+            }
+        }
+    }
+}
+
+// One screen in the rail: icon over a short label, raised when on show, with a count pip.
+component RailItem inherits Rectangle {
+    in property <NavEntry> entry;
+    in property <bool> active;
+    // Opens a website, not a page.
+    in property <bool> link;
+    callback clicked;
+    // Shorter on a short window, so the rail still fits down to Settings.
+    min-height: 46px;
+    preferred-height: 60px;
+    max-height: 60px;
+    vertical-stretch: 0;
+    border-radius: 14px;
+    background: root.active ? Theme.surface : touch.has-hover ? Theme.hover.with-alpha(0.6) : transparent;
+    drop-shadow-offset-y: root.active ? 3px : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    accessible-role: tab;
+    accessible-label: root.entry.label;
+    accessible-description: root.entry.badge;
+    accessible-item-selectable: !root.link;
+    accessible-item-selected: root.active;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        HorizontalLayout {
+            alignment: center;
+            Icon {
+                name: root.entry.icon;
+                width: 22px;
+                height: 22px;
+                stroke: 2px;
+                tint: root.active ? Theme.gold : touch.has-hover ? Theme.text : Theme.faint;
+            }
+        }
+        Text {
+            text: root.entry.label;
+            color: root.active || touch.has-hover ? Theme.text : Theme.faint;
+            font-family: Theme.display;
+            font-size: 11.5px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+    }
+    if root.entry.badge != "": Rectangle {
+        x: parent.width - self.width - 10px;
+        y: 2px;
+        height: 20px;
+        width: max(20px, pip.preferred-width + 10px);
+        border-radius: self.height / 2;
+        // Review's count is gold (things picked); the others are quieter.
+        background: root.entry.page == Page.review ? Theme.gold : #5360D8;
+        drop-shadow-offset-y: 2px;
+        drop-shadow-blur: 0;
+        drop-shadow-color: root.entry.page == Page.review ? Theme.gold-edge : Theme.edge;
+        pip := Text {
+            text: root.entry.badge;
+            color: root.entry.page == Page.review ? Theme.gold-ink : #FFFFFF;
+            font-family: Theme.display;
+            font-size: 11.5px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        activate => { root.clicked(); }
+    }
+}
+
+export component Rail inherits Rectangle {
+    width: 98px;
+    background: #1014528C;
+    accessible-role: tab-list;
+    accessible-label: @tr("Screens");
+
+    // Home covers its goals and areas; the rest are their own screens.
+    pure function on-show(page: Page) -> bool {
+        return page == Ui.page || (page == Page.home && (Ui.page == Page.goal || Ui.page == Page.area));
+    }
+
+    Rectangle {
+        x: parent.width - 1px;
+        width: 1px;
+        background: Theme.hair;
+    }
+    VerticalLayout {
+        padding-top: 14px;
+        padding-bottom: 10px;
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 4px;
+        for e in Ui.nav: VerticalLayout {
+            spacing: 4px;
+            // A line before the whole-computer tools.
+            if e.page == Page.duplicates: Rectangle {
+                height: 13px;
+                Rectangle { x: 12px; width: parent.width - 24px; height: 1px; background: Theme.hair; }
+            }
+            if e.page != Page.settings && e.page != Page.amazynk: RailItem {
+                entry: e;
+                active: root.on-show(e.page);
+                clicked => { Ui.go(e.page); }
+            }
+        }
+        Rectangle { vertical-stretch: 1; }
+        // Amazynk, Discord and Settings at the foot.
+        for e in Ui.nav: VerticalLayout {
+            if e.page == Page.amazynk: RailItem {
+                entry: e;
+                active: root.on-show(e.page);
+                clicked => { Ui.go(e.page); }
+            }
+        }
+        // Not a page: the Amazynk Discord, in the browser.
+        RailItem {
+            entry: { page: Page.amazynk, label: "Discord", icon: "discord", badge: "" };
+            link: true;
+            accessible-role: button;
+            clicked => { Ui.open-discord(); }
+        }
+        for e in Ui.nav: VerticalLayout {
+            if e.page == Page.settings: RailItem {
+                entry: e;
+                active: root.on-show(e.page);
+                clicked => { Ui.go(e.page); }
+            }
+        }
+    }
+}

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 36 440 440" width="512" height="512" role="img" aria-label="Spacebooster">
+  <!-- Spacebooster: a capybara with a jetpack over a disk, its free part green and its junk orange. Same as ui/icon.png. -->
+  <defs>
+    
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#192563" />
+      <stop offset="60%" stop-color="#121A4B" />
+      <stop offset="100%" stop-color="#0A0F2E" />
+    </linearGradient>
+
+    
+    <linearGradient id="capy-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2A269" />
+      <stop offset="65%" stop-color="#CA854B" />
+      <stop offset="100%" stop-color="#A56331" />
+    </linearGradient>
+    <linearGradient id="capy-snout" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E9B98A" />
+      <stop offset="100%" stop-color="#C7844B" />
+    </linearGradient>
+    <linearGradient id="capy-belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2C89E" />
+      <stop offset="100%" stop-color="#D49A62" />
+    </linearGradient>
+
+    
+    <linearGradient id="jetpack-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6CEE78" />
+      <stop offset="50%" stop-color="#34C444" />
+      <stop offset="100%" stop-color="#179126" />
+    </linearGradient>
+    <radialGradient id="flame-grad" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF88A" />
+      <stop offset="40%" stop-color="#FFAD26" />
+      <stop offset="100%" stop-color="#FF4D1A" />
+    </radialGradient>
+
+    
+    <linearGradient id="disk-top" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#F5F8FE" />
+      <stop offset="35%" stop-color="#D9E4F5" />
+      <stop offset="70%" stop-color="#C2D1E8" />
+      <stop offset="100%" stop-color="#A1B2CE" />
+    </linearGradient>
+    <linearGradient id="disk-depth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8090AD" />
+      <stop offset="100%" stop-color="#556480" />
+    </linearGradient>
+    <linearGradient id="disk-wedge-green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5BE86A" />
+      <stop offset="100%" stop-color="#24B836" />
+    </linearGradient>
+    <linearGradient id="disk-wedge-orange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFB354" />
+      <stop offset="100%" stop-color="#FF7D24" />
+    </linearGradient>
+    <linearGradient id="hub-top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#D4E0F2" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect x="36" y="36" width="440" height="440" rx="98" fill="url(#bg-grad)" />
+
+  
+  <rect x="42" y="42" width="428" height="428" rx="92" fill="none" stroke="#566CB3" stroke-width="3" stroke-opacity="0.3" />
+
+  
+  <path d="M112 284
+           C86 312, 74 346, 82 368
+           C92 352, 108 348, 114 354
+           C132 328, 144 306, 134 282 Z" fill="url(#flame-grad)" stroke="#121A3D" stroke-width="11" stroke-linejoin="round" />
+  <path d="M106 296
+           C92 316, 88 336, 94 352
+           C102 342, 112 336, 114 340
+           C122 326, 126 312, 122 296 Z" fill="#FFFDB3" />
+
+  
+  <ellipse cx="230" cy="108" rx="19" ry="14" transform="rotate(-18 230 108)" fill="#A56331" stroke="#121A3D" stroke-width="10" />
+
+  
+  <rect x="110" y="174" width="66" height="114" rx="33" transform="rotate(28 143 231)" fill="url(#jetpack-body)" stroke="#121A3D" stroke-width="11" />
+  <rect x="126" y="184" width="34" height="94" rx="17" transform="rotate(28 143 231)" fill="#A9FFAE" opacity="0.35" />
+  
+  <path d="M106 266 L134 281 L124 298 L96 283 Z" fill="#607194" stroke="#121A3D" stroke-width="9" stroke-linejoin="round" />
+  <path d="M128 206 L158 221" stroke="#121A3D" stroke-width="8" stroke-linecap="round" />
+  <path d="M114 234 L144 249" stroke="#121A3D" stroke-width="8" stroke-linecap="round" />
+
+  
+  <path d="M152 352
+           C146 304, 154 262, 178 226
+           C192 208, 202 190, 204 168
+           C208 122, 244 102, 298 102
+           C356 102, 400 134, 414 180
+           C434 194, 444 218, 438 250
+           C432 280, 402 298, 362 298
+           C374 316, 380 334, 382 354 Z" fill="url(#capy-body)" stroke="#121A3D" stroke-width="12" stroke-linejoin="round" />
+
+  
+  <path d="M188 288 C198 266, 224 256, 248 268 C256 288, 246 322, 226 348 C196 346, 184 326, 188 288 Z" fill="url(#capy-belly)" opacity="0.8" />
+
+  
+  <ellipse cx="266" cy="102" rx="22" ry="15" transform="rotate(-6 266 102)" fill="#C7844B" stroke="#121A3D" stroke-width="10" />
+  <ellipse cx="266" cy="103" rx="11" ry="7" transform="rotate(-6 266 103)" fill="#78441E" />
+
+  
+  <ellipse cx="294" cy="192" rx="14" ry="10" fill="#FF7D8C" opacity="0.65" />
+
+  
+  <path d="M308 188
+           C348 180, 424 182, 430 234
+           C434 266, 402 288, 356 290
+           C322 292, 302 270, 302 234
+           C302 210, 304 196, 308 188 Z" fill="url(#capy-snout)" />
+
+  
+  <ellipse cx="414" cy="216" rx="14" ry="10" fill="#121A3D" />
+  <ellipse cx="416" cy="214" rx="4" ry="3" fill="#FFFFFF" opacity="0.3" />
+
+  
+  <path d="M280 172 C290 158, 308 158, 318 172" fill="none" stroke="#121A3D" stroke-width="12" stroke-linecap="round" />
+
+  
+  <path d="M394 238 C394 254, 376 260, 358 254
+           M394 238 C394 254, 408 258, 418 252" fill="none" stroke="#121A3D" stroke-width="10" stroke-linecap="round" />
+
+  
+  <ellipse cx="256" cy="384" rx="178" ry="62" fill="url(#disk-depth)" stroke="#121A3D" stroke-width="12" />
+
+  
+  <ellipse cx="256" cy="370" rx="178" ry="62" fill="url(#disk-top)" stroke="#121A3D" stroke-width="12" />
+
+  
+  <ellipse cx="256" cy="370" rx="142" ry="49" fill="none" stroke="#8A9BB8" stroke-width="3" stroke-opacity="0.4" />
+  <ellipse cx="256" cy="370" rx="114" ry="39" fill="none" stroke="#8A9BB8" stroke-width="3" stroke-opacity="0.4" />
+  <ellipse cx="256" cy="370" rx="78" ry="27" fill="none" stroke="#8A9BB8" stroke-width="4" stroke-opacity="0.4" />
+
+  
+  <path d="M256 370 L388 412 A178 62 0 0 1 292 430 Z" fill="url(#disk-wedge-orange)" stroke="#121A3D" stroke-width="9" stroke-linejoin="round" />
+
+  
+  <path d="M256 370 L406 332 A178 62 0 0 1 388 412 Z" fill="url(#disk-wedge-green)" stroke="#121A3D" stroke-width="9" stroke-linejoin="round" />
+
+  
+  <ellipse cx="256" cy="374" rx="46" ry="20" fill="#8C9CBA" stroke="#121A3D" stroke-width="8" />
+  <ellipse cx="256" cy="368" rx="46" ry="20" fill="url(#hub-top)" stroke="#121A3D" stroke-width="8" />
+  <ellipse cx="256" cy="368" rx="16" ry="7" fill="#121A3D" />
+</svg>

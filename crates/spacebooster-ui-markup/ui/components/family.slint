@@ -1,0 +1,133 @@
+// Amazynk's apps, suggested where they fit: each app's icon, the one-line suggestion over a
+// list, and the small button on a row that opens the file in the app (or gets it).
+
+import { Theme } from "../theme.slint";
+import { Button, Icon, Focus } from "../controls.slint";
+import { AppHint } from "../types.slint";
+import { Ui } from "../state.slint";
+
+// An app's icon.
+export component AppIcon inherits Rectangle {
+    in property <string> app;
+    in property <length> size: 24px;
+    // The button or line it sits in names the app.
+    accessible-role: none;
+    width: root.size;
+    height: root.size;
+    if root.app == "specular": Image { width: root.size; height: root.size; source: @image-url("../images/apps/specular.png"); accessible-role: none; }
+    if root.app == "pagebara": Image { width: root.size; height: root.size; source: @image-url("../images/apps/pagebara.png"); accessible-role: none; }
+    if root.app == "spacebooster": Image { width: root.size; height: root.size; source: @image-url("../icon.png"); accessible-role: none; }
+    if root.app == "zynk": Image { width: root.size; height: root.size; source: @image-url("../images/apps/zynk.png"); accessible-role: none; }
+}
+
+// Each app's colour, for the tint of its suggestion.
+export global AppTint {
+    pure public function of(app: string) -> color {
+        if app == "zynk" { return #2C5BE0; }
+        if app == "specular" { return #3D9BFF; }
+        if app == "pagebara" { return #FF8A3D; }
+        return #FFFFFF;
+    }
+}
+
+// One suggestion over a list: a card tinted with the app's colour, its icon, a short title
+// and a line under it, the app's button, and a quiet × to stop suggesting that app. Nothing
+// when there's no suggestion.
+export component HintBar inherits Rectangle {
+    in property <AppHint> hint;
+    // For a narrow column: the button goes under the words instead of beside them.
+    in property <bool> stacked;
+    property <color> tint: AppTint.of(root.hint.app);
+    visible: root.hint.app != "";
+    height: root.hint.app == "" ? 0 : max(64px, row.preferred-height + 2 * 12px);
+    border-radius: Theme.radius-lg;
+    background: @linear-gradient(90deg, root.tint.transparentize(0.72) 0%, root.tint.transparentize(0.9) 45%, Theme.card 100%);
+    border-width: 1px;
+    border-color: root.tint.transparentize(0.6);
+    accessible-role: AccessibleRole.groupbox;
+    accessible-label: root.hint.title;
+    accessible-description: root.hint.text;
+    row := HorizontalLayout {
+        x: 14px;
+        y: (parent.height - self.height) / 2;
+        width: parent.width - 14px - 40px;
+        height: self.preferred-height;
+        spacing: 14px;
+        VerticalLayout { alignment: root.stacked ? start : center; AppIcon { app: root.hint.app; size: 40px; } }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: root.hint.title;
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: 15px;
+                font-weight: 600;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+            Text {
+                text: root.hint.text;
+                color: Theme.muted;
+                font-size: 12.5px;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+            if root.stacked: HorizontalLayout {
+                padding-top: 6px;
+                alignment: start;
+                Button {
+                    small: true;
+                    primary: true;
+                    text: root.hint.button;
+                    label: root.hint.button;
+                    clicked => { Ui.hint-act(root.hint.app, root.hint.target); }
+                }
+            }
+        }
+        if !root.stacked: VerticalLayout {
+            alignment: center;
+            Button {
+                small: true;
+                primary: true;
+                text: root.hint.button;
+                label: root.hint.button;
+                clicked => { Ui.hint-act(root.hint.app, root.hint.target); }
+            }
+        }
+    }
+    // × in the corner, out of the way.
+    Rectangle {
+        x: parent.width - 30px;
+        y: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        background: x.has-hover ? Theme.hover : transparent;
+        accessible-role: button;
+        accessible-label: @tr("Don't suggest this app again");
+        accessible-action-default => { Ui.hint-dismiss(root.hint.app); }
+        Icon { name: "close"; width: 11px; height: 11px; stroke: 2px; tint: x.has-hover ? Theme.text : Theme.muted; }
+        x := TouchArea { mouse-cursor: pointer; clicked => { Ui.hint-dismiss(root.hint.app); } }
+        Focus { radius: 11px; activate => { Ui.hint-dismiss(root.hint.app); } }
+    }
+}
+
+// A row's button that opens its file in one of the apps: the app's icon, read as "Watch
+// film.mkv in Specular" (or "Get Specular").
+export component AppButton inherits Rectangle {
+    in property <string> app;
+    in property <string> label;
+    callback clicked;
+    width: 28px;
+    height: 28px;
+    border-radius: Theme.radius-sm;
+    background: t.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    AppIcon { app: root.app; size: 18px; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    Focus { radius: Theme.radius-sm; activate => { root.clicked(); } }
+}

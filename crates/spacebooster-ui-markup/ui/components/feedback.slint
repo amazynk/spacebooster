@@ -1,0 +1,242 @@
+// Feedback: the toast after cleaning (with Undo), the confirm sheet, empty states, progress.
+
+import { LookCapy } from "capy-scenes.slint";
+import { Theme } from "../theme.slint";
+import { Button, Focus, Icon, Tick } from "../controls.slint";
+import { ConfirmLine } from "models.slint";
+
+export { SpaceBar } from "../controls.slint";
+
+// "Moved 11.2 GB to quarantine" with an action (Undo) and a close button.
+export component Toast inherits Rectangle {
+    in property <string> text;
+    in property <string> icon: "check";
+    // Something went wrong or was skipped: the icon turns to the warning colour.
+    in property <bool> warning;
+    in property <string> action-text;
+    // The action button's icon: Undo's by default, none when empty.
+    in property <string> action-icon: "undo";
+    in property <string> close-label;
+    callback action();
+    callback dismiss();
+    height: 48px;
+    width: min(row.preferred-width + 2 * Theme.space-4, 640px);
+    border-radius: Theme.radius-lg;
+    background: Theme.raised;
+    border-width: 1px;
+    border-color: Theme.border;
+    drop-shadow-blur: Theme.shadow-2;
+    drop-shadow-offset-y: Theme.shadow-2 / 4;
+    drop-shadow-color: Theme.shadow-color;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    row := HorizontalLayout {
+        padding-left: Theme.space-4;
+        padding-right: Theme.space-2;
+        spacing: Theme.space-3;
+        VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 18px; height: 18px; tint: root.warning ? Theme.warn : Theme.accent-text; stroke: 2.2px; }
+        }
+        Text {
+            text: root.text;
+            color: Theme.text;
+            font-size: Theme.text-sm + 1px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+            accessible-role: none;
+        }
+        if root.action-text != "": VerticalLayout {
+            alignment: center;
+            Button { text: root.action-text; icon: root.action-icon; small: true; clicked => { root.action(); } }
+        }
+        if root.close-label != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: Theme.radius-sm;
+                background: close.has-hover ? Theme.hover : transparent;
+                accessible-role: button;
+                accessible-label: root.close-label;
+                accessible-action-default => { root.dismiss(); }
+                Icon { name: "close"; width: 14px; height: 14px; tint: Theme.muted; }
+                close := TouchArea { mouse-cursor: pointer; clicked => { root.dismiss(); } }
+                Focus { radius: Theme.radius-sm; activate => { root.dismiss(); } }
+            }
+        }
+    }
+}
+
+// The dimmed layer under a sheet. Clicking it does nothing: sheets close with their buttons.
+export component Scrim inherits Rectangle {
+    background: Theme.scrim;
+    TouchArea { }
+}
+
+// What happens before anything moves: the undoable items as a summary, then each item that
+// can't be undone with its own tick, and Clean only once every one of those is ticked.
+export component ConfirmSheet inherits Rectangle {
+    in property <string> title;
+    // "These go to quarantine for 30 days. Undo brings them back."
+    in property <string> summary;
+    in property <[ConfirmLine]> lines;
+    // "Can't be undone · tick each one".
+    in property <string> permanent-title;
+    in property <[ConfirmLine]> permanent;
+    in property <string> confirm-text;
+    in property <string> cancel-text;
+    in property <bool> can-confirm;
+    callback toggle-permanent(string);
+    callback confirm();
+    callback cancel();
+    width: 520px;
+    height: col.preferred-height;
+    border-radius: Theme.radius-xl;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.border;
+    drop-shadow-blur: Theme.shadow-2;
+    drop-shadow-offset-y: Theme.shadow-2 / 3;
+    drop-shadow-color: Theme.shadow-color;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    col := VerticalLayout {
+        padding: Theme.space-5;
+        spacing: Theme.space-4;
+        Text {
+            text: root.title;
+            color: Theme.strong;
+            font-size: Theme.text-lg;
+            font-family: Theme.display;
+            font-weight: Theme.weight-semibold;
+            wrap: word-wrap;
+            accessible-role: AccessibleRole.text;
+        }
+        if root.lines.length > 0: VerticalLayout {
+            spacing: Theme.space-2;
+            Text { text: root.summary; color: Theme.muted; font-size: Theme.text-sm; wrap: word-wrap; }
+            Rectangle {
+                border-radius: Theme.radius-md;
+                background: Theme.card;
+                border-width: 1px;
+                border-color: Theme.hair;
+                height: list.preferred-height;
+                list := VerticalLayout {
+                    padding: Theme.space-3;
+                    spacing: Theme.space-2;
+                    for l in root.lines: HorizontalLayout {
+                        spacing: Theme.space-3;
+                        Icon { name: "quarantine"; width: 16px; height: 16px; tint: Theme.muted; }
+                        Text { text: l.text; color: Theme.text; font-size: Theme.text-sm; horizontal-stretch: 1; overflow: elide; }
+                        Text { text: l.size; color: Theme.muted; font-size: Theme.text-sm; }
+                    }
+                }
+            }
+        }
+        if root.permanent.length > 0: VerticalLayout {
+            spacing: Theme.space-2;
+            HorizontalLayout {
+                spacing: Theme.space-2;
+                Icon { name: "warning"; width: 16px; height: 16px; tint: Theme.bad; }
+                Text { text: root.permanent-title; color: Theme.bad; font-size: Theme.text-sm; font-weight: Theme.weight-semibold; }
+            }
+            Rectangle {
+                border-radius: Theme.radius-md;
+                background: Theme.bad-deep;
+                height: plist.preferred-height;
+                plist := VerticalLayout {
+                    padding: Theme.space-3;
+                    spacing: Theme.space-2;
+                    for l in root.permanent: HorizontalLayout {
+                        spacing: Theme.space-3;
+                        Tick {
+                            checked: l.ticked;
+                            label: l.text;
+                            description: l.size;
+                            toggled => { root.toggle-permanent(l.id); }
+                        }
+                        Text { text: l.text; color: Theme.text; font-size: Theme.text-sm; horizontal-stretch: 1; wrap: word-wrap; vertical-alignment: center; }
+                        Text { text: l.size; color: Theme.text; font-size: Theme.text-sm; vertical-alignment: center; }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: Theme.space-2;
+            Button { text: root.cancel-text; clicked => { root.cancel(); } }
+            Button {
+                text: root.confirm-text;
+                primary: root.permanent.length == 0;
+                danger: root.permanent.length > 0;
+                enabled: root.can-confirm;
+                clicked => { root.confirm(); }
+            }
+        }
+    }
+}
+
+// A friendly empty state: "Nothing to clean here".
+export component EmptyState inherits VerticalLayout {
+    in property <string> icon: "check";
+    in property <string> title;
+    in property <string> text;
+    // Capy with the magnifier instead of the icon: looking (while a scan runs) or looked and
+    // found nothing.
+    in property <bool> capy;
+    alignment: center;
+    spacing: Theme.space-3;
+    padding: Theme.space-6;
+    if root.capy: HorizontalLayout { alignment: center; LookCapy { } }
+    if !root.capy: HorizontalLayout {
+        alignment: center;
+        Rectangle {
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: Theme.accent-deep;
+            Icon { name: root.icon; width: 28px; height: 28px; tint: Theme.accent-text; }
+        }
+    }
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-size: Theme.text-md + 1px;
+        font-weight: Theme.weight-semibold;
+        horizontal-alignment: center;
+        accessible-role: AccessibleRole.text;
+    }
+    if root.text != "": Text {
+        text: root.text;
+        color: Theme.muted;
+        font-size: Theme.text-sm;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    @children
+}
+
+// A thin determinate progress bar ("Looking in 4 more places…").
+export component ProgressBar inherits Rectangle {
+    in property <float> fraction;
+    in property <string> label;
+    height: 4px;
+    border-radius: 2px;
+    background: Theme.track;
+    clip: true;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    accessible-value: Math.round(clamp(root.fraction, 0, 1) * 100) + "%";
+    // The share animates, not the width: a resize moves the fill with the window at once.
+    property <float> shown: clamp(root.fraction, 0, 1);
+    animate shown { duration: Theme.motion; }
+    Rectangle {
+        x: 0;
+        width: parent.width * root.shown;
+        border-radius: 2px;
+        background: Theme.accent;
+    }
+}

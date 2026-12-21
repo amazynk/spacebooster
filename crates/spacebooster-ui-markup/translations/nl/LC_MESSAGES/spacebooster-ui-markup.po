@@ -1,0 +1,4625 @@
+# Spacebooster's app: the markup, the Rust side and the engine's messages.
+# See crates/spacebooster-ui-markup/TRANSLATING.md.
+msgid ""
+msgstr ""
+"Project-Id-Version: spacebooster\n"
+"PO-Revision-Date: 2026-11-15 00:00+0000\n"
+"Last-Translator: Spacebooster contributors\n"
+"Language-Team: none\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/spacebooster-ui-markup/ui/app.slint:135
+#: crates/spacebooster-ui-markup/ui/rows.slint:414
+msgid "Dismiss"
+msgstr "Sluiten"
+
+#: crates/spacebooster-ui-markup/ui/components/cards.slint:95
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:251
+#: crates/spacebooster-ui/src/goal_views.rs:92
+#: crates/spacebooster-ui/src/goal_views.rs:167
+msgid "Nothing to clean"
+msgstr "Niets op te ruimen"
+
+#: crates/spacebooster-ui-markup/ui/components/chips.slint:199
+msgid "Clear choices"
+msgstr "Keuzes wissen"
+
+#: crates/spacebooster-ui-markup/ui/components/chips.slint:210
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:219
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:539
+msgid "Clear"
+msgstr "Wissen"
+
+#: crates/spacebooster-ui-markup/ui/components/family.slint:109
+msgid "Don't suggest this app again"
+msgstr "Deze app niet meer voorstellen"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:194
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:620
+msgid "Back"
+msgstr "Terug"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:203
+msgid "Forward"
+msgstr "Vooruit"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:216
+msgid "Level {} · {} · {}"
+msgstr "Level {} · {} · {}"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:217
+msgid "Open your trophies"
+msgstr "Je trofeeën openen"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:260
+msgid "Your trophies"
+msgstr "Je trofeeën"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:302
+msgid "Getting full"
+msgstr "Raakt vol"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:302
+msgid "Looking good"
+msgstr "Ziet er goed uit"
+
+#: crates/spacebooster-ui-markup/ui/components/frame.slint:413
+msgid "Screens"
+msgstr "Schermen"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:72
+#: crates/spacebooster-ui-markup/ui/pages/area.slint:25
+#: crates/spacebooster-ui/src/app.rs:4232
+#: crates/spacebooster-ui/src/app.rs:4593
+msgid "Home"
+msgstr "Start"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:91
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:437
+msgid "Select recommended"
+msgstr "Aanbevolen selecteren"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:112
+msgid "Review"
+msgstr "Nakijken"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:181
+msgid "Left in here"
+msgstr "Nog hierin"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:190
+#: crates/spacebooster-ui-markup/ui/components/layout.slint:52
+msgid "Total"
+msgstr "Totaal"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:194
+msgid "{} in your bag"
+msgstr "{} in je tas"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:242
+msgid "Clear picks"
+msgstr "Selectie wissen"
+
+#: crates/spacebooster-ui-markup/ui/components/goal-screen.slint:243
+msgid "Clear selection"
+msgstr "Selectie wissen"
+
+#: crates/spacebooster-ui-markup/ui/components/layout.slint:57
+msgid "Selected"
+msgstr "Geselecteerd"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:122
+msgid "Sort by {}"
+msgstr "Sorteren op ‘{}’"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:123
+msgid "Sorted by {}, newest first"
+msgstr "Gesorteerd op ‘{}’, nieuwste eerst"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:124
+msgid "Sorted by {}, oldest first"
+msgstr "Gesorteerd op ‘{}’, oudste eerst"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:134
+msgid "Sort by size"
+msgstr "Sorteren op grootte"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:135
+msgid "Sorted by size, smallest first"
+msgstr "Gesorteerd op grootte, kleinste eerst"
+
+#: crates/spacebooster-ui-markup/ui/components/lists.slint:136
+msgid "Sorted by size, biggest first"
+msgstr "Gesorteerd op grootte, grootste eerst"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:95
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:122
+msgid "Still looking…"
+msgstr "Nog aan het zoeken…"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:166
+msgid "Scan"
+msgstr "Scannen"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:166
+msgid "Pick"
+msgstr "Kiezen"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:166
+#: crates/spacebooster-ui/src/app.rs:3958
+msgid "Clean"
+msgstr "Opschonen"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:166
+#: crates/spacebooster-ui/src/trophies.rs:114
+msgid "Spotless"
+msgstr "Brandschoon"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:169
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:259
+msgid "Run complete"
+msgstr "Ronde voltooid"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:170
+msgid "Step {} of 4: {}"
+msgstr "Stap {} van 4: {}"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:251
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:355
+msgid "Cleared"
+msgstr "Opgeruimd"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:332
+msgid "{} in bag"
+msgstr "{} in de tas"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:333
+msgid "{} safe"
+msgstr "{} veilig"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:366
+msgid "Nothing here"
+msgstr "Niets hier"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:406
+msgid "Hidden until you scan"
+msgstr "Verborgen tot je scant"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:463
+msgid "Press and hold"
+msgstr "Ingedrukt houden"
+
+#: crates/spacebooster-ui-markup/ui/components/missions.slint:589
+msgid "{} of 3 stars"
+msgstr "{} van 3 sterren"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:68
+msgid "Cleaning {}"
+msgstr "{} opschonen"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:83
+msgid "Cleaning"
+msgstr "Opschonen"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:94
+msgid "combo"
+msgstr "combo"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:95
+msgid "this one"
+msgstr "deze"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:96
+msgid "done"
+msgstr "klaar"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:128
+msgid "Moving things into the Safety net…"
+msgstr "Dingen naar het vangnet verplaatsen…"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:146
+msgid "Everything waits in the Safety net. One Undo brings it back."
+msgstr "Alles wacht in het vangnet. Eén keer Ongedaan maken brengt het terug."
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:172
+msgid "Space freed: {}"
+msgstr "Vrijgemaakte ruimte: {}"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:197
+msgid "Spotless run"
+msgstr "Brandschone ronde"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:197
+msgid "Space freed"
+msgstr "Vrijgemaakte ruimte"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:211
+msgid "XP earned"
+msgstr "Verdiende XP"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:212
+msgid "free now"
+msgstr "nu vrij"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:234
+msgid "Level up!"
+msgstr "Level omhoog!"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:250
+msgid "Trophy unlocked"
+msgstr "Trofee ontgrendeld"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:250
+msgid "Trophies unlocked"
+msgstr "Trofeeën ontgrendeld"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:264
+#: crates/spacebooster-ui/src/app.rs:1557
+msgid "Trophy unlocked: {}"
+msgstr "Trofee ontgrendeld: {}"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:277
+#: crates/spacebooster-ui-markup/ui/rows.slint:413
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: crates/spacebooster-ui-markup/ui/components/results.slint:283
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:585
+msgid "Yes. Nothing personal, and apps make it again when they need it."
+msgstr "Ja. Niets persoonlijks, en apps maken het opnieuw aan als ze het nodig hebben."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:587
+msgid "Probably, but have a look first: some of it may still be useful."
+msgstr "Waarschijnlijk, maar kijk eerst even: een deel is misschien nog nuttig."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:588
+msgid "Only if you're sure. It may be yours, so nothing here is picked for you."
+msgstr "Alleen als je het zeker weet. Het kan van jou zijn, dus hier wordt niets voor je gekozen."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:590
+msgid "It's removed for good, so you'll be asked to confirm first."
+msgstr "Het wordt voorgoed verwijderd, dus je moet het eerst bevestigen."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:592
+msgid "It stays in your cloud and downloads again when you open it."
+msgstr "Het blijft in je cloud en wordt opnieuw gedownload als je het opent."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:593
+msgid "It waits in the Safety net first. One Undo puts it all back."
+msgstr "Het wacht eerst in het vangnet. Eén keer Ongedaan maken zet alles terug."
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:599
+msgid "More about {}"
+msgstr "Meer over {}"
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:639
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:515
+msgid "What is it?"
+msgstr "Wat is het?"
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:640
+msgid "Is it safe to remove?"
+msgstr "Is verwijderen veilig?"
+
+#: crates/spacebooster-ui-markup/ui/controls.slint:641
+msgid "What happens when I clean it?"
+msgstr "Wat gebeurt er als ik het opschoon?"
+
+#: crates/spacebooster-ui-markup/ui/pages/amazynk.slint:47
+msgid "You're using it"
+msgstr "Je gebruikt het nu"
+
+#: crates/spacebooster-ui-markup/ui/pages/amazynk.slint:74
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:260
+#: crates/spacebooster-ui/src/app.rs:3560
+msgid "Amazynk"
+msgstr "Amazynk"
+
+#: crates/spacebooster-ui-markup/ui/pages/amazynk.slint:75
+msgid "Spacebooster is one of a family of free apps from Amazynk. No accounts, no tracking: they work on your own computer."
+msgstr "Spacebooster hoort bij een familie gratis apps van Amazynk. Geen accounts, geen tracking: ze werken op je eigen computer."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:37
+msgid "Find similar photos and bursts with Specular"
+msgstr "Vind vergelijkbare foto's en reeksen met Specular"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:46
+msgid "Spacebooster finds exact copies. Specular, the family's image viewer, also finds photos that look alike and bursts of shots, and helps you keep the best."
+msgstr "Spacebooster vindt exacte kopieën. Specular, de afbeeldingsviewer van de familie, vindt ook foto's die op elkaar lijken en reeksen opnamen, en helpt je de beste te bewaren."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:47
+msgid "Spacebooster finds exact copies. Specular, the family's image viewer, also finds photos that look alike and bursts of shots. It isn't installed yet."
+msgstr "Spacebooster vindt exacte kopieën. Specular, de afbeeldingsviewer van de familie, vindt ook foto's die op elkaar lijken en reeksen opnamen. Het is nog niet geïnstalleerd."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:56
+msgid "Photos folder"
+msgstr "Fotomap"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:65
+msgid "Open in Specular"
+msgstr "Openen in Specular"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:67
+msgid "Open {} in Specular"
+msgstr "{} openen in Specular"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:71
+msgid "Then choose Similar shots in the View menu."
+msgstr "Kies daarna Vergelijkbare opnamen in het menu Beeld."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:83
+msgid "Get Specular"
+msgstr "Specular downloaden"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:112
+msgid "Preview of {}"
+msgstr "Voorbeeld van {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:143
+msgid "Remove {}"
+msgstr "{} verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:169
+#: crates/spacebooster-ui-markup/ui/rows.slint:145
+msgid "Kept copy"
+msgstr "Bewaarde kopie"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:196
+msgid "Keep this copy: {}"
+msgstr "Deze kopie bewaren: {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:197
+msgid "Keep this copy"
+msgstr "Deze kopie bewaren"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:205
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:349
+#: crates/spacebooster-ui-markup/ui/rows.slint:196
+msgid "Show {} in the file manager"
+msgstr "{} tonen in bestandsbeheer"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:214
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:608
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:359
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:212
+#: crates/spacebooster-ui-markup/ui/rows.slint:205
+#: crates/spacebooster-ui/src/family.rs:119
+msgid "Open {}"
+msgstr "{} openen"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:215
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:230
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:360
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:456
+#: crates/spacebooster-ui-markup/ui/rows.slint:206
+msgid "Open"
+msgstr "Openen"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:236
+#: crates/spacebooster-ui/src/app.rs:3557
+#: crates/spacebooster-ui/src/app.rs:4662
+msgid "Duplicates"
+msgstr "Dubbele bestanden"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:243
+msgid "Which copy to keep"
+msgstr "Welke kopie bewaren"
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:249
+msgid "Exact copies only, byte for byte. Tick the copies you want to remove; the kept copy is never removed."
+msgstr "Alleen exacte kopieën, byte voor byte. Vink de kopieën aan die je wilt verwijderen; de bewaarde kopie wordt nooit verwijderd."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:268
+msgid "No duplicate files found."
+msgstr "Geen dubbele bestanden gevonden."
+
+#: crates/spacebooster-ui-markup/ui/pages/duplicates.slint:269
+msgid "Looked everywhere. Every file here is one of a kind."
+msgstr "Overal gekeken. Elk bestand hier is uniek."
+
+#: crates/spacebooster-ui-markup/ui/pages/goal.slint:10
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:490
+#: crates/spacebooster-ui/src/app.rs:3553
+msgid "Missions"
+msgstr "Missies"
+
+#: crates/spacebooster-ui-markup/ui/pages/goal.slint:23
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:517
+msgid "Not used for"
+msgstr "Niet gebruikt sinds"
+
+#: crates/spacebooster-ui-markup/ui/pages/goal.slint:33
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:526
+msgid "Select all"
+msgstr "Alles selecteren"
+
+#: crates/spacebooster-ui-markup/ui/pages/goal.slint:34
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:527
+msgid "Show parts"
+msgstr "Onderdelen tonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/goal.slint:35
+msgid "Nothing to show here"
+msgstr "Hier is niets te tonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:92
+msgid "free of {}"
+msgstr "vrij van {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:96
+msgid "Getting full. A scan shows what can go."
+msgstr "Raakt vol. Een scan laat zien wat weg kan."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:96
+msgid "A scan shows what can go."
+msgstr "Een scan laat zien wat weg kan."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:109
+msgid "New run"
+msgstr "Nieuwe ronde"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:111
+msgid "Clear the junk, keep your stuff"
+msgstr "Rommel weg, jouw spullen blijven"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:113
+msgid "We find the leftovers your computer and apps pile up, and pick only what's safe. Your photos, documents and other files stay put unless you choose them."
+msgstr "We vinden de resten die je computer en apps opstapelen en kiezen alleen wat veilig is. Je foto's, documenten en andere bestanden blijven staan, tenzij je ze zelf kiest."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:121
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:446
+msgid "Start scan"
+msgstr "Scan starten"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:122
+msgid "Find space"
+msgstr "Ruimte zoeken"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:127
+msgid "or press ⌘R"
+msgstr "of druk op ⌘R"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:135
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:152
+msgid "Scanning"
+msgstr "Scannen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:154
+msgid "Getting ready…"
+msgstr "Voorbereiden…"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:167
+msgid "found so far"
+msgstr "tot nu toe gevonden"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:171
+msgid "Stop"
+msgstr "Stoppen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:199
+msgid "Quick clean"
+msgstr "Snel opschonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:213
+msgid "safe to free"
+msgstr "veilig vrij te maken"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:224
+msgid "{} you haven't used in months. Nothing personal, and it all comes back with Undo."
+msgstr "{} die je al maanden niet hebt gebruikt. Niets persoonlijks, en met Ongedaan maken komt alles terug."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:232
+msgid "Clean up {}"
+msgstr "{} opschonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:238
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:274
+msgid "Scan again"
+msgstr "Opnieuw scannen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:238
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:274
+msgid "Find space again"
+msgstr "Opnieuw ruimte zoeken"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:241
+msgid "You'll see everything before it goes. Or pick by hand below."
+msgstr "Je ziet alles voordat het weggaat. Of kies hieronder met de hand."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:259
+msgid "All quiet"
+msgstr "Alles rustig"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:261
+msgid "Spotless!"
+msgstr "Brandschoon!"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:261
+msgid "Nothing safe to sweep up"
+msgstr "Niets veiligs om op te vegen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:265
+msgid "You freed {} this run. Every safe pick is gone. What's left is yours to look through below."
+msgstr "Je hebt deze ronde {} vrijgemaakt. Alles wat veilig was, is weg. De rest kun je hieronder zelf bekijken."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:266
+msgid "Nothing here is both safe and unused. What's left is yours to look through below."
+msgstr "Niets hier is zowel veilig als ongebruikt. De rest kun je hieronder zelf bekijken."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:272
+#: crates/spacebooster-ui/src/app.rs:2689
+#: crates/spacebooster-ui/src/app.rs:4102
+msgid "Open your bag"
+msgstr "Je tas openen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:273
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:161
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:180
+#: crates/spacebooster-ui/src/app.rs:3555
+msgid "Safety net"
+msgstr "Vangnet"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:290
+msgid "Reward"
+msgstr "Beloning"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:290
+msgid "Your rank"
+msgstr "Je rang"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:332
+msgid "Freed this run"
+msgstr "Deze ronde vrijgemaakt"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:336
+msgid "Freed so far"
+msgstr "Tot nu toe vrijgemaakt"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:358
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:389
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:536
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:138
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:146
+msgid "What do you use this computer for?"
+msgstr "Waarvoor gebruik je deze computer?"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:366
+msgid "Nothing picked? We clean the junk every computer makes. Pick what else you do and it gets its own place here."
+msgstr "Niets gekozen? We ruimen de rommel op die elke computer maakt. Kies wat je verder doet en het krijgt hier een eigen plek."
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:375
+msgid "Hide"
+msgstr "Verbergen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:379
+msgid "Hide this question"
+msgstr "Deze vraag verbergen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:491
+msgid "Scan to reveal"
+msgstr "Scan om te onthullen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:509
+msgid "Board"
+msgstr "Bord"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:510
+msgid "Biggest first"
+msgstr "Grootste eerst"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:597
+msgid "Pick safe · {}"
+msgstr "Veilig kiezen · {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:598
+msgid "Pick every safe item in {}"
+msgstr "Alles wat veilig is in {} kiezen"
+
+#: crates/spacebooster-ui-markup/ui/pages/home.slint:607
+msgid "See all"
+msgstr "Alles bekijken"
+
+#: crates/spacebooster-ui-markup/ui/pages/large.slint:24
+#: crates/spacebooster-ui/src/app.rs:3558
+#: crates/spacebooster-ui/src/app.rs:4661
+msgid "Large files"
+msgstr "Grote bestanden"
+
+#: crates/spacebooster-ui-markup/ui/pages/large.slint:34
+msgid "No large files found."
+msgstr "Geen grote bestanden gevonden."
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:55
+#: crates/spacebooster-ui/src/app.rs:3559
+msgid "Space map"
+msgstr "Ruimtekaart"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:56
+msgid "Each rectangle is a file or folder, sized by the space it takes. Open a folder to look inside."
+msgstr "Elke rechthoek is een bestand of map, zo groot als de ruimte die het inneemt. Open een map om erin te kijken."
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:64
+msgid "Folder or drive to map"
+msgstr "Map of schijf om in kaart te brengen"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:74
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:75
+msgid "Up one folder"
+msgstr "Eén map omhoog"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:90
+msgid "Go to {}"
+msgstr "Naar {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:119
+msgid "Measure this folder again"
+msgstr "Deze map opnieuw meten"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:120
+msgid "Measure again"
+msgstr "Opnieuw meten"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:226
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:326
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:452
+msgid "Add to cleanup"
+msgstr "Toevoegen aan opruiming"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:227
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:340
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:453
+msgid "Look inside"
+msgstr "Binnenkijken"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:235
+msgid "Space map of {}"
+msgstr "Ruimtekaart van {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:236
+msgid "Arrow keys move between items, a click or Enter opens a folder, Backspace or Escape goes up."
+msgstr "Met de pijltoetsen ga je langs de items, een klik of Enter opent een map, Backspace of Escape gaat omhoog."
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:254
+msgid "Measuring…"
+msgstr "Meten…"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:327
+msgid "Add {} to the cleanup"
+msgstr "{} toevoegen aan de opruiming"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:339
+msgid "Look inside {}"
+msgstr "In {} kijken"
+
+#: crates/spacebooster-ui-markup/ui/pages/map.slint:403
+msgid "Colours and patterns"
+msgstr "Kleuren en patronen"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:463
+msgid "Hi! I’m Capy."
+msgstr "Hoi! Ik ben Capy."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:464
+msgid "Junk goes. Your stuff stays."
+msgstr "Rommel gaat weg. Jouw spullen blijven."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:465
+msgid "Changed your mind? One Undo."
+msgstr "Van gedachten veranderd? Eén keer Ongedaan maken."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:466
+msgid "Tell me what you do. Or don’t!"
+msgstr "Vertel me wat je doet. Of niet!"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:467
+msgid "I need a key to look inside."
+msgstr "Ik heb een sleutel nodig om binnen te kijken."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:468
+msgid "Ready when you are!"
+msgstr "Klaar als jij het bent!"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:489
+msgid "WELCOME TO SPACEBOOSTER"
+msgstr "WELKOM BIJ SPACEBOOSTER"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:490
+msgid "Let’s find you some space."
+msgstr "Laten we wat ruimte voor je vinden."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:491
+msgid "I look through your drive, show where the space went, and clear the junk your computer makes by itself. Safely, and only with your OK."
+msgstr "Ik kijk je schijf door, laat zien waar de ruimte is gebleven en ruim de rommel op die je computer vanzelf maakt. Veilig, en alleen als jij het goedvindt."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:494
+msgid "WHAT I CLEAN"
+msgstr "WAT IK OPSCHOON"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:495
+msgid "Junk goes. Yours stays."
+msgstr "Rommel gaat weg. Het jouwe blijft."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:500
+msgid "Picked for you"
+msgstr "Voor jou gekozen"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:501
+msgid "Junk I clear"
+msgstr "Rommel die ik opruim"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:502
+#: crates/spacebooster-ui/src/scan_bar.rs:76
+msgid "App caches"
+msgstr "App-caches"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:502
+msgid "Old logs, crash reports"
+msgstr "Oude logs, crashrapporten"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:502
+msgid "Used installers"
+msgstr "Gebruikte installatiebestanden"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:506
+msgid "Only if you pick it"
+msgstr "Alleen als je het kiest"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:507
+msgid "Yours stays yours"
+msgstr "Het jouwe blijft van jou"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:508
+msgid "Photos and videos"
+msgstr "Foto's en video's"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:508
+msgid "Documents, music"
+msgstr "Documenten, muziek"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:508
+msgid "Big files, copies"
+msgstr "Grote bestanden, kopieën"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:511
+msgid "Everything I show answers:"
+msgstr "Alles wat ik laat zien beantwoordt:"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:516
+msgid "Is it safe?"
+msgstr "Is het veilig?"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:517
+msgid "What happens when it goes?"
+msgstr "Wat gebeurt er als het weggaat?"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:520
+msgid "THE SAFETY NET"
+msgstr "HET VANGNET"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:521
+msgid "Nothing is gone for good."
+msgstr "Niets is voorgoed weg."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:525
+msgid "Everything you clean waits in the Safety net first."
+msgstr "Alles wat je opschoont, wacht eerst in het vangnet."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:526
+msgid "One Undo puts it all back where it was."
+msgstr "Eén keer Ongedaan maken zet alles terug waar het stond."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:527
+msgid "After a while it empties itself, so the space really frees up."
+msgstr "Na een tijdje leegt het zichzelf, zodat de ruimte echt vrijkomt."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:530
+msgid "WHAT DO YOU DO?"
+msgstr "WAT DOE JE?"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:531
+msgid "Pick what you do on this computer."
+msgstr "Kies wat je op deze computer doet."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:541
+msgid "Each one you pick gets its own place on Home."
+msgstr "Alles wat je kiest, krijgt een eigen plek op Start."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:541
+msgid "None picked? I clean the junk every computer makes."
+msgstr "Niets gekozen? Ik ruim de rommel op die elke computer maakt."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:547
+msgid "ONE THING ON MAC"
+msgstr "ÉÉN DING OP DE MAC"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:548
+msgid "Let me look everywhere."
+msgstr "Laat me overal kijken."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:549
+msgid "macOS hides some folders until you allow it. With Full Disk Access I can find the junk in Mail, Messages and app folders too. I never send anything anywhere."
+msgstr "macOS verbergt sommige mappen tot je toestemming geeft. Met Volledige schijftoegang vind ik ook de rommel in Mail, Berichten en app-mappen. Ik stuur nooit iets ergens heen."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:559
+msgid "Open System Settings → Privacy & Security → Full Disk Access"
+msgstr "Open Systeeminstellingen → Privacy en beveiliging → Volledige schijftoegang"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:560
+msgid "Turn on Spacebooster"
+msgstr "Zet Spacebooster aan"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:565
+msgid "Open System Settings"
+msgstr "Systeeminstellingen openen"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:573
+msgid "ALL SET"
+msgstr "HELEMAAL KLAAR"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:574
+msgid "Let’s see where your space went."
+msgstr "Laten we kijken waar je ruimte is gebleven."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:575
+msgid "The scan only reads. Nothing is touched until you pick it and hold Clean."
+msgstr "De scan leest alleen. Er wordt niets aangeraakt tot je het kiest en Opschonen ingedrukt houdt."
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:589
+msgid "Step {} of {}"
+msgstr "Stap {} van {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:613
+msgid "Not now"
+msgstr "Niet nu"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:613
+msgid "Skip"
+msgstr "Overslaan"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:626
+msgid "Let’s go"
+msgstr "Aan de slag"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:626
+msgid "Done, next"
+msgstr "Klaar, volgende"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:626
+msgid "Scan my drive"
+msgstr "Mijn schijf scannen"
+
+#: crates/spacebooster-ui-markup/ui/pages/onboarding.slint:626
+msgid "Next"
+msgstr "Volgende"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:49
+msgid "Restore"
+msgstr "Terugzetten"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:50
+msgid "Restore {}"
+msgstr "{} terugzetten"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:59
+msgid "Delete now"
+msgstr "Nu verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:60
+msgid "Delete {} now"
+msgstr "{} nu verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:89
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:105
+msgid "Delete for good?"
+msgstr "Definitief verwijderen?"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:114
+msgid "{} from {} will be gone for good. This can't be undone, and Restore won't bring it back."
+msgstr "{} van {} is dan voorgoed weg. Dit kan niet ongedaan worden gemaakt, en Terugzetten brengt het niet terug."
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:127
+msgid "Keep it"
+msgstr "Bewaren"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:131
+msgid "Delete for good"
+msgstr "Voorgoed verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:132
+msgid "Confirm: delete {} for good"
+msgstr "Bevestigen: {} definitief verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:162
+msgid "Cleaned things wait here until their time runs out. Restore puts everything back exactly where it was."
+msgstr "Wat je opschoont, wacht hier tot de tijd om is. Terugzetten zet alles precies terug waar het stond."
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:190
+msgid "Since you started using Spacebooster"
+msgstr "Sinds je Spacebooster gebruikt"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:192
+msgid "{} freed"
+msgstr "{} vrijgemaakt"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:204
+msgid "Held here now"
+msgstr "Nu hier bewaard"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:220
+msgid "The Safety net is empty"
+msgstr "Het vangnet is leeg"
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:229
+msgid "When you clean, things land here first so you can always change your mind."
+msgstr "Als je opschoont, komt alles eerst hier terecht, zodat je altijd van gedachten kunt veranderen."
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:242
+msgid "Things that skip the Safety net (rebuilds, the Trash, system cleanups) aren't listed here."
+msgstr "Wat het vangnet overslaat (herbouwen, de Prullenmand, systeemopschoningen) staat hier niet."
+
+#: crates/spacebooster-ui-markup/ui/pages/quarantine.slint:249
+msgid "Safety net settings"
+msgstr "Instellingen van het vangnet"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:69
+msgid "Remove {} for good"
+msgstr "{} definitief verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:127
+#: crates/spacebooster-ui/src/goal_views.rs:317
+msgid "Take {} out of your bag"
+msgstr "{} uit je tas halen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:209
+msgid "Open ›"
+msgstr "Openen ›"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:223
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:542
+msgid "Clear {} from your bag"
+msgstr "{} uit je tas verwijderen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:264
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:278
+msgid "Search your bag"
+msgstr "In je tas zoeken"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:297
+msgid "Clear search"
+msgstr "Zoekopdracht wissen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:315
+msgid "Biggest"
+msgstr "Grootste"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:315
+msgid "A–Z"
+msgstr "A–Z"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:315
+msgid "Oldest"
+msgstr "Oudste"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:317
+msgid "Sort your bag"
+msgstr "Je tas sorteren"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:340
+msgid "Free now"
+msgstr "Nu vrij"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:349
+msgid "After"
+msgstr "Daarna"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:361
+msgid "Cleaning frees {}"
+msgstr "Opschonen maakt {} vrij"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:401
+msgid "Your bag"
+msgstr "Je tas"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:402
+msgid "Everything you pick, on any screen, lands here first. Nothing is removed until you hold the Clean button."
+msgstr "Alles wat je kiest, op welk scherm ook, komt eerst hier terecht. Er wordt niets verwijderd tot je de knop Opschonen ingedrukt houdt."
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:417
+#: crates/spacebooster-ui/src/app.rs:4094
+msgid "Your bag is empty"
+msgstr "Je tas is leeg"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:426
+msgid "Tick things in any mission and they land here. Or grab every safe pick in one go."
+msgstr "Vink dingen aan in een missie en ze komen hier terecht. Of pak alles wat veilig is in één keer."
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:436
+#: crates/spacebooster-ui/src/app.rs:2634
+msgid "Pick the safe ones · {}"
+msgstr "De veilige kiezen · {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:436
+#: crates/spacebooster-ui/src/app.rs:2632
+msgid "Pick the safe ones"
+msgstr "De veilige kiezen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:457
+msgid "Ready to clean?"
+msgstr "Klaar om op te schonen?"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:458
+msgid "Everything in your bag, by what happens to it. Take out anything you'd rather keep, then hold the button."
+msgstr "Alles in je tas, gesorteerd op wat ermee gebeurt. Haal eruit wat je liever houdt en houd dan de knop ingedrukt."
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:475
+msgid "Nothing in your bag matches"
+msgstr "Niets in je tas komt overeen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:484
+msgid "Try another word: an app's name, or a place like Downloads."
+msgstr "Probeer een ander woord: de naam van een app of een plek zoals Downloads."
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:520
+msgid "Tick all"
+msgstr "Alles aanvinken"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:524
+msgid "Tick every item that can't be undone"
+msgstr "Alles aanvinken wat niet ongedaan kan worden"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:590
+msgid "Empty bag"
+msgstr "Tas legen"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:596
+msgid "Cleaning…"
+msgstr "Opschonen…"
+
+#: crates/spacebooster-ui-markup/ui/pages/review.slint:596
+msgid "Hold to clean {}"
+msgstr "Houd ingedrukt om {} op te schonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:136
+#: crates/spacebooster-ui/src/app.rs:3561
+msgid "Settings"
+msgstr "Instellingen"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:151
+msgid "With none picked, we clean the junk every computer makes. Each one you pick adds its own places to Home, even before a scan finds them."
+msgstr "Als je niets kiest, ruimen we de rommel op die elke computer maakt. Alles wat je kiest, voegt eigen plekken toe aan Start, nog voordat een scan ze vindt."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:160
+msgid "What to look for"
+msgstr "Waar zoeken naar"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:172
+#: crates/spacebooster-ui/src/app.rs:4690
+msgid "Developer mode"
+msgstr "Ontwikkelaarsmodus"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:184
+msgid "Keep cleaned items for"
+msgstr "Opgeschoonde items bewaren voor"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:192
+msgid "Most space quarantine may use"
+msgstr "Maximale ruimte voor quarantaine"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:197
+msgid "When quarantine is over its limit, the oldest sessions are deleted first."
+msgstr "Als de quarantaine over de limiet gaat, worden de oudste sessies eerst verwijderd."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:201
+msgid "Look and sound"
+msgstr "Uiterlijk en geluid"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:205
+msgid "Language"
+msgstr "Taal"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:213
+msgid "Sound effects"
+msgstr "Geluidseffecten"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:214
+msgid "Little chimes when you scan, pick and clean."
+msgstr "Kleine geluidjes als je scant, kiest en opschoont."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:222
+msgid "Volume"
+msgstr "Volume"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:231
+msgid "Reminders"
+msgstr "Herinneringen"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:234
+msgid "Warn me when a drive is almost full"
+msgstr "Waarschuw me als een schijf bijna vol is"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:235
+msgid "A notification when free space runs low. Your system's scheduler runs a short check; Spacebooster doesn't stay open."
+msgstr "Een melding als de vrije ruimte opraakt. De planner van je systeem doet een korte controle; Spacebooster blijft niet open."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:243
+msgid "Warn when free space is below"
+msgstr "Waarschuwen als de vrije ruimte onder"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:251
+msgid "Monthly reminder"
+msgstr "Maandelijkse herinnering"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:252
+msgid "Once a month, says how much space you could safely free."
+msgstr "Vertelt één keer per maand hoeveel ruimte je veilig kunt vrijmaken."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:263
+msgid "Suggest other Amazynk apps"
+msgstr "Andere Amazynk-apps voorstellen"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:264
+msgid "Where one fits: Specular for photos and video, Pagebara for PDFs, Zynk to keep a copy on another device."
+msgstr "Waar er een past: Specular voor foto's en video, Pagebara voor pdf's, Zynk om een kopie op een ander apparaat te bewaren."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:278
+msgid "More from Amazynk"
+msgstr "Meer van Amazynk"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:279
+msgid "Zynk, Specular and Pagebara: free, private apps from the makers of Spacebooster."
+msgstr "Zynk, Specular en Pagebara: gratis, private apps van de makers van Spacebooster."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:285
+msgid "See the apps"
+msgstr "Apps bekijken"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:293
+msgid "About"
+msgstr "Over"
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:300
+msgid "No account, no tracking: Spacebooster works offline and never sends anything anywhere."
+msgstr "Geen account, geen tracking: Spacebooster werkt offline en verstuurt nooit iets."
+
+#: crates/spacebooster-ui-markup/ui/pages/settings.slint:309
+msgid "Show the welcome again"
+msgstr "Welkom opnieuw tonen"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:26
+msgid "unlocked"
+msgstr "ontgrendeld"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:26
+msgid "locked"
+msgstr "vergrendeld"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:70
+#: crates/spacebooster-ui/src/app.rs:1557
+#: crates/spacebooster-ui/src/app.rs:3556
+msgid "Trophies"
+msgstr "Trofeeën"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:71
+msgid "Every GB you free is 10 XP. Undo something and its XP goes back too."
+msgstr "Elke GB die je vrijmaakt is 10 XP. Maak je iets ongedaan, dan gaan de XP ook terug."
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:88
+msgid "Level {}"
+msgstr "Level {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:96
+msgid "freed all-time"
+msgstr "in totaal vrijgemaakt"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:97
+msgid "cleanups"
+msgstr "opschoningen"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:98
+msgid "months in a row"
+msgstr "maanden op rij"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:103
+msgid "Trophies · {}"
+msgstr "Trofeeën · {}"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:120
+msgid "Ranks"
+msgstr "Rangen"
+
+#: crates/spacebooster-ui-markup/ui/pages/trophies.slint:137
+msgid "Level {}: {}, from {}"
+msgstr "Level {}: {}, vanaf {}"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:149
+#: crates/spacebooster-ui/src/goal_views.rs:278
+#: crates/spacebooster-ui/src/review.rs:326
+msgid "Personal"
+msgstr "Persoonlijk"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:153
+#: crates/spacebooster-ui/src/app.rs:3954
+msgid "Keep online only"
+msgstr "Alleen online bewaren"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:157
+msgid "Can't be undone"
+msgstr "Niet ongedaan te maken"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:161
+#: crates/spacebooster-ui/src/goal_views.rs:281
+#: crates/spacebooster-ui/src/review.rs:329
+msgid "Needs administrator"
+msgstr "Beheerder nodig"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:248
+msgid "Some items selected"
+msgstr "Enkele items geselecteerd"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:296
+msgid "Can't be undone: you'll be asked to confirm"
+msgstr "Niet ongedaan te maken: je wordt om bevestiging gevraagd"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:297
+msgid "Needs administrator rights"
+msgstr "Beheerdersrechten nodig"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:298
+msgid "Frees space, deletes nothing"
+msgstr "Maakt ruimte vrij, verwijdert niets"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:335
+msgid "Hide the items of {}"
+msgstr "Items van {} verbergen"
+
+#: crates/spacebooster-ui-markup/ui/rows.slint:335
+msgid "Show the {} of {}"
+msgstr "De {} van {} tonen"
+
+#: crates/spacebooster-ui-markup/ui/state.slint:361
+#: crates/spacebooster-ui/src/app.rs:4146
+msgid "Show in folder"
+msgstr "In map tonen"
+
+#: crates/spacebooster-ui/src/app.rs:964
+msgid "Keep holding to clean."
+msgstr "Blijf vasthouden om op te schonen."
+
+#: crates/spacebooster-ui/src/app.rs:1106
+msgid "Opened System Settings. Turn on Spacebooster there."
+msgstr "Systeeminstellingen geopend. Zet Spacebooster daar aan."
+
+#: crates/spacebooster-ui/src/app.rs:1107
+msgid "Couldn't open System Settings: {}"
+msgstr "Kon Systeeminstellingen niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1295
+msgid "Opened Discord."
+msgstr "Discord geopend."
+
+#: crates/spacebooster-ui/src/app.rs:1296
+msgid "Couldn't open Discord: {}"
+msgstr "Kon Discord niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1365
+msgid "Couldn't set up the background check: {}"
+msgstr "Kon de controle op de achtergrond niet instellen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1380
+msgid "Deleted {} for good"
+msgstr "{} definitief verwijderd"
+
+#: crates/spacebooster-ui/src/app.rs:1382
+msgid "Couldn't delete: {}"
+msgstr "Verwijderen mislukt: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1388
+msgid "Couldn't read the quarantine: {}"
+msgstr "Kan de quarantaine niet lezen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1572
+#: crates/spacebooster-ui/src/app.rs:1574
+msgid "{} / {}"
+msgstr "{} / {}"
+
+#: crates/spacebooster-ui/src/app.rs:1599
+#: crates/spacebooster-ui/src/app.rs:3903
+#: crates/spacebooster-ui/src/review.rs:294
+msgid "{} of {}"
+msgstr "{} van {}"
+
+#: crates/spacebooster-ui/src/app.rs:1607
+msgid "{} XP"
+msgstr "{} XP"
+
+#: crates/spacebooster-ui/src/app.rs:1690
+msgid "thing cleaned"
+msgid_plural "things cleaned"
+msgstr[0] "item opgeschoond"
+msgstr[1] "items opgeschoond"
+
+#: crates/spacebooster-ui/src/app.rs:1691
+#: crates/spacebooster-ui/src/app.rs:2779
+msgid "+{}"
+msgstr "+{}"
+
+#: crates/spacebooster-ui/src/app.rs:1729
+msgid "{n} thing"
+msgid_plural "{n} things"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: crates/spacebooster-ui/src/app.rs:1734
+#: crates/spacebooster-ui/src/app.rs:3929
+msgid "+{} XP"
+msgstr "+{} XP"
+
+#: crates/spacebooster-ui/src/app.rs:1737
+#: crates/spacebooster-ui/src/app.rs:3933
+msgid "Level {} → {} · {}"
+msgstr "Level {} → {} · {}"
+
+#: crates/spacebooster-ui/src/app.rs:1739
+msgid "Level {} · {}"
+msgstr "Level {} · {}"
+
+#: crates/spacebooster-ui/src/app.rs:1748
+#: crates/spacebooster-ui/src/app.rs:3935
+#: crates/spacebooster-ui/src/levels.rs:69
+msgid "Top rank"
+msgstr "Hoogste rang"
+
+#: crates/spacebooster-ui/src/app.rs:1751
+msgid "{} XP to {}"
+msgstr "{} XP tot {}"
+
+#: crates/spacebooster-ui/src/app.rs:1876
+msgid "Quiet"
+msgstr "Zacht"
+
+#: crates/spacebooster-ui/src/app.rs:1876
+msgid "Medium"
+msgstr "Gemiddeld"
+
+#: crates/spacebooster-ui/src/app.rs:1876
+msgid "Loud"
+msgstr "Hard"
+
+#: crates/spacebooster-ui/src/app.rs:1924
+msgid "Couldn't save the reminder settings: {}"
+msgstr "Kon de instellingen voor herinneringen niet opslaan: {}"
+
+#: crates/spacebooster-ui/src/app.rs:1933
+msgid "Setting up…"
+msgstr "Bezig met instellen…"
+
+#: crates/spacebooster-ui/src/app.rs:1966
+msgid "{}: {}"
+msgstr "{}: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2000
+msgid "Spacebooster won't suggest {} again. Settings can bring suggestions back."
+msgstr "Spacebooster stelt {} niet meer voor. Via Instellingen kun je suggesties terughalen."
+
+#: crates/spacebooster-ui/src/app.rs:2014
+msgid "Opened {} in {}."
+msgstr "{} geopend in {}."
+
+#: crates/spacebooster-ui/src/app.rs:2015
+msgid "Opened {}."
+msgstr "{} geopend."
+
+#: crates/spacebooster-ui/src/app.rs:2017
+msgid "Couldn't open {}: {}"
+msgstr "Kon {} niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2021
+msgid "Opened where to get {}."
+msgstr "De pagina geopend waar je {} kunt krijgen."
+
+#: crates/spacebooster-ui/src/app.rs:2022
+msgid "Couldn't get {}: {}"
+msgstr "Kon {} niet ophalen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2035
+msgid "A PDF in your downloads"
+msgid_plural "{n} PDFs in your downloads"
+msgstr[0] "Een pdf in je downloads"
+msgstr[1] "{n} pdf's in je downloads"
+
+#: crates/spacebooster-ui/src/app.rs:2036
+msgid "Read, sign or fill them in with Pagebara before you clean."
+msgstr "Lees, onderteken of vul ze in met Pagebara voordat je opschoont."
+
+#: crates/spacebooster-ui/src/app.rs:2042
+msgid "Files from your other devices"
+msgstr "Bestanden van je andere apparaten"
+
+#: crates/spacebooster-ui/src/app.rs:2043
+msgid "Zynk sends files between your phone and computers directly, so they don't pile up here."
+msgstr "Zynk stuurt bestanden rechtstreeks tussen je telefoon en computers, zodat ze zich hier niet opstapelen."
+
+#: crates/spacebooster-ui/src/app.rs:2049
+msgid "Look before you let go"
+msgstr "Kijk voordat je het loslaat"
+
+#: crates/spacebooster-ui/src/app.rs:2050
+msgid "Specular shows photos, video and music fast, so you can keep the best and clean the rest."
+msgstr "Specular toont foto's, video en muziek snel, zodat je het beste bewaart en de rest opschoont."
+
+#: crates/spacebooster-ui/src/app.rs:2056
+msgid "Keep a copy on another device"
+msgstr "Bewaar een kopie op een ander apparaat"
+
+#: crates/spacebooster-ui/src/app.rs:2057
+msgid "Zynk sends big files to your phone or another computer at full size. Then free the space here."
+msgstr "Zynk stuurt grote bestanden op volledige grootte naar je telefoon of een andere computer. Maak daarna hier de ruimte vrij."
+
+#: crates/spacebooster-ui/src/app.rs:2074
+msgid "Finds what's filling your disk and frees space safely, with undo."
+msgstr "Vindt wat je schijf vult en maakt veilig ruimte vrij, met ongedaan maken."
+
+#: crates/spacebooster-ui/src/app.rs:2093
+msgid "Keep a copy first"
+msgstr "Bewaar eerst een kopie"
+
+#: crates/spacebooster-ui/src/app.rs:2094
+msgid "Put it back, then send a copy with Zynk."
+msgstr "Zet het terug en stuur dan een kopie met Zynk."
+
+#: crates/spacebooster-ui/src/app.rs:2099
+msgid "Restore & open Zynk"
+msgstr "Terugzetten en Zynk openen"
+
+#: crates/spacebooster-ui/src/app.rs:2108
+msgid "{} of your own files in the bag"
+msgstr "{} van je eigen bestanden in de tas"
+
+#: crates/spacebooster-ui/src/app.rs:2109
+msgid "Zynk can send a copy to your phone or another computer before they go."
+msgstr "Zynk kan een kopie naar je telefoon of een andere computer sturen voordat ze weggaan."
+
+#: crates/spacebooster-ui/src/app.rs:2119
+msgid "Keep big files without keeping them here"
+msgstr "Bewaar grote bestanden zonder ze hier te houden"
+
+#: crates/spacebooster-ui/src/app.rs:2120
+msgid "Zynk sends them to your phone or another computer at full size. Then free the space here."
+msgstr "Zynk stuurt ze op volledige grootte naar je telefoon of een andere computer. Maak daarna hier de ruimte vrij."
+
+#: crates/spacebooster-ui/src/app.rs:2139
+msgid "Opened {} in Specular. Choose Similar shots in the View menu."
+msgstr "{} geopend in Specular. Kies Vergelijkbare opnamen in het menu Beeld."
+
+#: crates/spacebooster-ui/src/app.rs:2140
+msgid "Couldn't open Specular: {}"
+msgstr "Kon Specular niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2152
+msgid "Opened Specular's website in your browser."
+msgstr "De website van Specular is geopend in je browser."
+
+#: crates/spacebooster-ui/src/app.rs:2153
+msgid "Couldn't get Specular: {}"
+msgstr "Kon Specular niet downloaden: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2566
+msgid "Not used in {} mo"
+msgstr "{} mnd niet gebruikt"
+
+#: crates/spacebooster-ui/src/app.rs:2592
+msgid "Nothing has gone unused this long. {n} more item under View all."
+msgid_plural "Nothing has gone unused this long. {n} more items under View all."
+msgstr[0] "Niets is zo lang ongebruikt. Nog {n} item onder Alles tonen."
+msgstr[1] "Niets is zo lang ongebruikt. Nog {n} items onder Alles tonen."
+
+#: crates/spacebooster-ui/src/app.rs:2598
+msgid "Nothing found here."
+msgstr "Hier niets gevonden."
+
+#: crates/spacebooster-ui/src/app.rs:2608
+msgid "Nothing selected here"
+msgstr "Hier niets geselecteerd"
+
+#: crates/spacebooster-ui/src/app.rs:2610
+msgid "{n} selected here · {}"
+msgid_plural "{n} selected here · {}"
+msgstr[0] "{n} hier geselecteerd · {}"
+msgstr[1] "{n} hier geselecteerd · {}"
+
+#: crates/spacebooster-ui/src/app.rs:2674
+msgid "Everything recommended is already selected."
+msgstr "Alles wat aanbevolen is, is al geselecteerd."
+
+#: crates/spacebooster-ui/src/app.rs:2680
+msgid "Selected {n} item · {}"
+msgid_plural "Selected {n} items · {}"
+msgstr[0] "{n} item geselecteerd · {}"
+msgstr[1] "{n} items geselecteerd · {}"
+
+#: crates/spacebooster-ui/src/app.rs:2682
+msgid "{} · {} from {}. Safe and unused for months."
+msgstr "{} · {} uit {}. Veilig en al maanden ongebruikt."
+
+#: crates/spacebooster-ui/src/app.rs:2684
+msgid "Selected {n} item"
+msgid_plural "Selected {n} items"
+msgstr[0] "{n} item geselecteerd"
+msgstr[1] "{n} items geselecteerd"
+
+#: crates/spacebooster-ui/src/app.rs:2686
+msgid "{n} section"
+msgid_plural "{n} sections"
+msgstr[0] "{n} onderdeel"
+msgstr[1] "{n} onderdelen"
+
+#: crates/spacebooster-ui/src/app.rs:2888
+msgid "Couldn't clean: {}"
+msgstr "Opschonen mislukt: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2955
+msgid "Moved {} to the Safety net. You can undo this for {} days."
+msgstr "{} naar het vangnet verplaatst. Je kunt dit {} dagen lang ongedaan maken."
+
+#: crates/spacebooster-ui/src/app.rs:2961
+msgid "Freed {}: kept online only"
+msgstr "{} vrijgemaakt: alleen online bewaard"
+
+#: crates/spacebooster-ui/src/app.rs:2963
+msgid "Freed {}"
+msgstr "{} vrijgemaakt"
+
+#: crates/spacebooster-ui/src/app.rs:2966
+msgid "{} {} skipped: {}"
+msgstr "{} {} overgeslagen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:2988
+msgid "Restored {n} item ({})"
+msgid_plural "Restored {n} items ({})"
+msgstr[0] "{n} item teruggezet ({})"
+msgstr[1] "{n} items teruggezet ({})"
+
+#: crates/spacebooster-ui/src/app.rs:2995
+msgid "{}. {} were put back next to newer files, with “.restored” added."
+msgstr "{}. {} zijn teruggezet naast nieuwere bestanden, met “.restored” erachter."
+
+#: crates/spacebooster-ui/src/app.rs:3007
+msgid "Couldn't restore: {}"
+msgstr "Terugzetten mislukt: {}"
+
+#: crates/spacebooster-ui/src/app.rs:3065
+msgid "Couldn't show it in the file manager: {}"
+msgstr "Kan het niet tonen in bestandsbeheer: {}"
+
+#: crates/spacebooster-ui/src/app.rs:3079
+msgid "Couldn't open it: {}"
+msgstr "Kan het niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:3094
+msgid "Opened the uninstaller for {}"
+msgstr "Verwijderprogramma voor {} geopend"
+
+#: crates/spacebooster-ui/src/app.rs:3096
+#: crates/spacebooster-ui/src/app.rs:3099
+msgid "Couldn't open the uninstaller: {}"
+msgstr "Kan het verwijderprogramma niet openen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:3171
+msgid "Cleaned on {}"
+msgstr "Opgeschoond op {}"
+
+#: crates/spacebooster-ui/src/app.rs:3173
+#: crates/spacebooster-ui/src/app.rs:4416
+#: crates/spacebooster-ui/src/app.rs:4443
+#: crates/spacebooster-ui/src/goal_views.rs:457
+#: crates/spacebooster-ui/src/goal_views.rs:526
+#: crates/spacebooster-ui/src/goal_views.rs:528
+#: crates/spacebooster-ui/src/views.rs:249
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: crates/spacebooster-ui/src/app.rs:3199
+msgid "Spacebooster has freed {} so far"
+msgstr "Spacebooster heeft tot nu toe {} vrijgemaakt"
+
+#: crates/spacebooster-ui/src/app.rs:3201
+msgid "Nothing cleaned yet"
+msgstr "Nog niets opgeschoond"
+
+#: crates/spacebooster-ui/src/app.rs:3208
+msgid "{n} cleanup since {}"
+msgid_plural "{n} cleanups since {}"
+msgstr[0] "{n} opruiming sinds {}"
+msgstr[1] "{n} opruimingen sinds {}"
+
+#: crates/spacebooster-ui/src/app.rs:3210
+msgid "Everything you clean is listed here, with a way back."
+msgstr "Alles wat je opschoont staat hier, met een weg terug."
+
+#: crates/spacebooster-ui/src/app.rs:3215
+msgid "Nothing"
+msgstr "Niets"
+
+#: crates/spacebooster-ui/src/app.rs:3516
+msgid "Added {} to the cleanup"
+msgstr "{} toegevoegd aan de opruiming"
+
+#: crates/spacebooster-ui/src/app.rs:3554
+msgid "Bag"
+msgstr "Tas"
+
+#: crates/spacebooster-ui/src/app.rs:3603
+msgid "Nothing measured here yet."
+msgstr "Hier is nog niets gemeten."
+
+#: crates/spacebooster-ui/src/app.rs:3605
+msgid "Nothing to clean here."
+msgstr "Hier valt niets op te ruimen."
+
+#: crates/spacebooster-ui/src/app.rs:3607
+msgid "{} can be freed here."
+msgstr "Hier kan {} vrijkomen."
+
+#: crates/spacebooster-ui/src/app.rs:3609
+msgid "{} can be freed here, across {} goals."
+msgstr "Hier kan {} vrijkomen, verdeeld over {} doelen."
+
+#: crates/spacebooster-ui/src/app.rs:3698
+msgid "{} free of {}"
+msgstr "{} vrij van {}"
+
+#: crates/spacebooster-ui/src/app.rs:3700
+msgid "{}: {} used, {}"
+msgstr "{}: {} gebruikt, {}"
+
+#: crates/spacebooster-ui/src/app.rs:3786
+#: crates/spacebooster-ui/src/views.rs:264
+msgid "Showing {} of {}"
+msgstr "{} van {} getoond"
+
+#: crates/spacebooster-ui/src/app.rs:3813
+msgid "Looking for space…"
+msgstr "Ruimte zoeken…"
+
+#: crates/spacebooster-ui/src/app.rs:3815
+msgid "Nothing is safe to clean without a look first"
+msgstr "Niets is veilig op te schonen zonder eerst te kijken"
+
+#: crates/spacebooster-ui/src/app.rs:3913
+msgid "{n} to clean · {}"
+msgid_plural "{n} to clean · {}"
+msgstr[0] "{n} op te ruimen · {}"
+msgstr[1] "{n} op te ruimen · {}"
+
+#: crates/spacebooster-ui/src/app.rs:3915
+#: crates/spacebooster-ui/src/app.rs:3946
+#: crates/spacebooster-ui/src/app.rs:3949
+#: crates/spacebooster-ui/src/app.rs:4416
+#: crates/spacebooster-ui/src/review.rs:219
+msgid "{} · {}"
+msgstr "{} · {}"
+
+#: crates/spacebooster-ui/src/app.rs:3918
+msgid "{n} can't be undone, not ticked"
+msgid_plural "{n} can't be undone, not ticked"
+msgstr[0] "{n} onomkeerbaar, niet aangevinkt"
+msgstr[1] "{n} onomkeerbaar, niet aangevinkt"
+
+#: crates/spacebooster-ui/src/app.rs:3938
+msgid "{} XP to {} after this"
+msgstr "{} XP tot {} hierna"
+
+#: crates/spacebooster-ui/src/app.rs:3944
+msgid "{n} thing in your bag"
+msgid_plural "{n} things in your bag"
+msgstr[0] "{n} item in je tas"
+msgstr[1] "{n} items in je tas"
+
+#: crates/spacebooster-ui/src/app.rs:3946
+msgid "{n} waits for a tick"
+msgid_plural "{n} wait for a tick"
+msgstr[0] "{n} wacht op een vinkje"
+msgstr[1] "{n} wachten op een vinkje"
+
+#: crates/spacebooster-ui/src/app.rs:3949
+msgid "{n} app to uninstall"
+msgid_plural "{n} apps to uninstall"
+msgstr[0] "{n} app om te verwijderen"
+msgstr[1] "{n} apps om te verwijderen"
+
+#: crates/spacebooster-ui/src/app.rs:3956
+msgid "Clean {}"
+msgstr "{} opruimen"
+
+#: crates/spacebooster-ui/src/app.rs:3988
+msgid "{n} copy of {}"
+msgid_plural "{n} copies of {} each"
+msgstr[0] "{n} kopie van {}"
+msgstr[1] "{n} kopieën van elk {}"
+
+#: crates/spacebooster-ui/src/app.rs:4003
+msgid "{n} set of identical files. Removing every extra copy would free {}."
+msgid_plural "{n} sets of identical files. Removing every extra copy would free {}."
+msgstr[0] "{n} set identieke bestanden. Alle extra kopieën verwijderen maakt {} vrij."
+msgstr[1] "{n} sets identieke bestanden. Alle extra kopieën verwijderen maakt {} vrij."
+
+#: crates/spacebooster-ui/src/app.rs:4010
+msgid "Files that are exactly the same, byte for byte."
+msgstr "Bestanden die precies hetzelfde zijn, byte voor byte."
+
+#: crates/spacebooster-ui/src/app.rs:4015
+msgid "In Pictures or Documents"
+msgstr "In Afbeeldingen of Documenten"
+
+#: crates/spacebooster-ui/src/app.rs:4016
+msgid "The oldest"
+msgstr "De oudste"
+
+#: crates/spacebooster-ui/src/app.rs:4017
+msgid "The newest"
+msgstr "De nieuwste"
+
+#: crates/spacebooster-ui/src/app.rs:4018
+msgid "In a cloud folder"
+msgstr "In een cloudmap"
+
+#: crates/spacebooster-ui/src/app.rs:4026
+msgid "Free. Opens Specular's website, where you can download it."
+msgstr "Gratis. Opent de website van Specular, waar je het kunt downloaden."
+
+#: crates/spacebooster-ui/src/app.rs:4065
+msgid "{n} large file, {} in all. They may be personal, so nothing is ticked."
+msgid_plural "{n} large files, {} in all. They may be personal, so nothing is ticked."
+msgstr[0] "{n} groot bestand, {} in totaal. Het kan persoonlijk zijn, dus er is niets aangevinkt."
+msgstr[1] "{n} grote bestanden, {} in totaal. Ze kunnen persoonlijk zijn, dus er is niets aangevinkt."
+
+#: crates/spacebooster-ui/src/app.rs:4072
+msgid "Your biggest files outside system folders, by type."
+msgstr "Je grootste bestanden buiten systeemmappen, per type."
+
+#: crates/spacebooster-ui/src/app.rs:4096
+msgid "{n} thing in your bag · {}"
+msgid_plural "{n} things in your bag · {}"
+msgstr[0] "{n} item in je tas · {}"
+msgstr[1] "{n} items in je tas · {}"
+
+#: crates/spacebooster-ui/src/app.rs:4104
+msgid "Open your bag · {n} thing"
+msgid_plural "Open your bag · {n} things"
+msgstr[0] "Je tas openen · {n} item"
+msgstr[1] "Je tas openen · {n} items"
+
+#: crates/spacebooster-ui/src/app.rs:4144
+msgid "Show in Finder"
+msgstr "Toon in Finder"
+
+#: crates/spacebooster-ui/src/app.rs:4145
+msgid "Show in File Explorer"
+msgstr "In Verkenner weergeven"
+
+#: crates/spacebooster-ui/src/app.rs:4154
+msgid "On because developer tools were found ({}). Shows build caches and project files."
+msgstr "Aan omdat er ontwikkeltools zijn gevonden ({}). Toont buildcaches en projectbestanden."
+
+#: crates/spacebooster-ui/src/app.rs:4159
+msgid "Shows build caches and project files of developer tools."
+msgstr "Toont buildcaches en projectbestanden van ontwikkeltools."
+
+#: crates/spacebooster-ui/src/app.rs:4164
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} dag"
+msgstr[1] "{n} dagen"
+
+#: crates/spacebooster-ui/src/app.rs:4170
+msgid "No limit"
+msgstr "Geen limiet"
+
+#: crates/spacebooster-ui/src/app.rs:4170
+#: crates/spacebooster-ui/src/format.rs:55
+msgid "{} GB"
+msgstr "{} GB"
+
+#: crates/spacebooster-ui/src/app.rs:4173
+#: crates/spacebooster-ui/src/app.rs:4182
+msgid "System"
+msgstr "Systeem"
+
+#: crates/spacebooster-ui/src/app.rs:4182
+msgid "Light"
+msgstr "Licht"
+
+#: crates/spacebooster-ui/src/app.rs:4182
+msgid "Dark"
+msgstr "Donker"
+
+#: crates/spacebooster-ui/src/app.rs:4185
+msgid "Spacebooster {}"
+msgstr "Spacebooster {}"
+
+#: crates/spacebooster-ui/src/app.rs:4189
+#: crates/spacebooster-ui/src/format.rs:127
+#: crates/spacebooster-ui/src/format.rs:130
+msgid "{}%"
+msgstr "{}%"
+
+#: crates/spacebooster-ui/src/app.rs:4208
+msgid "Updating… {} files"
+msgstr "Bijwerken… {} bestanden"
+
+#: crates/spacebooster-ui/src/app.rs:4210
+msgid "Measuring… {} files, {}"
+msgstr "Meten… {} bestanden, {}"
+
+#: crates/spacebooster-ui/src/app.rs:4216
+msgid "{} in all · measured {}"
+msgstr "{} in totaal · gemeten {}"
+
+#: crates/spacebooster-ui/src/app.rs:4222
+msgid "{} in all"
+msgstr "{} in totaal"
+
+#: crates/spacebooster-ui/src/app.rs:4234
+#: crates/spacebooster-ui/src/app.rs:4655
+#: crates/spacebooster-ui/src/scan_bar.rs:75
+msgid "Downloads"
+msgstr "Downloads"
+
+#: crates/spacebooster-ui/src/app.rs:4235
+#: crates/spacebooster-ui/src/app.rs:4584
+msgid "Documents"
+msgstr "Documenten"
+
+#: crates/spacebooster-ui/src/app.rs:4236
+#: crates/spacebooster-ui/src/app.rs:4582
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+#: crates/spacebooster-ui/src/app.rs:4237
+#: crates/spacebooster-ui/src/app.rs:4581
+msgid "Videos"
+msgstr "Video's"
+
+#: crates/spacebooster-ui/src/app.rs:4338
+#: crates/spacebooster-ui/src/app.rs:4429
+msgid "{n} smaller item"
+msgid_plural "{n} smaller items"
+msgstr[0] "{n} kleiner item"
+msgstr[1] "{n} kleinere items"
+
+#: crates/spacebooster-ui/src/app.rs:4410
+msgid "{} · {} of this folder"
+msgstr "{} · {} van deze map"
+
+#: crates/spacebooster-ui/src/app.rs:4430
+msgid "Too small to show one by one: {}"
+msgstr "Te klein om los te tonen: {}"
+
+#: crates/spacebooster-ui/src/app.rs:4440
+msgid "{} · {} · click a folder to open it"
+msgstr "{} · {} · klik op een map om die te openen"
+
+#: crates/spacebooster-ui/src/app.rs:4450
+msgid "{} · click a folder to open it"
+msgstr "{} · klik op een map om die te openen"
+
+#: crates/spacebooster-ui/src/app.rs:4473
+msgid "Mostly PDFs"
+msgstr "Vooral pdf's"
+
+#: crates/spacebooster-ui/src/app.rs:4473
+msgid "Pagebara reads, signs and reorganises them."
+msgstr "Pagebara leest, ondertekent en herschikt ze."
+
+#: crates/spacebooster-ui/src/app.rs:4476
+msgid "Mostly photos and video"
+msgstr "Vooral foto's en video"
+
+#: crates/spacebooster-ui/src/app.rs:4476
+msgid "Look through it in Specular before you clean."
+msgstr "Bekijk het in Specular voordat je opschoont."
+
+#: crates/spacebooster-ui/src/app.rs:4479
+msgid "Have a look first"
+msgstr "Kijk eerst even"
+
+#: crates/spacebooster-ui/src/app.rs:4479
+msgid "Open it in {} before you clean."
+msgstr "Open het in {} voordat je opschoont."
+
+#: crates/spacebooster-ui/src/app.rs:4525
+msgid "{n} other file"
+msgid_plural "{n} other files"
+msgstr[0] "{n} ander bestand"
+msgstr[1] "{n} andere bestanden"
+
+#: crates/spacebooster-ui/src/app.rs:4534
+msgid "just now"
+msgstr "zojuist"
+
+#: crates/spacebooster-ui/src/app.rs:4535
+msgid "{n} min ago"
+msgid_plural "{n} min ago"
+msgstr[0] "{n} min geleden"
+msgstr[1] "{n} min geleden"
+
+#: crates/spacebooster-ui/src/app.rs:4536
+msgid "{n} h ago"
+msgid_plural "{n} h ago"
+msgstr[0] "{n} u geleden"
+msgstr[1] "{n} u geleden"
+
+#: crates/spacebooster-ui/src/app.rs:4580
+msgid "Folders"
+msgstr "Mappen"
+
+#: crates/spacebooster-ui/src/app.rs:4583
+#: crates/spacebooster-ui/src/app.rs:4685
+#: crates/spacebooster-ui/src/app.rs:4760
+msgid "Music"
+msgstr "Muziek"
+
+#: crates/spacebooster-ui/src/app.rs:4585
+msgid "Archives"
+msgstr "Archieven"
+
+#: crates/spacebooster-ui/src/app.rs:4586
+msgid "Apps and VMs"
+msgstr "Apps en VM's"
+
+#: crates/spacebooster-ui/src/app.rs:4587
+msgid "Other"
+msgstr "Overig"
+
+#: crates/spacebooster-ui/src/app.rs:4613
+msgid "this copy of Spacebooster can't be started by the system"
+msgstr "deze kopie van Spacebooster kan niet door het systeem worden gestart"
+
+#: crates/spacebooster-ui/src/app.rs:4623
+msgid "Checks every hour with a systemd timer. Nothing keeps running."
+msgstr "Controleert elk uur met een systemd-timer. Er blijft niets draaien."
+
+#: crates/spacebooster-ui/src/app.rs:4624
+msgid "Checks each time you sign in."
+msgstr "Controleert elke keer dat je je aanmeldt."
+
+#: crates/spacebooster-ui/src/app.rs:4626
+msgid "Checks every hour with a macOS LaunchAgent. Nothing keeps running."
+msgstr "Controleert elk uur met een macOS-LaunchAgent. Er blijft niets draaien."
+
+#: crates/spacebooster-ui/src/app.rs:4628
+msgid "Checks every hour with Task Scheduler. Nothing keeps running."
+msgstr "Controleert elk uur met Taakplanner. Er blijft niets draaien."
+
+#: crates/spacebooster-ui/src/app.rs:4649
+msgid "Browser and app caches"
+msgstr "Browser- en appcaches"
+
+#: crates/spacebooster-ui/src/app.rs:4649
+msgid "Web caches, chat app caches and game launcher leftovers."
+msgstr "Webcaches, caches van chatapps en restanten van gamelaunchers."
+
+#: crates/spacebooster-ui/src/app.rs:4652
+msgid "System leftovers"
+msgstr "Systeemrestanten"
+
+#: crates/spacebooster-ui/src/app.rs:4652
+msgid "Temporary files, logs, crash reports and package caches."
+msgstr "Tijdelijke bestanden, logboeken, crashrapporten en pakketcaches."
+
+#: crates/spacebooster-ui/src/app.rs:4655
+msgid "Installers you already used, disk images and unfinished downloads."
+msgstr "Installatieprogramma's die je al gebruikt hebt, schijfkopieën en onvoltooide downloads."
+
+#: crates/spacebooster-ui/src/app.rs:4657
+#: crates/spacebooster-ui/src/scan_bar.rs:74
+msgid "Trash"
+msgstr "Prullenbak"
+
+#: crates/spacebooster-ui/src/app.rs:4657
+msgid "What's in the Trash on each drive."
+msgstr "Wat er in de Prullenbak op elke schijf staat."
+
+#: crates/spacebooster-ui/src/app.rs:4659
+msgid "Apps you don't use"
+msgstr "Apps die je niet gebruikt"
+
+#: crates/spacebooster-ui/src/app.rs:4659
+msgid "Apps not opened for months, and leftovers of removed apps."
+msgstr "Apps die al maanden niet geopend zijn, en restanten van verwijderde apps."
+
+#: crates/spacebooster-ui/src/app.rs:4661
+msgid "Your biggest files, by type."
+msgstr "Je grootste bestanden, per type."
+
+#: crates/spacebooster-ui/src/app.rs:4662
+msgid "Files that are exactly the same."
+msgstr "Bestanden die precies hetzelfde zijn."
+
+#: crates/spacebooster-ui/src/app.rs:4663
+msgid "Cloud files"
+msgstr "Cloudbestanden"
+
+#: crates/spacebooster-ui/src/app.rs:4663
+msgid "Synced files you can keep online only."
+msgstr "Gesynchroniseerde bestanden die je alleen online kunt bewaren."
+
+#: crates/spacebooster-ui/src/app.rs:4665
+#: crates/spacebooster-ui/src/scan_bar.rs:82
+msgid "Screenshots"
+msgstr "Schermafbeeldingen"
+
+#: crates/spacebooster-ui/src/app.rs:4665
+msgid "Screenshots and screen recordings where the system saves them."
+msgstr "Schermafbeeldingen en schermopnamen waar het systeem ze bewaart."
+
+#: crates/spacebooster-ui/src/app.rs:4667
+#: crates/spacebooster-ui/src/scan_bar.rs:83
+msgid "Phone backups"
+msgstr "Telefoonbackups"
+
+#: crates/spacebooster-ui/src/app.rs:4667
+msgid "Backups of iPhones and iPads on this computer."
+msgstr "Backups van iPhones en iPads op deze computer."
+
+#: crates/spacebooster-ui/src/app.rs:4668
+#: crates/spacebooster-ui/src/app.rs:4758
+#: crates/spacebooster-ui/src/scan_bar.rs:85
+msgid "Games"
+msgstr "Games"
+
+#: crates/spacebooster-ui/src/app.rs:4668
+msgid "Installed games, by when you last played them."
+msgstr "Geïnstalleerde games, op wanneer je ze voor het laatst speelde."
+
+#: crates/spacebooster-ui/src/app.rs:4670
+#: crates/spacebooster-ui/src/scan_bar.rs:86
+msgid "AI models"
+msgstr "AI-modellen"
+
+#: crates/spacebooster-ui/src/app.rs:4670
+msgid "Models downloaded by Ollama, LM Studio, Hugging Face and others."
+msgstr "Modellen gedownload door Ollama, LM Studio, Hugging Face en andere."
+
+#: crates/spacebooster-ui/src/app.rs:4673
+#: crates/spacebooster-ui/src/scan_bar.rs:87
+msgid "Containers"
+msgstr "Containers"
+
+#: crates/spacebooster-ui/src/app.rs:4673
+msgid "Docker images, containers, volumes and build cache."
+msgstr "Docker-images, containers, volumes en buildcache."
+
+#: crates/spacebooster-ui/src/app.rs:4676
+#: crates/spacebooster-ui/src/scan_bar.rs:88
+msgid "Virtual machines"
+msgstr "Virtuele machines"
+
+#: crates/spacebooster-ui/src/app.rs:4676
+msgid "Parallels, UTM, VMware, VirtualBox and Lima machines."
+msgstr "Machines van Parallels, UTM, VMware, VirtualBox en Lima."
+
+#: crates/spacebooster-ui/src/app.rs:4679
+#: crates/spacebooster-ui/src/app.rs:4757
+msgid "Video"
+msgstr "Video"
+
+#: crates/spacebooster-ui/src/app.rs:4680
+msgid "Final Cut Pro, Premiere, After Effects and Resolve files, and old OBS recordings."
+msgstr "Bestanden van Final Cut Pro, Premiere, After Effects en Resolve, en oude OBS-opnamen."
+
+#: crates/spacebooster-ui/src/app.rs:4683
+#: crates/spacebooster-ui/src/app.rs:4759
+msgid "Photos"
+msgstr "Foto's"
+
+#: crates/spacebooster-ui/src/app.rs:4683
+msgid "Lightroom and Capture One previews and caches, and RAW+JPEG pairs."
+msgstr "Voorvertoningen en caches van Lightroom en Capture One, en RAW+JPEG-paren."
+
+#: crates/spacebooster-ui/src/app.rs:4685
+msgid "Sound libraries, Ableton's cache and project backups."
+msgstr "Geluidsbibliotheken, de cache van Ableton en projectbackups."
+
+#: crates/spacebooster-ui/src/app.rs:4761
+msgid "AI"
+msgstr "AI"
+
+#: crates/spacebooster-ui/src/app.rs:4762
+msgid "Coding"
+msgstr "Programmeren"
+
+#: crates/spacebooster-ui/src/family.rs:55
+msgid "Send files between your devices, or to anyone, without size limits."
+msgstr "Stuur bestanden tussen je apparaten, of naar wie dan ook, zonder groottelimiet."
+
+#: crates/spacebooster-ui/src/family.rs:56
+msgid "A fast viewer for photos, camera RAW, video and music: 400+ formats."
+msgstr "Een snelle viewer voor foto's, camera-RAW, video en muziek: meer dan 400 formaten."
+
+#: crates/spacebooster-ui/src/family.rs:58
+msgid "Read, fill in, sign, annotate and reorganise PDFs, privately and securely."
+msgstr "Pdf's lezen, invullen, ondertekenen, annoteren en herschikken, privé en veilig."
+
+#: crates/spacebooster-ui/src/family.rs:112
+msgid "Get {}"
+msgstr "{} ophalen"
+
+#: crates/spacebooster-ui/src/family.rs:115
+msgid "Watch in {}"
+msgstr "Bekijken in {}"
+
+#: crates/spacebooster-ui/src/family.rs:116
+msgid "View in {}"
+msgstr "Weergeven in {}"
+
+#: crates/spacebooster-ui/src/family.rs:117
+msgid "Play in {}"
+msgstr "Afspelen in {}"
+
+#: crates/spacebooster-ui/src/family.rs:118
+msgid "Read in {}"
+msgstr "Lezen in {}"
+
+#: crates/spacebooster-ui/src/format.rs:43
+msgid "{} B"
+msgstr "{} B"
+
+#: crates/spacebooster-ui/src/format.rs:53
+msgid "{} kB"
+msgstr "{} kB"
+
+#: crates/spacebooster-ui/src/format.rs:54
+msgid "{} MB"
+msgstr "{} MB"
+
+#: crates/spacebooster-ui/src/format.rs:56
+msgid "{} TB"
+msgstr "{} TB"
+
+#: crates/spacebooster-ui/src/format.rs:67
+msgid "{0} {1} {2}"
+msgstr "{0} {1} {2}"
+
+#: crates/spacebooster-ui/src/format.rs:72
+msgctxt "month"
+msgid "Jan"
+msgstr "jan"
+
+#: crates/spacebooster-ui/src/format.rs:73
+msgctxt "month"
+msgid "Feb"
+msgstr "feb"
+
+#: crates/spacebooster-ui/src/format.rs:74
+msgctxt "month"
+msgid "Mar"
+msgstr "mrt"
+
+#: crates/spacebooster-ui/src/format.rs:75
+msgctxt "month"
+msgid "Apr"
+msgstr "apr"
+
+#: crates/spacebooster-ui/src/format.rs:76
+msgctxt "month"
+msgid "May"
+msgstr "mei"
+
+#: crates/spacebooster-ui/src/format.rs:77
+msgctxt "month"
+msgid "Jun"
+msgstr "jun"
+
+#: crates/spacebooster-ui/src/format.rs:78
+msgctxt "month"
+msgid "Jul"
+msgstr "jul"
+
+#: crates/spacebooster-ui/src/format.rs:79
+msgctxt "month"
+msgid "Aug"
+msgstr "aug"
+
+#: crates/spacebooster-ui/src/format.rs:80
+msgctxt "month"
+msgid "Sep"
+msgstr "sep"
+
+#: crates/spacebooster-ui/src/format.rs:81
+msgctxt "month"
+msgid "Oct"
+msgstr "okt"
+
+#: crates/spacebooster-ui/src/format.rs:82
+msgctxt "month"
+msgid "Nov"
+msgstr "nov"
+
+#: crates/spacebooster-ui/src/format.rs:83
+msgctxt "month"
+msgid "Dec"
+msgstr "dec"
+
+#: crates/spacebooster-ui/src/format.rs:92
+#: crates/spacebooster-ui/src/format.rs:103
+msgid "Today"
+msgstr "Vandaag"
+
+#: crates/spacebooster-ui/src/format.rs:93
+#: crates/spacebooster-ui/src/format.rs:104
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} dag geleden"
+msgstr[1] "{n} dagen geleden"
+
+#: crates/spacebooster-ui/src/format.rs:105
+msgid "{n} week ago"
+msgid_plural "{n} weeks ago"
+msgstr[0] "{n} week geleden"
+msgstr[1] "{n} weken geleden"
+
+#: crates/spacebooster-ui/src/format.rs:106
+msgid "{n} month ago"
+msgid_plural "{n} months ago"
+msgstr[0] "{n} maand geleden"
+msgstr[1] "{n} maanden geleden"
+
+#: crates/spacebooster-ui/src/format.rs:107
+msgid "{n} year ago"
+msgid_plural "{n} years ago"
+msgstr[0] "{n} jaar geleden"
+msgstr[1] "{n} jaar geleden"
+
+#: crates/spacebooster-ui/src/format.rs:114
+msgid "Expires soon"
+msgstr "Verloopt binnenkort"
+
+#: crates/spacebooster-ui/src/format.rs:118
+msgid "{n} hour left"
+msgid_plural "{n} hours left"
+msgstr[0] "Nog {n} uur"
+msgstr[1] "Nog {n} uur"
+
+#: crates/spacebooster-ui/src/format.rs:120
+msgid "{n} day left"
+msgid_plural "{n} days left"
+msgstr[0] "Nog {n} dag"
+msgstr[1] "Nog {n} dagen"
+
+#: crates/spacebooster-ui/src/goal_views.rs:28
+msgid "1 month"
+msgstr "1 maand"
+
+#: crates/spacebooster-ui/src/goal_views.rs:28
+msgid "3 months"
+msgstr "3 maanden"
+
+#: crates/spacebooster-ui/src/goal_views.rs:28
+msgid "6 months"
+msgstr "6 maanden"
+
+#: crates/spacebooster-ui/src/goal_views.rs:28
+msgid "12 months"
+msgstr "12 maanden"
+
+#: crates/spacebooster-ui/src/goal_views.rs:28
+msgid "View all"
+msgstr "Alles tonen"
+
+#: crates/spacebooster-ui/src/goal_views.rs:45
+msgid "{} not used for {}"
+msgstr "{} niet gebruikt sinds {}"
+
+#: crates/spacebooster-ui/src/goal_views.rs:95
+msgid "{} at any age"
+msgstr "{} van elke leeftijd"
+
+#: crates/spacebooster-ui/src/goal_views.rs:162
+msgid "{} to free"
+msgstr "{} vrij te maken"
+
+#: crates/spacebooster-ui/src/goal_views.rs:200
+msgid "Biggest wins: {}"
+msgstr "Levert het meeste op: {}"
+
+#: crates/spacebooster-ui/src/goal_views.rs:227
+msgid "{} safe left"
+msgstr "Nog {} veilig"
+
+#: crates/spacebooster-ui/src/goal_views.rs:229
+msgid "No safe picks left"
+msgstr "Niets veiligs meer over"
+
+#: crates/spacebooster-ui/src/goal_views.rs:275
+msgid "Permanent"
+msgstr "Definitief"
+
+#: crates/spacebooster-ui/src/goal_views.rs:310
+msgid "Add to bag"
+msgstr "In de tas"
+
+#: crates/spacebooster-ui/src/goal_views.rs:311
+msgid "In your bag"
+msgstr "In je tas"
+
+#: crates/spacebooster-ui/src/goal_views.rs:316
+msgid "Add {} to your bag"
+msgstr "{} in je tas doen"
+
+#: crates/spacebooster-ui/src/goal_views.rs:338
+msgid "Last opened"
+msgstr "Laatst geopend"
+
+#: crates/spacebooster-ui/src/goal_views.rs:339
+msgid "Last changed"
+msgstr "Laatst gewijzigd"
+
+#: crates/spacebooster-ui/src/goal_views.rs:340
+#: crates/spacebooster-ui/src/goal_views.rs:347
+#: crates/spacebooster-ui/src/goal_views.rs:538
+msgid "Last used"
+msgstr "Laatst gebruikt"
+
+#: crates/spacebooster-ui/src/goal_views.rs:341
+msgid "Backed up"
+msgstr "Back-up gemaakt"
+
+#: crates/spacebooster-ui/src/goal_views.rs:342
+msgid "Last git activity"
+msgstr "Laatste git-activiteit"
+
+#: crates/spacebooster-ui/src/goal_views.rs:343
+msgid "Last played"
+msgstr "Laatst gespeeld"
+
+#: crates/spacebooster-ui/src/goal_views.rs:526
+msgid "{} · {} to free"
+msgstr "{} · {} vrij te maken"
+
+#: crates/spacebooster-ui/src/goal_views.rs:532
+msgid "Everything"
+msgstr "Alles"
+
+#: crates/spacebooster-ui/src/levels.rs:53
+msgid "Rookie"
+msgstr "Nieuweling"
+
+#: crates/spacebooster-ui/src/levels.rs:54
+msgid "Tidier"
+msgstr "Opruimer"
+
+#: crates/spacebooster-ui/src/levels.rs:55
+msgid "Sweeper"
+msgstr "Veger"
+
+#: crates/spacebooster-ui/src/levels.rs:56
+msgid "Declutterer"
+msgstr "Ontrommelaar"
+
+#: crates/spacebooster-ui/src/levels.rs:57
+msgid "Space Maker"
+msgstr "Ruimtemaker"
+
+#: crates/spacebooster-ui/src/levels.rs:58
+msgid "Deep Cleaner"
+msgstr "Dieptereiniger"
+
+#: crates/spacebooster-ui/src/levels.rs:59
+msgid "Storage Ace"
+msgstr "Opslagkampioen"
+
+#: crates/spacebooster-ui/src/levels.rs:60
+msgid "Disk Whisperer"
+msgstr "Schijffluisteraar"
+
+#: crates/spacebooster-ui/src/levels.rs:61
+msgid "Spotless Legend"
+msgstr "Brandschone legende"
+
+#: crates/spacebooster-ui/src/levels.rs:62
+msgid "Zero-Clutter Hero"
+msgstr "Held zonder rommel"
+
+#: crates/spacebooster-ui/src/levels.rs:69
+msgid "{} / {} XP"
+msgstr "{} / {} XP"
+
+#: crates/spacebooster-ui/src/review.rs:112
+msgid "{} › {}"
+msgstr "{} › {}"
+
+#: crates/spacebooster-ui/src/review.rs:196
+msgid "Comes back if you want it"
+msgstr "Komt terug als je wilt"
+
+#: crates/spacebooster-ui/src/review.rs:197
+msgid "These wait in the Safety net for {n} day, and Restore puts them back."
+msgid_plural "These wait in the Safety net for {n} days, and Restore puts them back."
+msgstr[0] "Deze wachten {n} dag in het vangnet, en Terugzetten zet ze terug."
+msgstr[1] "Deze wachten {n} dagen in het vangnet, en Terugzetten zet ze terug."
+
+#: crates/spacebooster-ui/src/review.rs:204
+msgid "Gone for good"
+msgstr "Voorgoed weg"
+
+#: crates/spacebooster-ui/src/review.rs:205
+msgid "These skip the Safety net and can't be undone. Tick each one you're sure about; the rest stay in your bag."
+msgstr "Deze slaan het vangnet over en kunnen niet ongedaan worden gemaakt. Vink aan wat je zeker weet; de rest blijft in je tas."
+
+#: crates/spacebooster-ui/src/review.rs:208
+msgid "Opens the app's uninstaller"
+msgstr "Opent het verwijderprogramma van de app"
+
+#: crates/spacebooster-ui/src/review.rs:209
+msgid "Each app removes itself properly, settings and all. Start them one at a time; Clean doesn't touch them."
+msgstr "Elke app verwijdert zichzelf netjes, met instellingen en al. Start ze één voor één; Opschonen raakt ze niet aan."
+
+#: crates/spacebooster-ui/src/review.rs:339
+msgid "Uninstall…"
+msgstr "Verwijderen…"
+
+#: crates/spacebooster-ui/src/review.rs:340
+msgid "Uninstall {}"
+msgstr "{} verwijderen"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:64
+msgid "Wrapping up…"
+msgstr "Afronden…"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:65
+msgid "Still looking: {}"
+msgstr "Nog aan het zoeken: {}"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:66
+msgid "Still looking: {} and {}"
+msgstr "Nog aan het zoeken: {} en {}"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:67
+msgid "Still looking: {}, {} and {} more"
+msgstr "Nog aan het zoeken: {}, {} en nog {}"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:77
+msgid "System junk"
+msgstr "Systeemrommel"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:78
+msgid "Apps"
+msgstr "Apps"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:79
+msgid "Large files and duplicates"
+msgstr "Grote bestanden en duplicaten"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:80
+msgid "Developer tools"
+msgstr "Ontwikkeltools"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:81
+msgid "Simulators"
+msgstr "Simulatoren"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:84
+msgid "Project builds"
+msgstr "Projectbuilds"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:89
+msgid "Video apps"
+msgstr "Video-apps"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:90
+msgid "Photo apps"
+msgstr "Foto-apps"
+
+#: crates/spacebooster-ui/src/scan_bar.rs:91
+msgid "Music apps"
+msgstr "Muziek-apps"
+
+#: crates/spacebooster-ui/src/trophies.rs:105
+msgid "First sweep"
+msgstr "Eerste veegbeurt"
+
+#: crates/spacebooster-ui/src/trophies.rs:106
+msgid "50 GB club"
+msgstr "50 GB-club"
+
+#: crates/spacebooster-ui/src/trophies.rs:107
+msgid "100 GB club"
+msgstr "100 GB-club"
+
+#: crates/spacebooster-ui/src/trophies.rs:108
+msgid "Quarter terabyte"
+msgstr "Kwart terabyte"
+
+#: crates/spacebooster-ui/src/trophies.rs:109
+msgid "Heavy lifter"
+msgstr "Zwaargewicht"
+
+#: crates/spacebooster-ui/src/trophies.rs:110
+msgid "Cache crusher"
+msgstr "Cachekraker"
+
+#: crates/spacebooster-ui/src/trophies.rs:111
+msgid "Taking out the trash"
+msgstr "Vuilnis buitenzetten"
+
+#: crates/spacebooster-ui/src/trophies.rs:112
+msgid "Seeing double"
+msgstr "Dubbel zien"
+
+#: crates/spacebooster-ui/src/trophies.rs:113
+msgid "Zone master"
+msgstr "Zonemeester"
+
+#: crates/spacebooster-ui/src/trophies.rs:115
+msgid "Second thoughts"
+msgstr "Toch maar niet"
+
+#: crates/spacebooster-ui/src/trophies.rs:116
+msgid "On a roll"
+msgstr "Lekker bezig"
+
+#: crates/spacebooster-ui/src/trophies.rs:122
+msgid "Clean anything"
+msgstr "Schoon iets op"
+
+#: crates/spacebooster-ui/src/trophies.rs:123
+msgid "Free 50 GB all-time"
+msgstr "Maak in totaal 50 GB vrij"
+
+#: crates/spacebooster-ui/src/trophies.rs:124
+msgid "Free 100 GB all-time"
+msgstr "Maak in totaal 100 GB vrij"
+
+#: crates/spacebooster-ui/src/trophies.rs:125
+msgid "Free 250 GB all-time"
+msgstr "Maak in totaal 250 GB vrij"
+
+#: crates/spacebooster-ui/src/trophies.rs:126
+msgid "Clean one thing over 10 GB"
+msgstr "Schoon iets van meer dan 10 GB op"
+
+#: crates/spacebooster-ui/src/trophies.rs:127
+msgid "Clear every safe app cache"
+msgstr "Leeg elke veilige app-cache"
+
+#: crates/spacebooster-ui/src/trophies.rs:128
+msgid "Empty the Trash"
+msgstr "Leeg de Prullenmand"
+
+#: crates/spacebooster-ui/src/trophies.rs:129
+msgid "Remove a duplicate"
+msgstr "Verwijder een duplicaat"
+
+#: crates/spacebooster-ui/src/trophies.rs:130
+msgid "Get 3 stars in an area"
+msgstr "Haal 3 sterren in een gebied"
+
+#: crates/spacebooster-ui/src/trophies.rs:131
+msgid "Leave no safe space behind"
+msgstr "Laat geen veilige ruimte achter"
+
+#: crates/spacebooster-ui/src/trophies.rs:132
+msgid "Bring something back from the Safety net"
+msgstr "Haal iets terug uit het vangnet"
+
+#: crates/spacebooster-ui/src/trophies.rs:133
+msgid "Clean 3 months in a row"
+msgstr "Schoon 3 maanden op rij op"
+
+#: crates/spacebooster-ui/src/views.rs:127
+msgid "Safe"
+msgstr "Veilig"
+
+#: crates/spacebooster-ui/src/views.rs:128
+msgid "Check first"
+msgstr "Eerst controleren"
+
+#: crates/spacebooster-ui/src/views.rs:129
+msgid "Careful"
+msgstr "Voorzichtig"
+
+#: crates/spacebooster-ui/src/views.rs:134
+msgid "Size unknown"
+msgstr "Grootte onbekend"
+
+#: crates/spacebooster-ui/src/views.rs:183
+msgid "Online only: takes no space here"
+msgstr "Alleen online: neemt hier geen ruimte in"
+
+#: crates/spacebooster-ui/src/views.rs:235
+msgid "Added from the space map"
+msgstr "Toegevoegd vanaf de ruimtekaart"
+
+#: crates/spacebooster-ui/src/views.rs:236
+msgid "Files and folders you picked on the space map. They go to quarantine, so you can undo."
+msgstr "Bestanden en mappen die je op de ruimtekaart hebt gekozen. Ze gaan naar quarantaine, zodat je het ongedaan kunt maken."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "summary-can-free"
+msgid "You can safely free {bytes}"
+msgstr "Je kunt veilig {bytes} vrijmaken"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "summary-more-to-review"
+msgid "{bytes} more to review"
+msgstr "Nog {bytes} om te bekijken"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "summary-nothing"
+msgid "Nothing to clean up right now"
+msgstr "Nu niets om op te ruimen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "watch-low-title"
+msgid "{drive} is almost full"
+msgstr "{drive} is bijna vol"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "watch-low-body"
+msgid "Only {bytes} free. Open Spacebooster to see what you can safely remove."
+msgstr "Nog maar {bytes} vrij. Open Spacebooster om te zien wat je veilig kunt verwijderen."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "watch-reminder-title"
+msgid "Time for a tidy-up"
+msgstr "Tijd om op te ruimen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "watch-reminder-body"
+msgid "You could free {bytes}. Open Spacebooster to review it."
+msgstr "Je kunt {bytes} vrijmaken. Open Spacebooster om het te bekijken."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "watch-open"
+msgid "Open Spacebooster"
+msgstr "Spacebooster openen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-files"
+msgid "Files"
+msgstr "Bestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-apps"
+msgid "Apps"
+msgstr "Apps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-system"
+msgid "System"
+msgstr "Systeem"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-developer"
+msgid "Developer"
+msgstr "Ontwikkeling"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-games"
+msgid "Games"
+msgstr "Games"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-video"
+msgid "Video"
+msgstr "Video"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-photos"
+msgid "Photos"
+msgstr "Foto's"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-music"
+msgid "Music"
+msgstr "Muziek"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-ai"
+msgid "AI & models"
+msgstr "AI en modellen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "area-vms"
+msgid "VMs & containers"
+msgstr "VM's en containers"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-downloads-title"
+msgid "Downloads"
+msgstr "Downloads"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-downloads-why"
+msgid "Installers, disk images and old downloads you probably don't need any more."
+msgstr "Installatieprogramma's, schijfkopieën en oude downloads die je waarschijnlijk niet meer nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-trash-title"
+msgid "Trash"
+msgstr "Prullenmand"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-trash-why"
+msgid "Things you already deleted. Emptying the Trash can't be undone."
+msgstr "Dingen die je al hebt verwijderd. De prullenmand legen kan niet ongedaan worden gemaakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-large-title"
+msgid "Large files"
+msgstr "Grote bestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-large-why"
+msgid "Your biggest files. They may be personal, so nothing is ticked for you."
+msgstr "Je grootste bestanden. Ze kunnen persoonlijk zijn, dus er wordt niets voor je aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-duplicates-title"
+msgid "Duplicates"
+msgstr "Duplicaten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-duplicates-why"
+msgid "Files that are exactly the same. One copy is always kept."
+msgstr "Bestanden die precies hetzelfde zijn. Eén kopie wordt altijd bewaard."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-cloud-title"
+msgid "Cloud files"
+msgstr "Cloudbestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-cloud-why"
+msgid "Synced files you can keep online only. They stay in the cloud and download again when opened."
+msgstr "Gesynchroniseerde bestanden die je alleen online kunt bewaren. Ze blijven in de cloud en worden opnieuw gedownload als je ze opent."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-apps-title"
+msgid "Apps you don't use"
+msgstr "Apps die je niet gebruikt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-apps-why"
+msgid "Apps not opened for months. Uninstalling opens your system's own uninstaller, so the app is removed properly."
+msgstr "Apps die je al maanden niet hebt geopend. Verwijderen opent het verwijderprogramma van je systeem, zodat de app netjes wordt verwijderd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-leftovers-title"
+msgid "Leftovers of removed apps"
+msgstr "Restanten van verwijderde apps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-leftovers-why"
+msgid "Settings and support files of apps that are no longer installed."
+msgstr "Instellingen en ondersteunende bestanden van apps die niet meer zijn geïnstalleerd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-caches-title"
+msgid "App caches"
+msgstr "App-caches"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-caches-why"
+msgid "Browser, chat and game launcher caches. Apps rebuild them when needed."
+msgstr "Caches van browsers, chat-apps en game-launchers. Apps maken ze opnieuw aan als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-system-title"
+msgid "System leftovers"
+msgstr "Systeemresten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-system-why"
+msgid "Temporary files, logs, crash reports and old updates."
+msgstr "Tijdelijke bestanden, logboeken, crashrapporten en oude updates."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-developer-title"
+msgid "Developer files"
+msgstr "Ontwikkelbestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-developer-why"
+msgid "Build outputs and package caches. Your tools rebuild them when needed."
+msgstr "Build-uitvoer en pakketcaches. Je tools maken ze opnieuw aan als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-opened"
+msgid "Last opened {date}"
+msgstr "Laatst geopend {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-changed"
+msgid "Last changed {date}"
+msgstr "Laatst gewijzigd {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-launched"
+msgid "Last launched {date}"
+msgstr "Laatst gestart {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-simulators-title"
+msgid "Simulators"
+msgstr "Simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-simulators-why"
+msgid "Simulators Xcode made, and the runtimes they run on. Removing one erases the apps and data inside it."
+msgstr "Simulators die Xcode heeft gemaakt, en de runtimes waarop ze draaien. Als je er een verwijdert, worden de apps en gegevens erin gewist."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-emulators-title"
+msgid "Android emulators"
+msgstr "Android-emulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-emulators-why"
+msgid "Emulators Android Studio made, and the system images they run on. Removing one erases the apps and data inside it."
+msgstr "Emulators die Android Studio heeft gemaakt, en de systeemimages waarop ze draaien. Als je er een verwijdert, worden de apps en gegevens erin gewist."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-any"
+msgid "Last used {date}"
+msgstr "Laatst gebruikt {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-iphone-title"
+msgid "iPhone simulators"
+msgstr "iPhone-simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-iphone-why"
+msgid "Each keeps its own apps and data. Xcode makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. Xcode maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-ipad-title"
+msgid "iPad simulators"
+msgstr "iPad-simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-ipad-why"
+msgid "Each keeps its own apps and data. Xcode makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. Xcode maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-watch-title"
+msgid "Apple Watch simulators"
+msgstr "Apple Watch-simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-watch-why"
+msgid "Each keeps its own apps and data. Xcode makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. Xcode maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-tv-title"
+msgid "Apple TV simulators"
+msgstr "Apple TV-simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-tv-why"
+msgid "Each keeps its own apps and data. Xcode makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. Xcode maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-vision-title"
+msgid "Apple Vision Pro simulators"
+msgstr "Apple Vision Pro-simulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-vision-why"
+msgid "Each keeps its own apps and data. Xcode makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. Xcode maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-android-title"
+msgid "Android emulators"
+msgstr "Android-emulators"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-android-why"
+msgid "Each keeps its own apps and data. Android Studio's Device Manager makes a new one when you need it."
+msgstr "Elk heeft eigen apps en gegevens. De Device Manager van Android Studio maakt een nieuwe aan wanneer je die nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtimes-title"
+msgid "Simulator runtimes"
+msgstr "Simulator-runtimes"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtimes-why"
+msgid "The iOS and watchOS versions simulators run on, several GB each. Removing one can't be undone, but Xcode downloads it again."
+msgstr "De iOS- en watchOS-versies waarop simulators draaien, elk meerdere GB. Verwijderen kan niet ongedaan worden gemaakt, maar Xcode downloadt ze opnieuw."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-images-title"
+msgid "Android system images"
+msgstr "Android-systeemimages"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-images-why"
+msgid "The Android versions emulators run on. Android Studio's SDK Manager downloads them again."
+msgstr "De Android-versies waarop emulators draaien. De SDK Manager van Android Studio downloadt ze opnieuw."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-device-support-title"
+msgid "Device support"
+msgstr "Apparaatondersteuning"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-device-support-why"
+msgid "Files Xcode copied from each phone or watch you connected, per system version."
+msgstr "Bestanden die Xcode van elke aangesloten iPhone of Watch heeft gekopieerd, per systeemversie."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-previews-title"
+msgid "Xcode previews"
+msgstr "Xcode-voorvertoningen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-previews-why"
+msgid "What SwiftUI previews leave behind. Xcode makes it again when you open a preview."
+msgstr "Wat SwiftUI-voorvertoningen achterlaten. Xcode maakt het opnieuw aan als je een voorvertoning opent."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-device"
+msgid "{name} · {runtime}"
+msgstr "{name} · {runtime}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-running"
+msgid "Running now, so it's left alone"
+msgstr "Draait nu, dus blijft ongemoeid"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-unavailable"
+msgid "{runtime} is no longer installed, so this simulator can't start"
+msgstr "{runtime} is niet meer geïnstalleerd, dus deze simulator kan niet starten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime"
+msgid "{name} ({build})"
+msgstr "{name} ({build})"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime-newest"
+msgid "The newest runtime for this platform is kept"
+msgstr "De nieuwste runtime voor dit platform blijft"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime-in-use"
+msgid "A running simulator uses it"
+msgstr "Een draaiende simulator gebruikt deze"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime-users"
+msgid "Simulators that use it: {count}. They won't start until it's downloaded again in Xcode → Settings → Components"
+msgstr "Simulators die deze gebruiken: {count}. Ze starten pas weer als hij opnieuw is gedownload via Xcode → Settings → Components"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime-system"
+msgid "Part of Xcode itself: remove it from Xcode's settings"
+msgstr "Onderdeel van Xcode zelf: verwijder hem via de instellingen van Xcode"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-runtime-redownload"
+msgid "Download it again in Xcode → Settings → Components"
+msgstr "Download hem opnieuw via Xcode → Settings → Components"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-support"
+msgid "{platform} · {name}"
+msgstr "{platform} · {name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-support-newest"
+msgid "The newest for this platform is kept"
+msgstr "De nieuwste voor dit platform blijft"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-support-again"
+msgid "Xcode copies it again when the device connects"
+msgstr "Xcode kopieert het opnieuw als het apparaat wordt aangesloten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-previews-item"
+msgid "SwiftUI preview data"
+msgstr "SwiftUI-voorvertoningsgegevens"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-avd"
+msgid "{name} · Android {api}"
+msgstr "{name} · Android {api}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-image"
+msgid "Android {api} · {tag} · {abi}"
+msgstr "Android {api} · {tag} · {abi}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "sim-image-used"
+msgid "Used by {names}"
+msgstr "Gebruikt door {names}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-builds-title"
+msgid "Project builds"
+msgstr "Projectbuilds"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-builds-why"
+msgid "Build outputs and installed dependencies, per project. Your tools make them again; your code is never touched."
+msgstr "Build-uitvoer en geïnstalleerde afhankelijkheden, per project. Je tools maken ze opnieuw; je code wordt nooit aangeraakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-git"
+msgid "Last git activity {date}"
+msgstr "Laatste git-activiteit {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-project"
+msgid "{name} · {kinds}"
+msgstr "{name} · {kinds}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-project-why"
+msgid "{path}"
+msgstr "{path}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-artefact"
+msgid "{folder}"
+msgstr "{folder}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-how"
+msgid "Comes back with {how}"
+msgstr "Komt terug met {how}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-no-lockfile"
+msgid "No lockfile: reinstalling may fetch different versions"
+msgstr "Geen lockbestand: opnieuw installeren kan andere versies ophalen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "builds-in-use"
+msgid "A running program has this project open"
+msgstr "Een draaiend programma heeft dit project open"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-games-title"
+msgid "Games you haven't played"
+msgstr "Games die je niet speelt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-games-why"
+msgid "Installed games, by when you last played them. Removing one keeps it in your library to install again."
+msgstr "Geïnstalleerde games, op wanneer je ze voor het laatst speelde. Een verwijderde game blijft in je bibliotheek om opnieuw te installeren."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-played"
+msgid "Last played {date}"
+msgstr "Laatst gespeeld {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-launcher-title"
+msgid "{launcher}"
+msgstr "{launcher}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-steam-why"
+msgid "Steam removes the game and keeps it in your library."
+msgstr "Steam verwijdert de game en houdt hem in je bibliotheek."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-epic-why"
+msgid "Remove games in the Epic Games Launcher; they stay in your library."
+msgstr "Verwijder games in de Epic Games Launcher; ze blijven in je bibliotheek."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-game"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-steam-tool"
+msgid "Steam needs this to run games"
+msgstr "Steam heeft dit nodig om games te draaien"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-steam-how"
+msgid "Opens Steam to uninstall it"
+msgstr "Opent Steam om hem te verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "games-epic-how"
+msgid "Opens the Epic Games Launcher: Library, then Uninstall"
+msgstr "Opent de Epic Games Launcher: Bibliotheek, dan Verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-models-title"
+msgid "AI models"
+msgstr "AI-modellen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-models-why"
+msgid "Models downloaded to run AI on this computer, one by one. They go to the Safety net, so you can bring one back without downloading it again."
+msgstr "Modellen gedownload om AI op deze computer te draaien, één voor één. Ze gaan naar quarantaine, dus je haalt er een terug zonder opnieuw te downloaden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-tool-title"
+msgid "{tool}"
+msgstr "{tool}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-other-title"
+msgid "Other model caches"
+msgstr "Andere modelcaches"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-ollama-why"
+msgid "Models pulled with Ollama. Pull one again with ollama pull."
+msgstr "Modellen opgehaald met Ollama. Haal er een opnieuw op met ollama pull."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-huggingface-why"
+msgid "Models and datasets your code downloaded from Hugging Face. They download again the next time they're used."
+msgstr "Modellen en datasets die je code van Hugging Face downloadde. Ze worden opnieuw gedownload als ze weer gebruikt worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-lmstudio-why"
+msgid "Models downloaded in LM Studio. Download one again from its Discover tab."
+msgstr "Modellen gedownload in LM Studio. Download er een opnieuw via het tabblad Discover."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-gpt4all-why"
+msgid "Models downloaded in GPT4All."
+msgstr "Modellen gedownload in GPT4All."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-jan-why"
+msgid "Models downloaded in Jan."
+msgstr "Modellen gedownload in Jan."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-torch-why"
+msgid "Checkpoints PyTorch downloaded. They download again the next time they're used."
+msgstr "Checkpoints die PyTorch downloadde. Ze worden opnieuw gedownload als ze weer gebruikt worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-whisper-why"
+msgid "Speech recognition models Whisper downloaded. They download again the next time they're used."
+msgstr "Spraakherkenningsmodellen die Whisper downloadde. Ze worden opnieuw gedownload als ze weer gebruikt worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-other-why"
+msgid "Caches of other machine learning tools. They download again the next time they're used."
+msgstr "Caches van andere machine-learningtools. Ze worden opnieuw gedownload als ze weer gebruikt worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-model"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-loaded"
+msgid "Ollama is running this model"
+msgstr "Ollama draait dit model"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "models-shared"
+msgid "Another {size} is shared with {names} and stays"
+msgstr "Nog {size} wordt gedeeld met {names} en blijft"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-containers-title"
+msgid "Containers"
+msgstr "Containers"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-containers-why"
+msgid "Docker images, stopped containers, volumes and build cache. Removed with Docker's own commands, which can't be undone."
+msgstr "Docker-images, gestopte containers, volumes en buildcache. Verwijderd met Dockers eigen opdrachten, wat niet ongedaan kan worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-images-title"
+msgid "Images"
+msgstr "Images"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-images-why"
+msgid "Images no container uses. Docker downloads or builds them again when needed."
+msgstr "Images die geen container gebruikt. Docker downloadt of bouwt ze opnieuw als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-containers-title"
+msgid "Stopped containers"
+msgstr "Gestopte containers"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-containers-why"
+msgid "Containers that aren't running. Removing one loses what was changed inside it."
+msgstr "Containers die niet draaien. Bij verwijderen gaat verloren wat erin is veranderd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-volumes-title"
+msgid "Volumes"
+msgstr "Volumes"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-volumes-why"
+msgid "Data containers keep, such as databases. Check before removing one."
+msgstr "Gegevens die containers bewaren, zoals databases. Controleer voor je er een verwijdert."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-build-cache-title"
+msgid "Build cache"
+msgstr "Buildcache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-build-cache-why"
+msgid "Left from building images. Builds take longer once, then it fills again."
+msgstr "Over van het bouwen van images. Builds duren één keer langer, daarna vult hij zich weer."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-docker-title"
+msgid "Docker"
+msgstr "Docker"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-docker-why"
+msgid "Start Docker to see its images, containers and volumes."
+msgstr "Start Docker om zijn images, containers en volumes te zien."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-image"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-image-dangling"
+msgid "Untagged image {name}"
+msgstr "Image zonder tag {name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-image-used"
+msgid "Containers using it: {count}"
+msgstr "Containers die het gebruiken: {count}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-container"
+msgid "{name} · {image}"
+msgstr "{name} · {image}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-status"
+msgid "{status}"
+msgstr "{status}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-running"
+msgid "This container is running"
+msgstr "Deze container draait"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-volume"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-volume-used"
+msgid "Containers using it: {count}"
+msgstr "Containers die het gebruiken: {count}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-build-cache"
+msgid "Build cache not in use"
+msgstr "Ongebruikte buildcache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-disk-image"
+msgid "Docker's disk image"
+msgstr "Dockers schijfkopie"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "containers-not-running"
+msgid "Docker isn't running"
+msgstr "Docker draait niet"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-vms-title"
+msgid "Virtual machines"
+msgstr "Virtuele machines"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-vms-why"
+msgid "Whole computers inside this one, with the files saved in them. Nothing is ticked; they go to the Safety net."
+msgstr "Hele computers binnen deze, met de bestanden die erin bewaard zijn. Niets is aangevinkt; ze gaan naar quarantaine."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "vms-tool-title"
+msgid "{tool}"
+msgstr "{tool}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "vms-why"
+msgid "Each machine holds its own system and files. Remove only the ones you no longer need."
+msgstr "Elke machine bevat een eigen systeem en bestanden. Verwijder alleen de machines die je niet meer nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "vms-machine"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "vms-running"
+msgid "This machine is running"
+msgstr "Deze machine draait"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "app-is-open"
+msgid "{app} is open; close it to remove this"
+msgstr "{app} is open; sluit het om dit te verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-video-title"
+msgid "Video files"
+msgstr "Videobestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-video-why"
+msgid "What video apps make and can make again, and old recordings. Your projects and original media stay."
+msgstr "Wat video-apps maken en opnieuw kunnen maken, en oude opnamen. Je projecten en originele media blijven."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-finalcut-title"
+msgid "Final Cut Pro libraries"
+msgstr "Final Cut Pro-bibliotheken"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-finalcut-why"
+msgid "Render files and optimized and proxy media inside your libraries. Final Cut makes them again when needed."
+msgstr "Renderbestanden en geoptimaliseerde en proxymedia in je bibliotheken. Final Cut maakt ze opnieuw als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-fcp-render"
+msgid "{library}: render files"
+msgstr "{library}: renderbestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-fcp-transcoded"
+msgid "{library}: optimized and proxy media"
+msgstr "{library}: geoptimaliseerde en proxymedia"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-fcp-how"
+msgid "Or in Final Cut: File, then Delete Generated Library Files"
+msgstr "Of in Final Cut: Archief, dan Gegenereerde bibliotheekbestanden verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-caches-title"
+msgid "Video app caches"
+msgstr "Caches van video-apps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-caches-why"
+msgid "Caches Premiere, After Effects and Resolve fill again as you work."
+msgstr "Caches die Premiere, After Effects en Resolve weer vullen terwijl je werkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-media-cache"
+msgid "Adobe media cache"
+msgstr "Adobe-mediacache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-peak-files"
+msgid "Adobe audio peak files"
+msgstr "Adobe-audiopiekbestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-ae-cache"
+msgid "After Effects disk cache"
+msgstr "Schijfcache van After Effects"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-resolve-cache"
+msgid "DaVinci Resolve render cache"
+msgstr "Rendercache van DaVinci Resolve"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-obs-title"
+msgid "OBS recordings"
+msgstr "OBS-opnamen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "video-obs-why"
+msgid "Recordings OBS saved. Check before removing one."
+msgstr "Opnamen die OBS bewaarde. Controleer voor je er een verwijdert."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-photos-title"
+msgid "Photo files"
+msgstr "Fotobestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-photos-why"
+msgid "Previews photo apps make again, and RAW+JPEG pairs where you may only need one. Your photos library is never touched."
+msgstr "Voorvertoningen die foto-apps opnieuw maken, en RAW+JPEG-paren waarvan je er misschien maar één nodig hebt. Je fotobibliotheek wordt nooit aangeraakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-lightroom-title"
+msgid "Lightroom Classic"
+msgstr "Lightroom Classic"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-lightroom-why"
+msgid "Previews of your catalogs. Lightroom makes them again when you look at a photo."
+msgstr "Voorvertoningen van je catalogi. Lightroom maakt ze opnieuw als je een foto bekijkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-lr-previews"
+msgid "{catalog}: previews"
+msgstr "{catalog}: voorvertoningen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-lr-smart-previews"
+msgid "{catalog}: smart previews"
+msgstr "{catalog}: slimme voorvertoningen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-captureone-title"
+msgid "Capture One"
+msgstr "Capture One"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-captureone-why"
+msgid "Capture One's cache. It fills again as you work."
+msgstr "De cache van Capture One. Hij vult zich weer terwijl je werkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-captureone-cache"
+msgid "Capture One cache"
+msgstr "Capture One-cache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-pairs-title"
+msgid "RAW+JPEG pairs"
+msgstr "RAW+JPEG-paren"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-pairs-why"
+msgid "Photos saved twice, as RAW and as JPEG. Keep the kind you need in each folder; nothing here is ticked."
+msgstr "Foto's die twee keer zijn bewaard, als RAW en als JPEG. Houd per map de soort die je nodig hebt; hier is niets aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-pairs-jpegs"
+msgid "JPEGs that have a RAW: {count} · {folder}"
+msgstr "JPEG's met een RAW: {count} · {folder}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-pairs-raws"
+msgid "RAWs that have a JPEG: {count} · {folder}"
+msgstr "RAW's met een JPEG: {count} · {folder}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-pairs-how"
+msgid "Keep the RAWs to edit later, or the JPEGs to save space"
+msgstr "Houd de RAW's om later te bewerken, of de JPEG's om ruimte te besparen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-library-title"
+msgid "Photos library"
+msgstr "Fotobibliotheek"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-library-why"
+msgid "Photos can keep full-size originals in iCloud and smaller copies here."
+msgstr "Foto's kan originelen op volledige grootte in iCloud bewaren en kleinere kopieën hier."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-library-item"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "photos-library-how"
+msgid "In Photos: Settings, iCloud, then Optimize Mac Storage"
+msgstr "In Foto's: Instellingen, iCloud, dan Optimaliseer Mac-opslag"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-music-title"
+msgid "Music files"
+msgstr "Muziekbestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-music-why"
+msgid "Sound libraries, caches music apps fill again, and old project backups."
+msgstr "Geluidsbibliotheken, caches die muziek-apps weer vullen, en oude projectbackups."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-sound-library-title"
+msgid "Sound libraries"
+msgstr "Geluidsbibliotheken"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-sound-library-why"
+msgid "Instruments and loops for Logic Pro and GarageBand."
+msgstr "Instrumenten en loops voor Logic Pro en GarageBand."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-sound-library-how"
+msgid "Remove sounds in Logic Pro or GarageBand: Sound Library, then Delete Installed Sounds"
+msgstr "Verwijder geluiden in Logic Pro of GarageBand: Geluidsbibliotheek, dan Geïnstalleerde geluiden verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-sound-library-item"
+msgid "{app}"
+msgstr "{app}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-caches-title"
+msgid "Music app caches"
+msgstr "Caches van muziek-apps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-caches-why"
+msgid "Ableton Live's decoding cache. Live fills it again as you work."
+msgstr "De decodeercache van Ableton Live. Live vult hem weer terwijl je werkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-ableton-cache"
+msgid "Ableton Live decoding cache"
+msgstr "Decodeercache van Ableton Live"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-backups-title"
+msgid "Project backups"
+msgstr "Projectbackups"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-backups-why"
+msgid "Older versions your music apps saved of your projects. Check before removing them."
+msgstr "Oudere versies van je projecten die je muziek-apps bewaarden. Controleer voor je ze verwijdert."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "music-backup-item"
+msgid "{project}"
+msgstr "{project}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-packages-title"
+msgid "Package caches"
+msgstr "Pakketcaches"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-packages-why"
+msgid "Packages your tools downloaded, by language. The next install downloads what it needs again."
+msgstr "Pakketten die je tools downloadden, per taal. De volgende installatie downloadt opnieuw wat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "packages-group-title"
+msgid "{language}"
+msgstr "{language}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "packages-why"
+msgid "Downloaded packages and build caches. The next install downloads what it needs."
+msgstr "Gedownloade pakketten en buildcaches. De volgende installatie downloadt wat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-toolchains-title"
+msgid "Toolchains and SDKs"
+msgstr "Toolchains en SDK's"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-toolchains-why"
+msgid "Installed versions of languages and SDKs, one by one. Versions your projects use are kept."
+msgstr "Geïnstalleerde versies van talen en SDK's, één voor één. Versies die je projecten gebruiken blijven."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-group-title"
+msgid "{tool}"
+msgstr "{tool}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-why"
+msgid "Older versions on the same line are offered first; the newest of each line is never ticked."
+msgstr "Oudere versies op dezelfde lijn worden eerst aangeboden; de nieuwste van elke lijn is nooit aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-xcode-why"
+msgid "Xcode's build data and the archives of apps you built."
+msgstr "De builddata van Xcode en de archieven van apps die je bouwde."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-version"
+msgid "{tool} {version}"
+msgstr "{tool} {version}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-newest"
+msgid "Newest of its line"
+msgstr "Nieuwste van zijn lijn"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-older"
+msgid "{newer} is also installed"
+msgstr "{newer} is ook geïnstalleerd"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-pinned"
+msgid "Projects using it: {count}"
+msgstr "Projecten die het gebruiken: {count}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-derived-data"
+msgid "Xcode builds it again"
+msgstr "Xcode bouwt het opnieuw"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "toolchains-archives"
+msgid "Holds the symbols crash reports need; keep the ones you shipped"
+msgstr "Bevat de symbolen die crashrapporten nodig hebben; houd de versies die je uitbracht"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-screenshots-title"
+msgid "Screenshots"
+msgstr "Schermafbeeldingen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-screenshots-why"
+msgid "Screenshots and screen recordings, by month. They may matter to you, so nothing is ticked."
+msgstr "Schermafbeeldingen en schermopnamen, per maand. Ze kunnen belangrijk voor je zijn, dus er wordt niets aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-backups-title"
+msgid "Phone backups"
+msgstr "Telefoonbackups"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "goal-backups-why"
+msgid "Backups of iPhones and iPads, one per device. Keep the newest of a phone you still use."
+msgstr "Backups van iPhones en iPads, één per apparaat. Bewaar de nieuwste van een telefoon die je nog gebruikt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "used-backed-up"
+msgid "Backed up {date}"
+msgstr "Backup van {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "screenshots-month-title"
+msgid "Screenshots from {month}"
+msgstr "Schermafbeeldingen uit {month}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "screenshots-why"
+msgid "Taken that month and still where the system saved them."
+msgstr "Gemaakt in die maand en nog waar het systeem ze heeft bewaard."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-snapshots-title"
+msgid "Time Machine local snapshots"
+msgstr "Lokale Time Machine-momentopnamen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-snapshots-why"
+msgid "Part of \"System Data\". macOS keeps them until it needs the space; removing one can't be undone, and macOS doesn't say how big each is."
+msgstr "Onderdeel van ‘Systeemgegevens’. macOS bewaart ze tot het de ruimte nodig heeft; verwijderen kan niet ongedaan worden gemaakt en macOS zegt niet hoe groot ze zijn."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-snapshot"
+msgid "Snapshot of {date}"
+msgstr "Momentopname van {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-installers-title"
+msgid "Installers you already used"
+msgstr "Installatieprogramma's die je al gebruikt hebt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-installers-why"
+msgid "These installers set up apps that are already installed. You can download them again if you ever need them."
+msgstr "Deze installatieprogramma's hebben apps geïnstalleerd die er al op staan. Je kunt ze opnieuw downloaden als je ze ooit nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-installer-installed-as"
+msgid "Installed as {app}"
+msgstr "Geïnstalleerd als {app}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-disk-images-title"
+msgid "Disk images"
+msgstr "Schijfkopieën"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-disk-images-why"
+msgid "Disk images (.iso) are usually used once to install or burn something. Check you don't need them."
+msgstr "Schijfkopieën (.iso) worden meestal één keer gebruikt om iets te installeren of te branden. Controleer of je ze niet meer nodig hebt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-extracted-title"
+msgid "Archives you already unpacked"
+msgstr "Archieven die je al hebt uitgepakt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-extracted-why"
+msgid "Each of these archives sits next to a folder with its unpacked contents. Check the folder is complete before removing the archive."
+msgstr "Elk van deze archieven staat naast een map met de uitgepakte inhoud. Controleer of de map compleet is voordat je het archief verwijdert."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-extracted-into"
+msgid "Unpacked into {folder}"
+msgstr "Uitgepakt in {folder}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-partial-title"
+msgid "Unfinished downloads"
+msgstr "Onvoltooide downloads"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-partial-why"
+msgid "Downloads that stopped part-way and haven't changed for a day. They can't be opened as they are."
+msgstr "Downloads die halverwege zijn gestopt en al een dag niet veranderd zijn. Zo kunnen ze niet geopend worden."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-old-title"
+msgid "Old downloads"
+msgstr "Oude downloads"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-old-why"
+msgid "Files in Downloads you haven't opened for over {days} days. They may be personal, so nothing is ticked."
+msgstr "Bestanden in Downloads die je al meer dan {days} dagen niet hebt geopend. Ze kunnen persoonlijk zijn, dus er is niets aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "downloads-not-opened-since"
+msgid "Not opened since {date}"
+msgstr "Niet geopend sinds {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "trash-title"
+msgid "Trash"
+msgstr "Prullenbak"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "trash-why"
+msgid "Files you already deleted. Emptying the Trash removes them for good: this can't be undone."
+msgstr "Bestanden die je al hebt verwijderd. De Prullenbak legen verwijdert ze definitief: dit kan niet ongedaan worden gemaakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "trash-bin-on-drive"
+msgid "Trash on {drive}"
+msgstr "Prullenbak op {drive}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "trash-empties-all"
+msgid "macOS empties the Trash on every drive at once"
+msgstr "macOS leegt de Prullenbak op alle schijven tegelijk"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-browsers-title"
+msgid "Browser caches"
+msgstr "Browsercaches"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-browsers-why"
+msgid "Copies of web pages and images your browsers keep to load sites faster. They are downloaded again as needed. Bookmarks, passwords and history are not touched."
+msgstr "Kopieën van webpagina's en afbeeldingen die je browsers bewaren om sites sneller te laden. Ze worden zo nodig opnieuw gedownload. Bladwijzers, wachtwoorden en geschiedenis blijven onaangeroerd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-messaging-title"
+msgid "Messaging app caches"
+msgstr "Caches van berichtenapps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-messaging-why"
+msgid "Temporary files of chat apps. Only caches are listed: your chats, messages and their database are never touched."
+msgstr "Tijdelijke bestanden van chatapps. Alleen caches staan in de lijst: je chats, berichten en hun database worden nooit aangeraakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-games-title"
+msgid "Game launcher leftovers"
+msgstr "Restanten van gamelaunchers"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "caches-games-why"
+msgid "Shader caches and leftover installer files of game launchers. Games rebuild or download them when needed."
+msgstr "Shadercaches en overgebleven installatiebestanden van gamelaunchers. Games bouwen of downloaden ze opnieuw als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cache-of-app"
+msgid "{app}"
+msgstr "{app}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-temp-title"
+msgid "Temporary files"
+msgstr "Tijdelijke bestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-temp-why"
+msgid "Files apps left in the Temp folders more than a day ago. Files in use are skipped."
+msgstr "Bestanden die apps meer dan een dag geleden in de Temp-mappen hebben achtergelaten. Bestanden die in gebruik zijn worden overgeslagen."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-delivery-optimization-title"
+msgid "Delivery Optimization files"
+msgstr "Bestanden van Delivery Optimization"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-delivery-optimization-why"
+msgid "Windows Update pieces kept to share with other PCs. Windows downloads them again if needed."
+msgstr "Stukjes van Windows Update die bewaard worden om met andere pc's te delen. Windows downloadt ze opnieuw als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-crash-dumps-title"
+msgid "Crash dumps"
+msgstr "Crashdumps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-crash-dumps-why"
+msgid "Memory snapshots written when apps or Windows crashed. Only useful for debugging."
+msgstr "Geheugenmomentopnamen die zijn gemaakt toen apps of Windows crashten. Alleen nuttig voor foutopsporing."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-thumbnails-title"
+msgid "Thumbnail cache"
+msgstr "Miniaturencache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-thumbnails-why"
+msgid "Small previews of your pictures and videos. Windows recreates them when needed."
+msgstr "Kleine voorbeelden van je afbeeldingen en video's. Windows maakt ze opnieuw aan als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-error-reports-title"
+msgid "Error reports"
+msgstr "Foutrapporten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-error-reports-why"
+msgid "Reports about past problems, kept after they were sent or archived."
+msgstr "Rapporten over eerdere problemen, bewaard nadat ze zijn verstuurd of gearchiveerd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-update-cleanup-title"
+msgid "Windows Update cleanup"
+msgstr "Windows Update opschonen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-update-cleanup-why"
+msgid "Old versions of Windows components replaced by updates. Windows' own tool (DISM) removes them; afterwards those updates can't be uninstalled."
+msgstr "Oude versies van Windows-onderdelen die door updates zijn vervangen. Het eigen hulpprogramma van Windows (DISM) verwijdert ze; daarna kunnen die updates niet meer worden verwijderd."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-windows-old-title"
+msgid "Previous Windows installation"
+msgstr "Vorige Windows-installatie"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "win-windows-old-why"
+msgid "Windows.old holds your previous version of Windows. Removing it with Windows' own Disk Cleanup means you can no longer go back to it."
+msgstr "Windows.old bevat je vorige versie van Windows. Als je die verwijdert met Schijfopruiming van Windows zelf, kun je er niet meer naar terug."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-user-caches-title"
+msgid "App caches"
+msgstr "Appcaches"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-user-caches-why"
+msgid "Files apps keep to work faster. Apps recreate them when needed."
+msgstr "Bestanden die apps bewaren om sneller te werken. Apps maken ze opnieuw aan als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-logs-title"
+msgid "Logs"
+msgstr "Logboeken"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-logs-why"
+msgid "Records apps write about what they did. Only useful for troubleshooting."
+msgstr "Verslagen die apps schrijven over wat ze deden. Alleen nuttig bij probleemoplossing."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-ios-backups-title"
+msgid "iPhone and iPad backups"
+msgstr "Back-ups van iPhone en iPad"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-ios-backups-why"
+msgid "Backups of your devices made by Finder or iTunes. Keep the latest one of each device you still use. Nothing is ticked."
+msgstr "Back-ups van je apparaten, gemaakt door Finder of iTunes. Bewaar de nieuwste van elk apparaat dat je nog gebruikt. Er is niets aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-ios-backup-of"
+msgid "{device}, backed up {date}"
+msgstr "{device}, back-up van {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-ios-backup-unknown"
+msgid "Unknown device, backed up {date}"
+msgstr "Onbekend apparaat, back-up van {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-installers-title"
+msgid "macOS installers"
+msgstr "macOS-installatieprogramma's"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-installers-why"
+msgid "Installers for macOS versions. They can be downloaded again from the App Store."
+msgstr "Installatieprogramma's voor macOS-versies. Ze kunnen opnieuw worden gedownload uit de App Store."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-mail-downloads-title"
+msgid "Mail attachments you opened"
+msgstr "Mailbijlagen die je hebt geopend"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "mac-mail-downloads-why"
+msgid "Copies of attachments saved when you opened them in Mail. The originals stay in your mail."
+msgstr "Kopieën van bijlagen, bewaard toen je ze in Mail opende. De originelen blijven in je mail."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-apt-title"
+msgid "Downloaded packages (APT)"
+msgstr "Gedownloade pakketten (APT)"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-apt-why"
+msgid "Package files kept after installing updates. `apt-get clean` removes them; they are downloaded again if needed."
+msgstr "Pakketbestanden die na het installeren van updates zijn bewaard. `apt-get clean` verwijdert ze; ze worden zo nodig opnieuw gedownload."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-dnf-title"
+msgid "Downloaded packages (DNF)"
+msgstr "Gedownloade pakketten (DNF)"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-dnf-why"
+msgid "Package files kept after installing updates. `dnf clean packages` removes them."
+msgstr "Pakketbestanden die na het installeren van updates zijn bewaard. `dnf clean packages` verwijdert ze."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-pacman-title"
+msgid "Downloaded packages (pacman)"
+msgstr "Gedownloade pakketten (pacman)"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-pacman-why"
+msgid "Old package files kept by pacman. Recent versions are kept so you can roll back."
+msgstr "Oude pakketbestanden die pacman bewaart. Recente versies blijven bewaard, zodat je kunt teruggaan."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-snap-title"
+msgid "Old snap versions"
+msgstr "Oude snap-versies"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-snap-why"
+msgid "Snap keeps disabled older versions of each app to roll back to. Removing them can't be undone."
+msgstr "Snap bewaart uitgeschakelde oudere versies van elke app om naar terug te gaan. Verwijderen kan niet ongedaan worden gemaakt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-snap-revision"
+msgid "{app} (revision {revision})"
+msgstr "{app} (revisie {revision})"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-flatpak-title"
+msgid "Unused Flatpak runtimes"
+msgstr "Ongebruikte Flatpak-runtimes"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-flatpak-why"
+msgid "Shared runtimes no installed Flatpak app needs any more. Flatpak decides the final list; the size is an estimate."
+msgstr "Gedeelde runtimes die geen geïnstalleerde Flatpak-app meer nodig heeft. Flatpak bepaalt de uiteindelijke lijst; de grootte is een schatting."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-flatpak-installation-user"
+msgid "Your Flatpak installation"
+msgstr "Jouw Flatpak-installatie"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-flatpak-installation-system"
+msgid "System-wide Flatpak installation"
+msgstr "Systeembrede Flatpak-installatie"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-flatpak-unused-refs"
+msgid "{count} runtimes: {refs}"
+msgstr "{count} runtimes: {refs}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-journal-title"
+msgid "System logs over {limit}"
+msgstr "Systeemlogboeken boven {limit}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-journal-why"
+msgid "The system journal keeps logs until a size limit. Trimming it to {limit} removes the oldest entries for good."
+msgstr "Het systeemjournaal bewaart logboeken tot een groottelimiet. Inkorten tot {limit} verwijdert de oudste regels definitief."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-thumbnails-title"
+msgid "Thumbnail cache"
+msgstr "Miniaturencache"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "linux-thumbnails-why"
+msgid "Small previews of your pictures and videos. They are recreated when needed."
+msgstr "Kleine voorbeelden van je afbeeldingen en video's. Ze worden opnieuw aangemaakt als dat nodig is."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-videos-title"
+msgid "Large videos"
+msgstr "Grote video's"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-disk-images-title"
+msgid "Large disk images"
+msgstr "Grote schijfkopieën"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-archives-title"
+msgid "Large archives"
+msgstr "Grote archieven"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-vms-title"
+msgid "Virtual machines"
+msgstr "Virtuele machines"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-audio-title"
+msgid "Large audio files"
+msgstr "Grote audiobestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-pictures-title"
+msgid "Large pictures"
+msgstr "Grote afbeeldingen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-documents-title"
+msgid "Large documents"
+msgstr "Grote documenten"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-other-title"
+msgid "Other large files"
+msgstr "Andere grote bestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-why"
+msgid "Your biggest files outside system folders. They may be personal, so nothing is ticked: only remove what you recognise."
+msgstr "Je grootste bestanden buiten systeemmappen. Ze kunnen persoonlijk zijn, dus er is niets aangevinkt: verwijder alleen wat je herkent."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "large-last-opened"
+msgid "Last opened {date}"
+msgstr "Laatst geopend {date}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "duplicates-title"
+msgid "Duplicate files"
+msgstr "Dubbele bestanden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "duplicates-why"
+msgid "Files whose content is exactly the same, byte for byte. One copy of each is kept. Nothing is ticked."
+msgstr "Bestanden met precies dezelfde inhoud, byte voor byte. Van elk wordt één kopie bewaard. Er is niets aangevinkt."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "duplicates-keep"
+msgid "Kept copy"
+msgstr "Bewaarde kopie"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "duplicates-copy-of"
+msgid "Same as {path}"
+msgstr "Gelijk aan {path}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-unused-title"
+msgid "Apps you don't use"
+msgstr "Apps die je niet gebruikt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-unused-why"
+msgid "Apps you haven't opened for over {days} days. Uninstalling opens your system's own uninstaller."
+msgstr "Apps die je al meer dan {days} dagen niet hebt geopend. Verwijderen opent het eigen verwijderprogramma van je systeem."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-never-opened"
+msgid "No sign of use on this computer"
+msgstr "Geen spoor van gebruik op deze computer"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-uninstall-hint"
+msgid "Uninstall {app} with your software centre"
+msgstr "Verwijder {app} via je softwarecentrum"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-leftovers-title"
+msgid "Leftovers of removed apps"
+msgstr "Restanten van verwijderde apps"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-leftovers-why"
+msgid "Settings and data folders of apps that are no longer installed and haven't changed for over {days} days. Check the names before removing."
+msgstr "Instellingen- en gegevensmappen van apps die niet meer geïnstalleerd zijn en al meer dan {days} dagen niet veranderd zijn. Controleer de namen voordat je verwijdert."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "apps-leftover-of"
+msgid "{app}"
+msgstr "{app}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-online-only-title"
+msgid "Keep online only"
+msgstr "Alleen online bewaren"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-online-only-why"
+msgid "Big files in your cloud folders that are also stored on this computer. Keeping them online only frees the space; nothing is deleted, and they download again when you open them."
+msgstr "Grote bestanden in je cloudmappen die ook op deze computer staan. Ze alleen online bewaren maakt de ruimte vrij; er wordt niets verwijderd, en ze worden opnieuw gedownload als je ze opent."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-in-provider"
+msgid "In {provider}"
+msgstr "In {provider}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-synced-not-removed"
+msgid "In {provider}: removing it here would delete it everywhere, so it is not offered"
+msgstr "In {provider}: hier verwijderen zou het overal verwijderen, dus het wordt niet aangeboden"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-provider-onedrive"
+msgid "OneDrive"
+msgstr "OneDrive"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-provider-icloud-drive"
+msgid "iCloud Drive"
+msgstr "iCloud Drive"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-provider-dropbox"
+msgid "Dropbox"
+msgstr "Dropbox"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cloud-provider-google-drive"
+msgid "Google Drive"
+msgstr "Google Drive"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "dev-group-title"
+msgid "Developer: {category}"
+msgstr "Ontwikkelaar: {category}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "dev-group-why"
+msgid "Caches and build outputs of developer tools. They are rebuilt or downloaded again on demand."
+msgstr "Caches en builduitvoer van ontwikkeltools. Ze worden zo nodig opnieuw gebouwd of gedownload."
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "dev-target"
+msgid "{name}"
+msgstr "{name}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "dev-target-description"
+msgid "{text}"
+msgstr "{text}"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "dev-danger-info-only"
+msgid "Listed for information only"
+msgstr "Alleen ter informatie vermeld"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "needs-admin"
+msgid "Needs administrator rights: run Spacebooster as administrator to clean this"
+msgstr "Beheerdersrechten nodig: start Spacebooster als beheerder om dit op te schonen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "needs-admin-command"
+msgid "Needs administrator rights: run `{command}` from an administrator terminal"
+msgstr "Beheerdersrechten nodig: voer `{command}` uit in een beheerdersterminal"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "cannot-undo"
+msgid "This can't be undone"
+msgstr "Dit kan niet ongedaan worden gemaakt"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "size-unknown"
+msgid "Size unknown until it runs"
+msgstr "Grootte onbekend tot het draait"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "in-use-skip"
+msgid "Files in use are skipped"
+msgstr "Bestanden die in gebruik zijn worden overgeslagen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-not-elevated"
+msgid "Skipped: needs administrator rights"
+msgstr "Overgeslagen: beheerdersrechten nodig"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-needs-confirmation"
+msgid "Skipped: can't be undone; confirm with --confirm-irreversible"
+msgstr "Overgeslagen: niet ongedaan te maken; bevestig met --confirm-irreversible"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-missing"
+msgid "Skipped: no longer there"
+msgstr "Overgeslagen: niet meer aanwezig"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-synced"
+msgid "Skipped: in a cloud folder, removing it would delete it everywhere"
+msgstr "Overgeslagen: in een cloudmap, verwijderen zou het overal verwijderen"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-protected"
+msgid "Skipped: a protected folder"
+msgstr "Overgeslagen: een beveiligde map"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-not-actionable"
+msgid "Skipped: nothing to do for this item"
+msgstr "Overgeslagen: niets te doen voor dit item"
+
+#. Engine message. Keep each {name} placeholder exactly as it is.
+#: crates/spacebooster-core/src/find/msg.rs
+msgctxt "skip-dry-run"
+msgid "Would run (dry run)"
+msgstr "Zou uitvoeren (proefrun)"

@@ -1,0 +1,608 @@
+// The bag (Review) in the Arcade look: everything picked anywhere, by what happens to it, and
+// the one place that cleans, by holding the button. Things that can't be undone each need
+// their own tick.
+
+import { BagEmptyCapy, LookCapy, PeekCapy } from "../components/capy-scenes.slint";
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Button, Focus, Icon, Segmented, Tick } from "../controls.slint";
+import { Badge } from "../components/chips.slint";
+import { Surface } from "../components/cards.slint";
+import { DriveGauge } from "../components/frame.slint";
+import { Blob, HoldButton, MiniButton, PageTitle, Tag } from "../components/missions.slint";
+import { ReviewSectionView, ReviewGroupView, ReviewItemView } from "../components/models.slint";
+import { Ui } from "../state.slint";
+import { HintBar } from "../components/family.slint";
+import { Page } from "../types.slint";
+
+// A link in running text: "Tick all 10", "Developer › Simulators".
+component TextLink inherits Rectangle {
+    in property <string> text;
+    in property <color> base: Theme.muted;
+    in property <length> font-size: Theme.text-sm;
+    in property <int> font-weight: Theme.weight-regular;
+    callback clicked();
+    width: label.preferred-width;
+    height: label.preferred-height;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    label := Text {
+        text: root.text;
+        color: touch.has-hover ? Theme.text : root.base;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+        accessible-role: none;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: Theme.radius-sm;
+        activate => { root.clicked(); }
+    }
+}
+
+// One item: its tick when it can't be undone, name and badges, how it comes back, size, the
+// uninstall button for apps, and Remove.
+component ReviewRow inherits Rectangle {
+    in property <ReviewItemView> item;
+    in property <bool> permanent;
+    in property <bool> last;
+    min-height: row.preferred-height + (root.last ? 0 : 1px);
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: root.item.detail + ", " + root.item.size;
+    VerticalLayout {
+        row := HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 10px;
+            padding-top: Theme.space-2;
+            padding-bottom: Theme.space-2;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                width: 22px;
+                if root.permanent: Tick {
+                    checked: root.item.ok;
+                    label: @tr("Remove {} for good", root.item.name);
+                    description: root.item.size;
+                    toggled => { Ui.review-ok(root.item.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    Text {
+                        text: root.item.name;
+                        color: Theme.text;
+                        font-size: Theme.text-sm + 1px;
+                        font-weight: Theme.weight-medium;
+                        overflow: elide;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                    for b in root.item.badges: VerticalLayout {
+                        alignment: center;
+                        Badge { badge: b; }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if root.item.detail != "": Text {
+                    text: root.item.detail;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    wrap: word-wrap;
+                    accessible-role: none;
+                }
+            }
+            Text {
+                text: root.item.size;
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: Theme.text-sm + 1px;
+                font-weight: 600;
+                vertical-alignment: center;
+                horizontal-alignment: right;
+                min-width: 64px;
+                accessible-role: none;
+            }
+            if root.item.action != "": VerticalLayout {
+                alignment: center;
+                Button {
+                    text: root.item.action;
+                    label: root.item.action-label;
+                    small: true;
+                    clicked => { Ui.uninstall(root.item.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                MiniButton {
+                    icon: "close";
+                    label: @tr("Take {} out of your bag", root.item.name);
+                    clicked => { Ui.review-remove(root.item.id); }
+                }
+            }
+        }
+        if !root.last: Rectangle { height: 1px; background: Theme.hair; }
+    }
+}
+
+// One section's card: a header line per goal, then its items.
+component ReviewList inherits Rectangle {
+    in property <[ReviewGroupView]> groups;
+    in property <bool> permanent;
+    background: Theme.card;
+    border-radius: Theme.radius-lg;
+    border-width: 2px;
+    border-color: #FFFFFF17;
+    drop-shadow-offset-y: self.height < Theme.layer-max ? Theme.depth-card : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    clip: self.height < Theme.layer-max;
+    VerticalLayout {
+        for g[gi] in root.groups: VerticalLayout {
+            if gi > 0: Rectangle { height: 1px; background: Theme.hair; }
+            Rectangle {
+                height: 36px;
+                background: #00000029;
+                // Round where it meets the card's corners: a long card doesn't clip to them.
+                border-top-left-radius: gi == 0 ? Theme.radius-lg - 2px : 0;
+                border-top-right-radius: self.border-top-left-radius;
+                border-bottom-left-radius: gi == root.groups.length - 1 && !g.expanded ? Theme.radius-lg - 2px : 0;
+                border-bottom-right-radius: self.border-bottom-left-radius;
+                accessible-role: button;
+                accessible-label: g.title + ", " + g.count + ", " + g.size;
+                accessible-expandable: true;
+                accessible-expanded: g.expanded;
+                accessible-action-default => { Ui.review-fold(g.key); }
+                // The whole header folds; "Open ›" in it goes to the goal's screen.
+                fold := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Ui.review-fold(g.key); }
+                }
+                Focus {
+                    radius: 0;
+                    outset: -2px;
+                    activate => { Ui.review-fold(g.key); }
+                }
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: Theme.space-2;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            name: g.expanded ? "chevron-down" : "chevron-right";
+                            width: 12px;
+                            height: 12px;
+                            stroke: 2.6px;
+                            tint: fold.has-hover ? Theme.text : Theme.muted;
+                        }
+                    }
+                    Text {
+                        text: g.title;
+                        color: fold.has-hover ? Theme.text : Theme.muted;
+                        font-size: 12px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                        accessible-role: none;
+                    }
+                    Text {
+                        text: g.count + " · " + g.size;
+                        color: Theme.muted;
+                        font-size: 12px;
+                        font-weight: 800;
+                        vertical-alignment: center;
+                    }
+                    // Its own screen, apart from folding: "Open ›".
+                    if g.goal != "": VerticalLayout {
+                        alignment: center;
+                        TextLink {
+                            text: @tr("Open ›");
+                            font-size: 12px;
+                            font-weight: 800;
+                            accessible-label: @tr("Open {}", g.title);
+                            clicked => { Ui.open-goal(g.goal); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        TextLink {
+                            text: @tr("Clear");
+                            font-size: 12px;
+                            font-weight: 800;
+                            base: Theme.accent-text;
+                            accessible-label: @tr("Clear {} from your bag", g.title);
+                            clicked => { Ui.review-clear-group(g.key); }
+                        }
+                    }
+                }
+            }
+            if g.expanded: Rectangle { height: 1px; background: Theme.hair; }
+            if g.expanded: VerticalLayout {
+                for it[i] in g.items: ReviewRow {
+                    item: it;
+                    permanent: root.permanent;
+                    last: i == g.items.length - 1;
+                }
+            }
+        }
+    }
+}
+
+// Search and sort for a long bag: a search box, then "Biggest · A–Z · Oldest".
+component BagTools inherits HorizontalLayout {
+    spacing: Theme.space-3;
+    box := Rectangle {
+        horizontal-stretch: 1;
+        height: 36px;
+        border-radius: Theme.radius-md;
+        background: Theme.track;
+        border-width: 2px;
+        border-color: input.has-focus ? Theme.gold : transparent;
+        animate border-color { duration: Theme.motion-fast; }
+        HorizontalLayout {
+            padding-left: 12px;
+            padding-right: 6px;
+            spacing: Theme.space-2;
+            VerticalLayout {
+                alignment: center;
+                Icon { name: "search"; width: 14px; height: 14px; stroke: 2.4px; tint: Theme.muted; }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
+                if input.text == "": Text {
+                    width: 100%;
+                    text: @tr("Search your bag");
+                    color: Theme.faint;
+                    font-size: Theme.text-sm + 1px;
+                    vertical-alignment: center;
+                    accessible-role: none;
+                }
+                input := TextInput {
+                    width: 100%;
+                    text <=> Ui.review-query;
+                    color: Theme.text;
+                    font-size: Theme.text-sm + 1px;
+                    vertical-alignment: center;
+                    single-line: true;
+                    selection-background-color: Theme.gold.with-alpha(0.4);
+                    accessible-label: @tr("Search your bag");
+                    edited => { Ui.review-search(self.text); }
+                }
+            }
+            if Ui.review-matches != "": Text {
+                text: Ui.review-matches;
+                color: Theme.muted;
+                font-size: Theme.text-xs + 1px;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+            if input.text != "": VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 12px;
+                    background: clear.has-hover ? Theme.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("Clear search");
+                    accessible-action-default => { root.reset(); }
+                    Icon { name: "close"; width: 11px; height: 11px; stroke: 2.6px; tint: clear.has-hover ? Theme.text : Theme.muted; }
+                    clear := TouchArea { mouse-cursor: pointer; clicked => { root.reset(); } }
+                }
+            }
+        }
+        TouchArea {
+            // Clicks on the box's padding put the cursor in the field. Underneath the rest, so
+            // the field and the clear button get their own clicks.
+            z: -1;
+            mouse-cursor: text;
+            clicked => { input.focus(); }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        Segmented {
+            options: [@tr("Biggest"), @tr("A–Z"), @tr("Oldest")];
+            selected: Ui.review-sort;
+            label: @tr("Sort your bag");
+            picked(i) => { Ui.review-sort-by(i); }
+        }
+    }
+    public function reset() {
+        input.text = "";
+        Ui.review-search("");
+        input.focus();
+    }
+}
+
+// Free now → after, the gauge, and the XP the clean earns.
+component ReadyCard inherits Surface {
+    min-height: body.preferred-height;
+    body := VerticalLayout {
+        padding: 18px;
+        padding-left: 20px;
+        padding-right: 20px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 18px;
+            VerticalLayout {
+                alignment: center;
+                Text { text: @tr("Free now"); color: Theme.muted; font-size: 12px; font-weight: 800; }
+                Text { text: Ui.free-now; color: Theme.text; font-family: Theme.display; font-size: 30px; font-weight: 600; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Icon { name: "right"; width: 22px; height: 22px; stroke: 2.4px; tint: Theme.faint; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Text { text: @tr("After"); color: Theme.muted; font-size: 12px; font-weight: 800; }
+                Text { text: Ui.free-after; color: Theme.accent-hi; font-family: Theme.display; font-size: 30px; font-weight: 600; }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text {
+                text: "+" + Ui.review-now;
+                color: Theme.gold;
+                font-family: Theme.display;
+                font-size: 44px;
+                font-weight: 700;
+                vertical-alignment: center;
+                accessible-role: AccessibleRole.text;
+                accessible-label: @tr("Cleaning frees {}", Ui.review-now);
+            }
+        }
+        for d in Ui.drives: VerticalLayout {
+            if d.primary: DriveGauge { drive: d; height: 22px; }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                Icon { name: "bolt"; width: 16px; height: 16px; filled: true; stroke: 1.4px; tint: Theme.gold; }
+            }
+            Text { text: Ui.bag-xp; color: Theme.gold; font-family: Theme.display; font-size: 15px; font-weight: 600; vertical-alignment: center; }
+            if Ui.bag-level-up: VerticalLayout {
+                alignment: center;
+                Tag { icon: "star"; text: Ui.bag-level; }
+            }
+            if !Ui.bag-level-up: Text { text: Ui.bag-level; color: Theme.muted; font-size: 13px; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: Ui.bag-count; color: Theme.muted; font-size: 13px; vertical-alignment: center; overflow: elide; }
+        }
+    }
+}
+
+export component ReviewPage inherits Rectangle {
+    VerticalLayout {
+        ScrollView {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                alignment: center;
+                VerticalLayout {
+                    max-width: 900px;
+                    horizontal-stretch: 1;
+                    padding: Theme.space-6;
+                    padding-top: Theme.space-5;
+                    // Room for the undo bar, which floats over the bottom of the page.
+                    padding-bottom: Ui.undo-visible ? 96px : Theme.space-5;
+                    spacing: 18px;
+                    alignment: start;
+                    if !Ui.bag-filled: PageTitle {
+                        title: @tr("Your bag");
+                        text: @tr("Everything you pick, on any screen, lands here first. Nothing is removed until you hold the Clean button.");
+                    }
+                    if !Ui.bag-filled: Surface {
+                        min-height: empty.preferred-height;
+                        empty := VerticalLayout {
+                            padding: 32px;
+                            spacing: 8px;
+                            alignment: center;
+                            HorizontalLayout {
+                                alignment: center;
+                                if Ui.searching: LookCapy { }
+                                // Capy shakes the empty bag: one moth.
+                                if !Ui.searching: BagEmptyCapy { }
+                            }
+                            Text {
+                                text: Ui.searching ? Ui.progress : @tr("Your bag is empty");
+                                color: Theme.text;
+                                font-family: Theme.display;
+                                font-size: 18px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                accessible-role: AccessibleRole.text;
+                            }
+                            Text {
+                                text: @tr("Tick things in any mission and they land here. Or grab every safe pick in one go.");
+                                color: Theme.muted;
+                                font-size: 13.5px;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+                            Rectangle { height: 8px; }
+                            if !Ui.searching: HorizontalLayout {
+                                alignment: center;
+                                if Ui.searched: Button {
+                                    text: Ui.safe-amount != "" ? @tr("Pick the safe ones · {}", Ui.safe-amount) : @tr("Pick the safe ones");
+                                    label: @tr("Select recommended");
+                                    gold: true;
+                                    big: true;
+                                    icon: "star";
+                                    icon-filled: true;
+                                    enabled: Ui.safe-amount != "";
+                                    clicked => { Ui.select-recommended(); }
+                                }
+                                if !Ui.searched: Button {
+                                    text: @tr("Start scan");
+                                    primary: true;
+                                    big: true;
+                                    icon: "play";
+                                    icon-filled: true;
+                                    clicked => { Ui.find(); }
+                                }
+                            }
+                        }
+                    }
+                    if Ui.bag-filled: PageTitle {
+                        title: @tr("Ready to clean?");
+                        text: @tr("Everything in your bag, by what happens to it. Take out anything you'd rather keep, then hold the button.");
+                    }
+                    if Ui.bag-filled: ReadyCard { }
+                    // Big personal files in the bag: Zynk can keep a copy on another device.
+                    if Ui.bag-filled: HintBar { hint: Ui.bag-hint; }
+                    if Ui.bag-filled && Ui.review-tools: BagTools { }
+                    if Ui.bag-filled && Ui.review.length == 0: Surface {
+                        min-height: none.preferred-height;
+                        none := VerticalLayout {
+                            padding: 28px;
+                            spacing: 6px;
+                            alignment: center;
+                            HorizontalLayout {
+                                alignment: center;
+                                PeekCapy { }
+                            }
+                            Text {
+                                text: @tr("Nothing in your bag matches");
+                                color: Theme.text;
+                                font-family: Theme.display;
+                                font-size: 17px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                accessible-role: AccessibleRole.text;
+                            }
+                            Text {
+                                text: @tr("Try another word: an app's name, or a place like Downloads.");
+                                color: Theme.muted;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+                    for sec in Ui.review: VerticalLayout {
+                        padding-top: 6px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout {
+                                alignment: start;
+                                Blob {
+                                    size: 38px;
+                                    icon: sec.kind == 0 ? "shield" : sec.kind == 1 ? "warning" : "open";
+                                    tone: sec.kind == 0 ? 3 : sec.kind == 1 ? 1 : 5;
+                                }
+                            }
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                spacing: 2px;
+                                Text {
+                                    text: sec.title;
+                                    color: Theme.text;
+                                    font-family: Theme.display;
+                                    font-size: 19px;
+                                    font-weight: 600;
+                                    accessible-role: AccessibleRole.text;
+                                }
+                                Text { text: sec.note; color: Theme.muted; font-size: 12.5px; wrap: word-wrap; }
+                                if sec.kind == 1: HorizontalLayout {
+                                    alignment: start;
+                                    TextLink {
+                                        text: @tr("Tick all");
+                                        base: Theme.accent-text;
+                                        font-size: 12.5px;
+                                        font-weight: 800;
+                                        accessible-label: @tr("Tick every item that can't be undone");
+                                        clicked => { Ui.review-ok-all(); }
+                                    }
+                                }
+                            }
+                            Text {
+                                text: sec.size;
+                                color: Theme.text;
+                                font-family: Theme.display;
+                                font-size: 17px;
+                                font-weight: 600;
+                            }
+                            VerticalLayout {
+                                alignment: start;
+                                Button {
+                                    text: @tr("Clear");
+                                    icon: "close";
+                                    small: true;
+                                    label: @tr("Clear {} from your bag", sec.title);
+                                    clicked => { Ui.review-clear-section(sec.kind); }
+                                }
+                            }
+                        }
+                        ReviewList {
+                            groups: sec.groups;
+                            permanent: sec.kind == 1;
+                        }
+                    }
+                }
+            }
+        }
+        // The dock: what Clean takes now, Empty bag, and Hold to clean.
+        if Ui.bag-filled: Rectangle {
+            height: dock.preferred-height + 22px;
+            HorizontalLayout {
+                alignment: center;
+                padding-left: Theme.space-6;
+                padding-right: Theme.space-6;
+                padding-bottom: 16px;
+                Rectangle {
+                    max-width: 836px;
+                    horizontal-stretch: 1;
+                    border-radius: 20px;
+                    background: #1D2480;
+                    border-width: 2px;
+                    border-color: #FFFFFF29;
+                    drop-shadow-offset-y: 6px;
+                    drop-shadow-blur: 0;
+                    drop-shadow-color: Theme.edge;
+                    dock := HorizontalLayout {
+                        padding: 12px;
+                        padding-left: 18px;
+                        padding-bottom: 14px;
+                        spacing: 12px;
+                        Text {
+                            text: Ui.review-summary;
+                            color: Theme.muted;
+                            font-size: Theme.text-sm + 1px;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                            overflow: elide;
+                            accessible-role: AccessibleRole.text;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Button {
+                                text: @tr("Empty bag");
+                                icon: "close";
+                                clicked => { Ui.review-clear(); }
+                            }
+                        }
+                        HoldButton {
+                            text: Ui.cleaning ? @tr("Cleaning…") : @tr("Hold to clean {}", Ui.review-now);
+                            label: Ui.clean-text;
+                            enabled: Ui.can-clean && !Ui.cleaning;
+                            done => { Ui.clean(); }
+                            short => { Ui.hold-short(); }
+                            step(p) => { Ui.hold-step(p); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

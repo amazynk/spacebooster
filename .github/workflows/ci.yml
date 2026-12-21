@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_WARNINGS: deny
+
+# Every job installs the toolchain pinned in rust-toolchain.toml: the channel is read from the
+# file, so bumping it there is the only change needed.
+
+jobs:
+  lint:
+    name: fmt + clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          components: rustfmt, clippy, rust-src
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      # The app's sound (cpal) builds against ALSA on Linux, and its text against fontconfig.
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libfontconfig1-dev
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  test:
+    # macOS is the released system. Some tests still fail on Linux and Windows.
+    name: test (macos)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          components: rustfmt, clippy, rust-src
+      - run: rustup show active-toolchain
+      - uses: Swatinem/rust-cache@v2
+      # Slint's debug info lets the accessibility tests query the element tree.
+      - name: Test
+        run: cargo test --workspace --no-fail-fast
+        env:
+          SLINT_EMIT_DEBUG_INFO: "1"
+
+  app:
+    name: desktop app (contrast, catalogs, terminal-only build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Theme contrast (WCAG, both themes)
+        run: python3 crates/spacebooster-ui-markup/tools/contrast.py
+      - name: Catalogs are up to date with the sources
+        run: |
+          sudo apt-get update && sudo apt-get install -y gettext
+          python3 crates/spacebooster-ui-markup/tools/extract.py
+          git diff --exit-code -- crates/spacebooster-ui-markup/translations
+      - name: Terminal-only build (no GUI dependencies)
+        run: cargo build --release -p spacebooster-cli --no-default-features --features cli
+
+  fuzz:
+    name: fuzz (smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: toolchain
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+          components: rust-src
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-fuzz
+      # The prebuilt cargo-fuzz would otherwise build for its own (musl) target.
+      - name: Run each target for 60 s, starting from the seeds
+        working-directory: fuzz
+        run: |
+          for t in config_toml recipe_toml quarantine_manifest; do
+            mkdir -p "corpus/$t"
+            cargo fuzz run --target x86_64-unknown-linux-gnu "$t" "corpus/$t" "seeds/$t" -- -max_total_time=60
+          done

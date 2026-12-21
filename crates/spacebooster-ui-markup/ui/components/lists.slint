@@ -1,0 +1,404 @@
+// The grouped list every goal screen uses: a header per group, a row per item, parts and
+// "how it comes back" when a row is expanded, and skeleton rows while measuring.
+
+import { Theme } from "../theme.slint";
+import { Button, Focus, Icon, Tick } from "../controls.slint";
+import { Badge } from "chips.slint";
+import { Skeleton } from "cards.slint";
+import { GoalItemView, GoalGroupView, PartView } from "models.slint";
+import { AppButton } from "family.slint";
+import { Ui } from "../state.slint";
+
+// Column widths shared by the table's header and its rows.
+global Cols {
+    out property <length> tick: 22px;
+    // How much further left the header's tick-all sits than the rows' ticks.
+    out property <length> head-shift: 6px;
+    out property <length> when: 130px;
+    out property <length> size: 72px;
+    out property <length> chevron: 28px;
+    out property <length> action: 104px;
+}
+
+// The table header's small capitals.
+component HeadText inherits Text {
+    color: Theme.muted;
+    font-size: Theme.text-xs;
+    font-weight: Theme.weight-semibold;
+    letter-spacing: 0.4px;
+    vertical-alignment: center;
+    accessible-role: none;
+}
+
+// A group's header, which is also the table's: tick-all, the group's name over the names,
+// the date column's title and the group's size.
+// A column header that sorts the table: once for oldest or biggest first, again to turn it
+// round. Both sortable headers show an arrow; the sorted one is brighter.
+component SortHead inherits Rectangle {
+    in property <string> text;
+    in property <color> base: Theme.muted;
+    // This column is the one sorted by; the arrow points up or down.
+    in property <bool> on;
+    in property <bool> up;
+    // Read out: "Sort by size", or "Sorted by size, biggest first".
+    in property <string> label;
+    callback clicked();
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        alignment: end;
+        spacing: 4px;
+        HeadText {
+            text: root.text;
+            color: root.on || touch.has-hover ? Theme.text : root.base;
+            overflow: elide;
+        }
+        HeadText {
+            width: 10px;
+            text: !root.on ? "↕" : root.up ? "↑" : "↓";
+            color: root.on ? Theme.accent : Theme.muted;
+            opacity: root.on ? 1 : 0.6;
+            horizontal-alignment: center;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    Focus {
+        radius: Theme.radius-sm;
+        outset: 2px;
+        activate => { root.clicked(); }
+    }
+}
+
+export component GroupHeader inherits Rectangle {
+    in property <GoalGroupView> group;
+    // Spoken after the group's title with the tick-all box: "Select all".
+    in property <string> tick-label;
+    // The table has a button column (any group of the goal has one).
+    in property <bool> actions: root.group.actions;
+    // What the table is sorted by (0 as found, 1 the date, 2 size), and which way.
+    in property <int> sort-key;
+    in property <bool> sort-flipped;
+    callback toggle(string);
+    callback sort(int);
+    height: 38px;
+    background: Theme.hover;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.group.title + ", " + root.group.detail + ", " + root.group.size;
+    HorizontalLayout {
+        // The tick-all sits a little left of the rows' ticks; the columns still line up.
+        padding-left: Theme.space-3 - Cols.head-shift;
+        padding-right: Theme.space-3;
+        spacing: Theme.space-3;
+        HorizontalLayout {
+            alignment: start;
+            width: Cols.tick + Cols.head-shift;
+            if root.group.tickable: VerticalLayout {
+                alignment: center;
+                Tick {
+                    checked: root.group.ticked;
+                    mixed: root.group.mixed;
+                    label: root.group.title;
+                    description: root.tick-label;
+                    toggled => { root.toggle(root.group.id); }
+                }
+            }
+        }
+        HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: Theme.space-2;
+            HeadText { text: root.group.title.to-uppercase(); color: Theme.text; overflow: elide; }
+            HeadText { text: root.group.detail; horizontal-stretch: 1; overflow: elide; }
+        }
+        SortHead {
+            width: Cols.when;
+            text: root.group.when-label.to-uppercase();
+            on: root.sort-key == 1;
+            // Oldest first points up.
+            up: !root.sort-flipped;
+            label: !self.on ? @tr("Sort by {}", root.group.when-label)
+                : root.sort-flipped ? @tr("Sorted by {}, newest first", root.group.when-label)
+                : @tr("Sorted by {}, oldest first", root.group.when-label);
+            clicked => { root.sort(1); }
+        }
+        SortHead {
+            width: Cols.size;
+            text: root.group.size;
+            base: Theme.text;
+            on: root.sort-key == 2;
+            // Biggest first points down.
+            up: root.sort-flipped;
+            label: !self.on ? @tr("Sort by size")
+                : root.sort-flipped ? @tr("Sorted by size, smallest first")
+                : @tr("Sorted by size, biggest first");
+            clicked => { root.sort(2); }
+        }
+        if !root.actions: Rectangle { width: Cols.chevron; }
+        if root.actions: Rectangle { width: Cols.action; }
+    }
+}
+
+// One part inside an expanded row.
+component PartLine inherits HorizontalLayout {
+    in property <PartView> part;
+    spacing: Theme.space-3;
+    Rectangle {
+        width: 6px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle { width: 6px; height: 6px; border-radius: 3px; background: Theme.border; }
+        }
+    }
+    Text { text: root.part.name; color: Theme.text; font-size: Theme.text-sm; vertical-alignment: center; }
+    Text {
+        text: root.part.how;
+        color: Theme.muted;
+        font-size: Theme.text-xs;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+        overflow: elide;
+    }
+    Text { text: root.part.size; color: Theme.muted; font-size: Theme.text-sm; vertical-alignment: center; }
+}
+
+// One item: tick, icon, name, detail, badges, last used and size; click the chevron for its
+// parts. Locked items (booted, running, in use) can't be ticked.
+export component GoalRow inherits Rectangle {
+    in property <GoalItemView> item;
+    // Spoken with the tick box and the expand button.
+    in property <string> tick-label: root.item.name;
+    in property <string> expand-label;
+    in property <bool> last;
+    // The group's date column, spoken before the date: "Last opened".
+    in property <string> when-label;
+    // The table has a button column.
+    in property <bool> actions;
+    callback toggle(string);
+    callback expand(string);
+    callback act(string);
+    min-height: main.preferred-height;
+    max-height: main.preferred-height;
+    background: touch.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.motion-fast; }
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: root.item.detail + ", " + root.item.size + (root.item.last-used == "" ? "" : ", " + root.when-label + " " + root.item.last-used) + (root.item.ago == "" ? "" : ", " + root.item.ago);
+
+    touch := TouchArea {
+        enabled: !root.item.locked && root.item.action == "";
+        clicked => { root.toggle(root.item.id); }
+    }
+    main := VerticalLayout {
+        HorizontalLayout {
+            padding-left: Theme.space-3;
+            padding-right: Theme.space-3;
+            padding-top: Theme.space-2 + 2px;
+            padding-bottom: Theme.space-2 + 2px;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                width: Cols.tick;
+                if root.item.action == "": Tick {
+                    checked: root.item.ticked;
+                    enabled: !root.item.locked;
+                    label: root.tick-label;
+                    description: root.item.size;
+                    toggled => { root.toggle(root.item.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                horizontal-stretch: 1;
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    Text {
+                        text: root.item.name;
+                        color: Theme.text;
+                        font-size: Theme.text-sm + 1px;
+                        font-weight: Theme.weight-medium;
+                        overflow: elide;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                    for b in root.item.badges: VerticalLayout {
+                        alignment: center;
+                        Badge { badge: b; }
+                    }
+                    // Open it in one of Amazynk's apps (Specular, Pagebara), or get the app.
+                    if root.item.app != "": VerticalLayout {
+                        alignment: center;
+                        AppButton {
+                            app: root.item.app;
+                            label: root.item.app-label;
+                            clicked => { Ui.open-in-app(root.item.id); }
+                        }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                Text {
+                    text: root.item.detail;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                width: Cols.when;
+                Text {
+                    text: root.item.last-used;
+                    color: Theme.muted;
+                    font-size: Theme.text-sm;
+                    horizontal-alignment: right;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+                if root.item.ago != "": Text {
+                    text: root.item.ago;
+                    color: Theme.muted.transparentize(0.25);
+                    font-size: Theme.text-xs;
+                    horizontal-alignment: right;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                width: Cols.size;
+                Text {
+                    text: root.item.size;
+                    color: Theme.text;
+                    font-size: Theme.text-sm;
+                    font-weight: Theme.weight-semibold;
+                    horizontal-alignment: right;
+                    accessible-role: none;
+                }
+            }
+            // Tables with a button column have no parts to show, so no chevron column.
+            if !root.actions: VerticalLayout {
+                alignment: center;
+                width: Cols.chevron;
+                if root.item.parts.length > 0: Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    border-radius: Theme.radius-sm;
+                    background: chevron.has-hover ? Theme.raised : transparent;
+                    accessible-role: button;
+                    accessible-label: root.expand-label;
+                    accessible-expandable: true;
+                    accessible-expanded: root.item.expanded;
+                    accessible-action-default => { root.expand(root.item.id); }
+                    Icon {
+                        name: root.item.expanded ? "chevron-down" : "chevron-right";
+                        width: 16px;
+                        height: 16px;
+                        tint: Theme.muted;
+                    }
+                    chevron := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.expand(root.item.id); }
+                    }
+                    Focus {
+                        radius: Theme.radius-sm;
+                        outset: -1px;
+                        activate => { root.expand(root.item.id); }
+                    }
+                }
+            }
+            if root.actions: VerticalLayout {
+                alignment: center;
+                width: Cols.action;
+                if root.item.action != "": Button {
+                    text: root.item.action;
+                    label: root.item.action-label;
+                    small: true;
+                    enabled: root.item.can-act;
+                    clicked => { root.act(root.item.id); }
+                }
+            }
+        }
+        if root.item.expanded: VerticalLayout {
+            padding-left: Theme.space-3 + Cols.tick + Theme.space-3;
+            padding-right: Cols.chevron + 2 * Theme.space-3;
+            padding-bottom: Theme.space-3;
+            spacing: Theme.space-2;
+            for p in root.item.parts: PartLine { part: p; }
+        }
+        if !root.last: Rectangle {
+            height: 1px;
+            background: Theme.hair;
+        }
+    }
+}
+
+// A placeholder row while a goal is still measuring.
+export component SkeletonRow inherits Rectangle {
+    height: 56px;
+    accessible-role: none;
+    HorizontalLayout {
+        padding-left: Theme.space-3;
+        padding-right: Theme.space-4;
+        spacing: Theme.space-3;
+        alignment: stretch;
+        VerticalLayout { alignment: center; Skeleton { width: 16px; height: 16px; } }
+        VerticalLayout {
+            alignment: center;
+            spacing: Theme.space-2;
+            horizontal-stretch: 1;
+            Skeleton { height: 12px; width: 45%; }
+            Skeleton { height: 10px; width: 30%; }
+        }
+        VerticalLayout { alignment: center; Skeleton { width: 56px; height: 12px; } }
+    }
+}
+
+// A card holding one group as a table: its header and its rows.
+export component GroupList inherits Rectangle {
+    in property <GoalGroupView> group;
+    in property <string> tick-label;
+    in property <string> expand-label;
+    callback toggle-group(string);
+    callback toggle-item(string);
+    callback expand-item(string);
+    callback act(string);
+    // What the table is sorted by (0 as found, 1 the date, 2 size), and which way.
+    in property <int> sort-key;
+    in property <bool> sort-flipped;
+    callback sort(int);
+    // Inside a table that has its own frame (and header, when `show-header` is off): no card.
+    in property <bool> plain;
+    in property <bool> show-header: true;
+    in property <bool> actions: root.group.actions;
+    background: root.plain ? transparent : Theme.card;
+    border-radius: root.plain ? 0 : Theme.radius-lg;
+    border-width: root.plain ? 0 : 1px;
+    border-color: Theme.border;
+    clip: self.height < Theme.layer-max;
+    VerticalLayout {
+        if root.show-header: GroupHeader {
+            group: root.group;
+            tick-label: root.tick-label;
+            actions: root.actions;
+            sort-key: root.sort-key;
+            sort-flipped: root.sort-flipped;
+            toggle(id) => { root.toggle-group(id); }
+            sort(key) => { root.sort(key); }
+        }
+        if root.show-header: Rectangle { height: 1px; background: Theme.hair; }
+        for it[i] in root.group.items: GoalRow {
+            item: it;
+            last: i == root.group.items.length - 1;
+            expand-label: root.expand-label;
+            when-label: root.group.when-label;
+            actions: root.actions;
+            toggle(id) => { root.toggle-item(id); }
+            expand(id) => { root.expand-item(id); }
+            act(id) => { root.act(id); }
+        }
+    }
+}

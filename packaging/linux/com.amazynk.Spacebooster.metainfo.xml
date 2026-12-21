@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.amazynk.Spacebooster</id>
+  <name>Spacebooster</name>
+  <summary>Find and safely free space on your drives</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.amazynk">
+    <name>Spacebooster contributors</name>
+  </developer>
+  <description>
+    <p>Spacebooster shows how much space each drive has, finds what can safely go and frees it with one click. Everything removed goes to a quarantine first, so one Undo brings it all back.</p>
+    <ul>
+      <li>Browser and app caches, system leftovers, old installers and the Trash, in plain words</li>
+      <li>Exact duplicate files with previews, and the copy you keep chosen by simple rules</li>
+      <li>Large files, apps you don't use, and synced files you can keep online only</li>
+      <li>A space map of any folder, usable from the keyboard and with a screen reader</li>
+      <li>An optional warning when a drive is almost full</li>
+    </ul>
+    <p>No account, no tracking: Spacebooster works offline.</p>
+  </description>
+  <launchable type="desktop-id">com.amazynk.Spacebooster.desktop</launchable>
+  <url type="homepage">https://amazynk.com/spacebooster</url>
+  <categories>
+    <category>System</category>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <provides>
+    <binary>spacebooster</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-11-16"/>
+  </releases>
+</component>

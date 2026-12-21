@@ -1,0 +1,12 @@
+quarantine = true
+quarantine_ttl = "30d"
+quarantine_cap_gb = 50
+use_os_trash = true
+default_sort = "opportunity"
+no_ad = false
+no_banner = false
+humor = true
+skip_paths = ["/mnt/nfs", "~/VirtualBox VMs"]
+
+[targets."cargo-registry"]
+quarantine = false

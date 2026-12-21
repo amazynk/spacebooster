@@ -1,0 +1,257 @@
+// Page structure: headers, sidebar items, titled sections.
+
+import { Theme } from "../theme.slint";
+import { Focus, Icon } from "../controls.slint";
+import { Skeleton } from "cards.slint";
+
+export { PageHeader, Heading, Muted } from "../controls.slint";
+
+// The top of a goal screen: icon, title, what this is, the total and the stale part, and room
+// for actions on the right.
+// One figure under a page title: "TOTAL / 63.0 GB".
+component Stat inherits VerticalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <bool> accent;
+    in property <bool> loading;
+    spacing: 2px;
+    alignment: start;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.label + ": " + root.value;
+    Text {
+        text: root.label.to-uppercase();
+        color: Theme.muted;
+        font-size: Theme.text-xs;
+        font-weight: Theme.weight-semibold;
+        letter-spacing: 0.4px;
+        accessible-role: none;
+    }
+    // As tall as the figure it stands for.
+    if root.loading: Rectangle {
+        height: 24px;
+        min-width: 72px;
+        Skeleton { x: 0; y: 3px; width: 72px; height: 18px; }
+    }
+    if !root.loading: Text {
+        text: root.value;
+        color: root.accent ? Theme.accent-text : Theme.strong;
+        font-size: Theme.text-lg;
+        font-family: Theme.display;
+        font-weight: Theme.weight-semibold;
+        accessible-role: none;
+    }
+}
+
+// A goal's or Review's title and what it says, with its figures under them: Total, Not used in
+// 6 mo, Selected.
+export component GoalHeader inherits VerticalLayout {
+    in property <string> title;
+    // "Simulators Xcode and Android Studio made. Removing one erases the apps inside it."
+    in property <string> description;
+    in property <string> total;
+    in property <string> total-label: @tr("Total");
+    // "31 GB", under "Not used in 6 mo"; no figure when the label is empty.
+    in property <string> stale;
+    in property <string> stale-label;
+    in property <string> selected;
+    in property <string> selected-label: @tr("Selected");
+    in property <bool> loading;
+    spacing: Theme.space-3;
+    alignment: start;
+    vertical-stretch: 0;
+    VerticalLayout {
+        alignment: start;
+        spacing: Theme.space-1;
+        horizontal-stretch: 1;
+        Text {
+            text: root.title;
+            color: Theme.strong;
+            font-size: Theme.text-xl;
+            font-family: Theme.display;
+            font-weight: Theme.weight-semibold;
+            accessible-role: AccessibleRole.text;
+        }
+        Text {
+            text: root.description;
+            color: Theme.muted;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        spacing: Theme.space-5 + 2px;
+        Stat { label: root.total-label; value: root.total; loading: root.loading; }
+        if root.stale-label != "": Stat { label: root.stale-label; value: root.stale; loading: root.loading; }
+        Stat { label: root.selected-label; value: root.selected; accent: true; loading: root.loading; }
+    }
+    @children
+}
+
+// A sidebar entry: icon, label, and the size it can free on the right.
+export component SidebarItem inherits Rectangle {
+    in property <string> icon;
+    in property <string> text;
+    in property <string> trailing;
+    in property <bool> active;
+    in property <bool> dimmed;
+    // Secondary entries (the sidebar's foot): muted text until active.
+    in property <bool> quiet;
+    callback clicked;
+    height: Theme.control-md + 2px;
+    border-radius: Theme.radius-md;
+    background: root.active ? Theme.nav-active : touch.has-hover ? Theme.hover.with-alpha(0.6) : transparent;
+    drop-shadow-offset-y: root.active ? 3px : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    animate background { duration: Theme.motion-fast; }
+    opacity: root.dimmed ? 0.6 : 1;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-description: root.trailing;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.active;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: Theme.space-3 - 2px;
+        padding-right: Theme.space-3 - 2px;
+        spacing: Theme.space-3 - 2px;
+        VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 18px; height: 18px; tint: root.active ? Theme.accent-text : Theme.muted; }
+        }
+        Text {
+            text: root.text;
+            color: root.active ? Theme.strong : root.quiet ? Theme.muted : Theme.text;
+            font-size: Theme.text-sm + 1px;
+            font-weight: root.active ? Theme.weight-semibold : Theme.weight-regular;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+            accessible-role: none;
+        }
+        if root.trailing != "": Text {
+            text: root.trailing;
+            color: Theme.muted;
+            font-size: Theme.text-xs + 1px;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        activate => { root.clicked(); }
+    }
+}
+
+// A goal under its area in the sidebar: indented text, highlighted when its screen is on show.
+export component SidebarSubItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> active;
+    callback clicked;
+    height: Theme.control-md - 2px;
+    border-radius: Theme.radius-md;
+    background: root.active ? Theme.nav-active : touch.has-hover ? Theme.hover.with-alpha(0.6) : transparent;
+    drop-shadow-offset-y: root.active ? 3px : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    animate background { duration: Theme.motion-fast; }
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.active;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        // Lines up with the area's label, past its icon.
+        padding-left: Theme.space-3 - 2px + 18px + Theme.space-3 - 2px;
+        padding-right: Theme.space-3 - 2px;
+        Text {
+            text: root.text;
+            color: root.active ? Theme.strong : Theme.muted;
+            font-size: Theme.text-sm;
+            font-weight: root.active ? Theme.weight-semibold : Theme.weight-regular;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+    }
+    focus := Focus {
+        radius: root.border-radius;
+        activate => { root.clicked(); }
+    }
+}
+
+// A link in the breadcrumbs.
+component CrumbLink inherits Text {
+    callback clicked();
+    color: touch.has-hover ? Theme.text : Theme.muted;
+    font-size: Theme.text-sm;
+    accessible-role: button;
+    accessible-label: self.text;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// "Home › Apps › Apps you don't use": every step but the last is a link back. `area` is
+// left empty on an area's own page, where it's the last step.
+export component Crumbs inherits HorizontalLayout {
+    in property <string> home;
+    in property <string> area;
+    in property <string> here;
+    callback go-home();
+    callback go-area();
+    spacing: Theme.space-1 + 2px;
+    alignment: start;
+    CrumbLink { text: root.home; clicked => { root.go-home(); } }
+    Text { text: "›"; color: Theme.muted; font-size: Theme.text-sm; accessible-role: none; }
+    if root.area != "": CrumbLink { text: root.area; clicked => { root.go-area(); } }
+    if root.area != "": Text { text: "›"; color: Theme.muted; font-size: Theme.text-sm; accessible-role: none; }
+    Text { text: root.here; color: Theme.muted; font-size: Theme.text-sm; overflow: elide; accessible-role: none; }
+}
+
+// A small heading above sidebar items or a block of a page.
+export component SectionLabel inherits Text {
+    color: Theme.muted;
+    font-size: Theme.text-xs;
+    font-weight: Theme.weight-semibold;
+    letter-spacing: 0.4px;
+    accessible-role: AccessibleRole.text;
+}
+
+// A titled block of a page with a line of explanation.
+export component Section inherits VerticalLayout {
+    in property <string> title;
+    in property <string> subtitle;
+    spacing: Theme.space-3;
+    VerticalLayout {
+        spacing: 2px;
+        Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: Theme.text-lg - 2px;
+            font-family: Theme.display;
+            font-weight: Theme.weight-semibold;
+            accessible-role: AccessibleRole.text;
+        }
+        if root.subtitle != "": Text {
+            text: root.subtitle;
+            color: Theme.muted;
+            font-size: Theme.text-sm;
+            wrap: word-wrap;
+        }
+    }
+    @children
+}

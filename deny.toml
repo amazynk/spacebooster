@@ -1,0 +1,58 @@
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+# Unmaintained (not vulnerable) crates deep in Slint's tree; nothing to upgrade to from here.
+# Revisit on each Slint upgrade.
+ignore = [
+    { id = "RUSTSEC-2026-0441", reason = "pin-utils via slint-macros" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser via Slint's text shaping" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant via the accessibility bridge (AccessKit's AT-SPI, zbus)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names via the accessibility bridge (AccessKit's AT-SPI, zbus)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive via the accessibility bridge (AccessKit's AT-SPI, zbus)" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono via i-slint-core" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+# Spacebooster is MIT. Everything it links must be compatible with shipping an MIT binary:
+# permissive licences only, and MPL-2.0 (file-level copyleft, fine for unmodified dependencies).
+# No GPL: code from the GPL family projects is integrated by calling their apps, never linked.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Zlib",
+    "Unlicense",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+    # Slint (the desktop app) is offered as GPL-3.0-only OR this OR a commercial licence; the
+    # Royalty-free Desktop licence lets an MIT desktop app link it, with attribution, which the
+    # app shows in Settings → About (Slint's AboutSlint widget). The GPL is not accepted here.
+    "LicenseRef-Slint-Royalty-free-2.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+# Duplicates are warnings, as in Haul: owo-colors pulls supports-color 2 and 3, clap_derive is on
+# syn 3 while the other proc-macros are on syn 2, and Slint's tree (winit, wgpu, fonts) brings a
+# few more generations of windows-sys, objc2 and friends, all upstream.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

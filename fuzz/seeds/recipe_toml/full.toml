@@ -1,0 +1,16 @@
+[meta]
+name = "myapp"
+description = "Team-wide cleanup rules"
+
+[[skip]]
+path = "secrets"
+reason = "production keys"
+
+[[target]]
+id = "myapp-build"
+name = "myapp build output"
+description = "Webpack + Cargo build dirs that always regenerate"
+risk = "safe"
+category = "build"
+paths = ["out", "dist", ".webpack-cache"]
+cleanup = "delete"

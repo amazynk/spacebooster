@@ -1,0 +1,43 @@
+// Large files, by type: sizes, last-opened dates, show in the file manager, open. Built from
+// the component library.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Surface } from "../components/cards.slint";
+import { PageHeader } from "../components/layout.slint";
+import { EmptyState } from "../components/feedback.slint";
+import { GroupCard } from "../rows.slint";
+import { HintBar } from "../components/family.slint";
+import { Ui } from "../state.slint";
+
+export component LargePage inherits Rectangle {
+    ScrollView {
+        VerticalLayout {
+            padding: Theme.space-6;
+            // Room for the undo bar, which floats over the bottom of the page.
+            padding-bottom: Ui.undo-visible ? 96px : Theme.space-6;
+            spacing: Theme.space-3;
+            alignment: start;
+            VerticalLayout {
+                padding-bottom: Theme.space-2;
+                PageHeader {
+                    title: @tr("Large files");
+                    subtitle: Ui.large-summary;
+                }
+            }
+            HintBar { hint: Ui.large-hint; }
+            if Ui.large.length == 0: Surface {
+                min-height: empty.preferred-height;
+                empty := EmptyState {
+                    capy: true;
+                    icon: Ui.searching || Ui.files-searching ? "search" : "check";
+                    title: Ui.searching || Ui.files-searching ? Ui.progress : @tr("No large files found.");
+                }
+            }
+            for g in Ui.large: GroupCard {
+                group: g;
+                show-preview: true;
+            }
+        }
+    }
+}

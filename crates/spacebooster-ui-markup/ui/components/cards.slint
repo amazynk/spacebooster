@@ -1,0 +1,162 @@
+// Cards: the plain surface, the goal card on Home and in areas, and a number tile.
+
+import { Theme } from "../theme.slint";
+import { Card, Focus, Icon } from "../controls.slint";
+import { GoalCardView } from "models.slint";
+
+export { Card }
+
+// A placeholder bar while a number is being measured.
+export component Skeleton inherits Rectangle {
+    border-radius: Theme.radius-sm;
+    background: Theme.skeleton;
+    accessible-role: none;
+}
+
+// A raised panel: card colour, a faint border, the solid edge under it and a top hairline.
+export component Surface inherits Rectangle {
+    in property <bool> hoverable;
+    in property <bool> hovered;
+    background: root.hoverable && root.hovered ? Theme.hover : Theme.card;
+    border-radius: Theme.radius-lg;
+    border-width: 2px;
+    border-color: Theme.border;
+    drop-shadow-blur: 0;
+    drop-shadow-offset-y: Theme.depth-card;
+    drop-shadow-color: root.height > Theme.layer-max ? transparent : Theme.edge;
+    animate background { duration: Theme.motion-fast; }
+    Rectangle {
+        y: 1px;
+        x: root.border-radius / 2;
+        width: root.width - root.border-radius;
+        height: 1px;
+        background: Theme.highlight;
+    }
+    @children
+}
+
+// One goal: icon, title, total and the stale part, with a bar showing how much is stale.
+// Empty goals stay visible but dimmed, so people learn what the app can do.
+export component GoalCard inherits Rectangle {
+    in property <GoalCardView> goal;
+    callback open(string);
+    min-width: 200px;
+    horizontal-stretch: 1;
+    min-height: surface.min-height;
+    preferred-height: body.preferred-height;
+    accessible-role: button;
+    accessible-label: root.goal.title;
+    accessible-description: root.goal.loading ? "" : root.goal.total + ", " + root.goal.stale;
+    accessible-action-default => { root.open(root.goal.id); }
+    forward-focus: focus;
+
+    // As in the prototype: lifts and outlines in gold under the pointer.
+    property <bool> lifted: touch.has-hover && !root.goal.loading;
+    surface := Surface {
+        y: root.lifted ? -2px : 0;
+        animate y { duration: Theme.motion-fast; }
+        border-color: root.lifted ? Theme.gold : Theme.border;
+        animate border-color { duration: Theme.motion-fast; }
+        opacity: root.goal.empty ? 0.55 : 1;
+        body := VerticalLayout {
+            padding-top: 14px;
+            padding-bottom: 14px;
+            padding-left: Theme.space-4;
+            padding-right: Theme.space-4;
+            spacing: 6px;
+            HorizontalLayout {
+                spacing: Theme.space-2;
+                VerticalLayout {
+                    alignment: center;
+                    Icon {
+                        name: root.goal.icon;
+                        width: 16px;
+                        height: 16px;
+                        tint: root.goal.empty ? Theme.muted : Theme.accent-text;
+                    }
+                }
+                Text {
+                    text: root.goal.title;
+                    color: Theme.text;
+                    font-size: Theme.text-sm + 1px;
+                    font-weight: Theme.weight-semibold;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+            }
+            if root.goal.loading: VerticalLayout {
+                spacing: 6px;
+                Skeleton { height: 22px; width: 40%; }
+                Skeleton { height: 12px; width: 70%; }
+            }
+            if !root.goal.loading: Text {
+                text: root.goal.empty ? @tr("Nothing to clean") : root.goal.total;
+                color: Theme.strong;
+                font-size: root.goal.empty ? Theme.text-md : Theme.text-lg;
+                font-weight: Theme.weight-semibold;
+                letter-spacing: -0.3px;
+                accessible-role: none;
+            }
+            if !root.goal.loading: Text {
+                text: root.goal.empty ? " " : root.goal.stale;
+                color: Theme.muted;
+                font-size: Theme.text-xs + 1px;
+                overflow: elide;
+                accessible-role: none;
+            }
+            Rectangle {
+                height: 4px;
+                border-radius: 2px;
+                background: Theme.track;
+                // On every card with something in it: an empty track when nothing is old enough
+                // yet, so the cards line up.
+                opacity: !root.goal.loading && !root.goal.empty ? 1 : 0;
+                Rectangle {
+                    x: 0;
+                    width: parent.width * clamp(root.goal.stale-fraction, 0, 1);
+                    border-radius: 2px;
+                    background: Theme.accent;
+                }
+            }
+        }
+    }
+    touch := TouchArea {
+        enabled: !root.goal.loading;
+        mouse-cursor: pointer;
+        clicked => { root.open(root.goal.id); }
+    }
+    focus := Focus {
+        radius: Theme.radius-lg;
+        activate => { root.open(root.goal.id); }
+    }
+}
+
+// A labelled number: "Freed this month · 42 GB".
+export component StatTile inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <string> detail;
+    in property <string> icon;
+    min-width: 160px;
+    horizontal-stretch: 1;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.label + ": " + root.value;
+    Surface {
+        HorizontalLayout {
+            padding: Theme.space-4;
+            spacing: Theme.space-3;
+            if root.icon != "": VerticalLayout {
+                alignment: start;
+                Icon { name: root.icon; tint: Theme.accent-text; }
+            }
+            VerticalLayout {
+                spacing: 2px;
+                Text { text: root.label; color: Theme.muted; font-size: Theme.text-sm; accessible-role: none; }
+                Text { text: root.value; color: Theme.strong; font-size: Theme.text-lg; font-weight: Theme.weight-semibold; accessible-role: none; }
+                if root.detail != "": Text { text: root.detail; color: Theme.muted; font-size: Theme.text-xs; accessible-role: none; }
+            }
+        }
+    }
+}

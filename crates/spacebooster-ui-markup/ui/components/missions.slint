@@ -1,0 +1,625 @@
+// Missions in the Arcade look (prototype/arcade.html): the run's track, the hero panel, and
+// the mission cards on the board.
+
+import { Theme } from "../theme.slint";
+import { Focus, Icon, InfoButton } from "../controls.slint";
+import { Skeleton } from "cards.slint";
+import { GoalCardView } from "models.slint";
+
+// A small uppercase label over a heading: "NEW RUN", "SCANNING".
+export component Kick inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> gold;
+    in property <bool> filled;
+    spacing: 6px;
+    alignment: start;
+    if root.icon != "": VerticalLayout {
+        alignment: center;
+        Icon { name: root.icon; width: 13px; height: 13px; stroke: 2.4px; filled: root.filled; tint: root.gold ? Theme.gold : Theme.muted; }
+    }
+    Text {
+        text: root.text.to-uppercase();
+        color: root.gold ? Theme.gold : Theme.muted;
+        font-family: Theme.display;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1.1px;
+        vertical-alignment: center;
+    }
+}
+
+// A rounded sticker in an area's colour, with its icon in the colour's dark ink.
+export component Blob inherits Rectangle {
+    in property <string> icon;
+    in property <int> tone;
+    // Greyed out: a locked mission.
+    in property <bool> sunk;
+    in property <length> size: 48px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size * 0.31;
+    background: root.sunk ? Theme.track : Theme.tones[root.tone];
+    drop-shadow-offset-y: root.sunk ? 0 : 3px;
+    drop-shadow-blur: 0;
+    drop-shadow-color: #00000047;
+    accessible-role: none;
+    if !root.sunk: Rectangle {
+        x: root.border-radius / 2;
+        y: 1px;
+        width: root.width - root.border-radius;
+        height: 2px;
+        border-radius: 1px;
+        background: #FFFFFF60;
+    }
+    Icon {
+        name: root.icon;
+        width: root.size * 0.46;
+        height: self.width;
+        stroke: 2.2px;
+        tint: root.sunk ? Theme.faint : Theme.tone-inks[root.tone];
+    }
+}
+
+// A pill on a mission card: gold for safe picks, green for what's in the bag.
+export component Tag inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> bag;
+    height: 19px;
+    width: row.preferred-width + 16px;
+    border-radius: self.height / 2;
+    background: root.bag ? Theme.accent : Theme.gold;
+    row := HorizontalLayout {
+        x: 8px;
+        spacing: 4px;
+        VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 11px; height: 11px; stroke: 2.6px; filled: !root.bag; tint: root.bag ? Theme.on-accent : Theme.gold-ink; }
+        }
+        Text {
+            text: root.text;
+            color: root.bag ? Theme.on-accent : Theme.gold-ink;
+            font-size: 11px;
+            font-weight: 800;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// "Still looking…" on a card whose slow search (large files, duplicates) runs on after the
+// scan: a small spinning ring and the words.
+component Looking inherits HorizontalLayout {
+    spacing: 5px;
+    accessible-role: text;
+    accessible-label: @tr("Still looking…");
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 11px;
+            height: 11px;
+            border-radius: 5.5px;
+            border-width: 2px;
+            border-color: #FFFFFF33;
+            Rectangle {
+                width: 11px;
+                height: 11px;
+                Path {
+                    width: 11px;
+                    height: 11px;
+                    viewbox-width: 22;
+                    viewbox-height: 22;
+                    commands: "M11 2 A9 9 0 0 1 20 11";
+                    stroke: Theme.gold;
+                    stroke-width: 2px;
+                    stroke-line-cap: round;
+                }
+                transform-rotation: Theme.reduce-motion ? 0deg : Math.mod(animation-tick() / 1ms, 900) / 900 * 360deg;
+            }
+        }
+    }
+    Text {
+        text: @tr("Still looking…");
+        color: Theme.muted;
+        font-size: 11px;
+        font-weight: 800;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
+
+// The big panel at the top of Missions: a bright blue face with a warm glow in one corner.
+export component HeroPanel inherits Rectangle {
+    in property <length> inset: 24px;
+    border-radius: 26px;
+    background: @linear-gradient(155deg, #4C5CF0 0%, #3442C6 55%, #2C38AE 100%);
+    border-width: 2px;
+    border-color: #FFFFFF29;
+    drop-shadow-offset-y: 7px;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    min-height: body.preferred-height;
+    Rectangle {
+        border-radius: parent.border-radius;
+        clip: true;
+        Rectangle {
+            x: parent.width - 290px;
+            y: -110px;
+            width: 380px;
+            height: 380px;
+            background: @radial-gradient(circle, #FFE27D52 0%, #FFE27D00 70%);
+        }
+    }
+    body := VerticalLayout {
+        padding: root.inset;
+        padding-left: root.inset + 2px;
+        padding-right: root.inset + 2px;
+        @children
+    }
+}
+
+// Scan, Pick, Clean, Spotless: green dots for what's done, a gold one with a halo for what's
+// next.
+export component RunTrack inherits HorizontalLayout {
+    // How many of the four are done.
+    in property <int> done;
+    property <[string]> names: [@tr("Scan"), @tr("Pick"), @tr("Clean"), @tr("Spotless")];
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.done >= 4
+        ? @tr("Run complete")
+        : @tr("Step {} of 4: {}", root.done + 1, root.names[root.done]);
+    for name[i] in root.names: HorizontalLayout {
+        horizontal-stretch: i == 0 ? 0 : 1;
+        spacing: 8px;
+        if i > 0: VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            padding-left: 4px;
+            padding-right: 4px;
+            Rectangle {
+                height: 6px;
+                border-radius: 3px;
+                background: Theme.track;
+                // The share animates, not the width, so a resize doesn't slide the line.
+                property <float> shown: i <= root.done ? 1 : 0;
+                animate shown { duration: Theme.reduce-motion ? 0ms : 600ms; }
+                Rectangle {
+                    x: 0;
+                    width: parent.width * parent.shown;
+                    border-radius: 3px;
+                    background: Theme.accent;
+                }
+            }
+        }
+        // The dot, with a halo while it's the next step.
+        Rectangle {
+            width: 28px;
+            height: 28px;
+            property <bool> now: i == root.done;
+            if self.now: Rectangle {
+                width: 38px;
+                height: 38px;
+                border-radius: 19px;
+                background: #FFC42E40;
+            }
+            Rectangle {
+                border-radius: 14px;
+                background: i < root.done
+                    ? @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%)
+                    : parent.now ? @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%) : Theme.track;
+                border-width: i < root.done || parent.now ? 0 : 2px;
+                border-color: #FFFFFF33;
+                drop-shadow-offset-y: i < root.done || parent.now ? 2px : 0;
+                drop-shadow-blur: 0;
+                drop-shadow-color: i < root.done ? Theme.accent-edge : Theme.gold-edge;
+                if i < root.done: Icon { name: "check"; width: 14px; height: 14px; stroke: 3.4px; tint: Theme.on-accent; }
+                if i >= root.done: Text {
+                    text: i + 1;
+                    color: i == root.done ? Theme.gold-ink : Theme.faint;
+                    font-family: Theme.display;
+                    font-size: 13px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+        Text {
+            text: name;
+            color: i < root.done ? Theme.text : i == root.done ? Theme.gold : Theme.faint;
+            font-family: Theme.display;
+            font-size: 13.5px;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// One mission: its sticker, title and a line on what it is, what's safe or in the bag, and
+// what it can free (or "Cleared" once this run emptied it).
+export component MissionCard inherits Rectangle {
+    in property <GoalCardView> goal;
+    callback open(string);
+    property <bool> live: !root.goal.loading;
+    property <bool> lifted: touch.has-hover && root.live && !touch.pressed;
+    property <bool> quiet: root.goal.empty || root.goal.cleared;
+    min-height: body.preferred-height + 7px;
+    horizontal-stretch: 1;
+    accessible-role: button;
+    accessible-label: root.goal.title;
+    accessible-description: root.goal.cleared ? @tr("Cleared") : root.goal.loading ? "" : root.goal.empty ? @tr("Nothing to clean") : root.goal.total;
+    accessible-action-default => { root.open(root.goal.id); }
+    forward-focus: focus;
+
+    // Under the face, so the (i) on it takes its own clicks; hover still reaches it.
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: pointer;
+        clicked => { root.open(root.goal.id); }
+    }
+
+    face := Rectangle {
+        y: root.lifted ? -2px : touch.pressed ? 4px : 0;
+        height: body.preferred-height;
+        border-radius: 18px;
+        background: root.quiet ? #2B36A680 : root.lifted ? Theme.raised : Theme.card;
+        border-width: 2px;
+        border-color: root.goal.in-bag != "" ? Theme.accent-hi : root.lifted ? Theme.gold : #FFFFFF17;
+        drop-shadow-offset-y: root.quiet ? 0 : root.lifted ? 7px : touch.pressed ? 1px : 5px;
+        drop-shadow-blur: 0;
+        drop-shadow-color: Theme.edge;
+        animate y, drop-shadow-offset-y, background, border-color { duration: Theme.motion-press; }
+        body := HorizontalLayout {
+            padding-top: 13px;
+            padding-bottom: 13px;
+            padding-left: 14px;
+            padding-right: 14px;
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Blob { icon: root.goal.icon; tone: root.goal.tone; opacity: root.quiet ? 0.6 : 1; }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 3px;
+                HorizontalLayout {
+                    spacing: 4px;
+                    Text {
+                        text: root.goal.title;
+                        color: root.quiet ? Theme.muted : Theme.text;
+                        font-family: Theme.display;
+                        font-size: 15.5px;
+                        font-weight: 600;
+                        overflow: elide;
+                        vertical-alignment: center;
+                        horizontal-stretch: 0;
+                        accessible-role: none;
+                    }
+                    if root.live: InfoButton {
+                        width: 22px;
+                        height: 22px;
+                        title: root.goal.title;
+                        what: root.goal.blurb;
+                        risk: root.goal.risk;
+                        irreversible: root.goal.irreversible;
+                        online-only: root.goal.online-only;
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                // Two lines, cut off below, so the cards in a row line up. (Eliding a wrapped
+                // text draws it on one line.)
+                Rectangle {
+                    height: 34px;
+                    clip: true;
+                    Text {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: self.preferred-height;
+                        text: root.goal.blurb;
+                        color: root.quiet ? Theme.faint : Theme.muted;
+                        font-size: 12.5px;
+                        wrap: word-wrap;
+                        accessible-role: none;
+                    }
+                }
+                if root.goal.in-bag != "" || root.goal.safe != "" || root.goal.looking: HorizontalLayout {
+                    padding-top: 4px;
+                    spacing: 5px;
+                    alignment: start;
+                    if root.goal.in-bag != "": Tag { bag: true; icon: "bag"; text: @tr("{} in bag", root.goal.in-bag); }
+                    if root.goal.in-bag == "" && root.goal.safe != "": Tag { icon: "star"; text: @tr("{} safe", root.goal.safe); }
+                    if root.goal.looking: Looking { }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                if root.goal.loading: Skeleton { width: 56px; height: 20px; }
+                if root.live && root.goal.cleared: Rectangle {
+                    width: stamp.preferred-width + 18px;
+                    height: 24px;
+                    border-radius: 9px;
+                    border-width: 2px;
+                    border-color: Theme.accent-hi;
+                    transform-rotation: -6deg;
+                    stamp := HorizontalLayout {
+                        x: 9px;
+                        spacing: 4px;
+                        VerticalLayout {
+                            alignment: center;
+                            Icon { name: "check"; width: 12px; height: 12px; stroke: 3.4px; tint: Theme.accent-hi; }
+                        }
+                        Text {
+                            text: @tr("Cleared").to-uppercase();
+                            color: Theme.accent-hi;
+                            font-family: Theme.display;
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 0.8px;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+                if root.live && !root.goal.cleared: Text {
+                    text: root.goal.empty ? @tr("Nothing here") : root.goal.total;
+                    color: root.goal.empty ? Theme.faint : Theme.text;
+                    font-family: Theme.display;
+                    font-size: root.goal.empty ? 13px : 19px;
+                    font-weight: 600;
+                    horizontal-alignment: right;
+                    accessible-role: none;
+                }
+            }
+        }
+    }
+    focus := Focus {
+        y: face.y;
+        height: face.height;
+        radius: 18px;
+        activate => { root.open(root.goal.id); }
+    }
+}
+
+// A mission still hidden: before the first scan.
+export component LockedCard inherits Rectangle {
+    min-height: body.preferred-height;
+    horizontal-stretch: 1;
+    border-radius: 18px;
+    border-width: 2px;
+    border-color: #FFFFFF26;
+    background: #2B36A68C;
+    opacity: 0.55;
+    accessible-role: none;
+    body := HorizontalLayout {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        Blob { icon: "lock"; sunk: true; }
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            Text { text: "? ? ?"; color: Theme.text; font-family: Theme.display; font-size: 15.5px; font-weight: 600; }
+            Text { text: @tr("Hidden until you scan"); color: Theme.muted; font-size: 12.5px; }
+        }
+    }
+}
+
+// A mission found during the scan: a little sticker that pops in.
+export component Drop inherits Rectangle {
+    in property <GoalCardView> goal;
+    property <bool> shown;
+    height: 40px;
+    // Its column's width, whatever the name: a long name ends in "…" rather than pushing the
+    // card past the others.
+    min-width: 150px;
+    horizontal-stretch: 1;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.goal.title + ", " + root.goal.total;
+    border-radius: 14px;
+    background: Theme.card;
+    drop-shadow-offset-y: 3px;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+    opacity: root.shown ? 1 : 0;
+    animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; }
+    init => { root.shown = true; }
+    row := HorizontalLayout {
+        padding-left: 5px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Blob { icon: root.goal.icon; tone: root.goal.tone; size: 30px; }
+        }
+        Text { text: root.goal.title; color: Theme.text; font-size: 12.5px; font-weight: 800; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0; accessible-role: none; }
+        Text { text: root.goal.total; color: Theme.gold; font-family: Theme.display; font-size: 13.5px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; accessible-role: none; }
+    }
+}
+
+// The big green button that cleans: press and hold until it fills (850 ms). Let go early and
+// nothing happens but a nudge. Keyboard and assistive technology press it once.
+export component HoldButton inherits Rectangle {
+    in property <string> text;
+    in property <string> label: self.text;
+    in property <bool> enabled: true;
+    callback done();
+    callback short();
+    // Every 110 ms while held, with how far along it is (for a rising tone).
+    callback step(float);
+    property <bool> holding: touch.pressed && root.enabled && !root.fired;
+    property <bool> fired;
+    property <float> fill: root.holding ? 1 : 0;
+    animate fill { duration: root.holding ? 850ms : 160ms; easing: linear; }
+    height: 58px + 6px;
+    min-width: row.preferred-width + 60px;
+    horizontal-stretch: 0;
+    opacity: root.enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: @tr("Press and hold");
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.done(); } }
+    forward-focus: focus;
+    Timer {
+        interval: 110ms;
+        running: root.holding;
+        triggered => { root.step(root.fill); }
+    }
+    Timer {
+        interval: 850ms;
+        running: root.holding;
+        triggered => {
+            root.fired = true;
+            root.done();
+        }
+    }
+    face := Rectangle {
+        y: touch.pressed && root.enabled ? 5px : 0;
+        height: 58px;
+        border-radius: 18px;
+        background: @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%);
+        drop-shadow-offset-y: touch.pressed && root.enabled ? 1px : 6px;
+        drop-shadow-blur: 0;
+        drop-shadow-color: Theme.accent-edge;
+        animate y, drop-shadow-offset-y { duration: Theme.motion-press; }
+        // What's held so far fills in gold from the left.
+        Rectangle {
+            border-radius: parent.border-radius;
+            clip: true;
+            Rectangle {
+                x: 0;
+                width: parent.width * root.fill;
+                background: @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%);
+            }
+        }
+        Rectangle {
+            x: parent.border-radius / 2;
+            y: 1px;
+            width: parent.width - parent.border-radius;
+            height: 2px;
+            background: #FFFFFF59;
+        }
+        row := HorizontalLayout {
+            alignment: center;
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                Icon { name: "sparkle"; width: 22px; height: 22px; stroke: 2.2px; tint: Theme.on-accent; }
+            }
+            Text {
+                text: root.text;
+                color: Theme.on-accent;
+                font-family: Theme.display;
+                font-size: Theme.text-lg;
+                font-weight: 700;
+                vertical-alignment: center;
+            }
+        }
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.up {
+                if !root.fired { root.short(); }
+                root.fired = false;
+            }
+        }
+    }
+    focus := Focus {
+        enabled: root.enabled;
+        y: face.y;
+        height: face.height;
+        radius: 18px;
+        activate => { if root.enabled { root.done(); } }
+    }
+}
+
+// A page heading and the line under it.
+export component PageTitle inherits VerticalLayout {
+    in property <string> title;
+    in property <string> text;
+    spacing: 6px;
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-family: Theme.display;
+        font-size: 30px;
+        font-weight: 700;
+        wrap: word-wrap;
+        accessible-role: AccessibleRole.text;
+    }
+    if root.text != "": Text { text: root.text; color: Theme.muted; font-size: 14.5px; wrap: word-wrap; }
+}
+
+// A square icon button: take out, restore one, close.
+export component MiniButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    callback clicked();
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: touch.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    Icon { name: root.icon; width: 16px; height: 16px; stroke: 2.2px; tint: touch.has-hover ? Theme.text : Theme.muted; }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+    focus := Focus {
+        radius: 9px;
+        activate => { root.clicked(); }
+    }
+}
+
+// Three stars in a row, gold for each earned.
+export component StarRow inherits HorizontalLayout {
+    in property <int> stars;
+    in property <length> size: 18px;
+    spacing: 2px;
+    accessible-role: AccessibleRole.text;
+    accessible-label: @tr("{} of 3 stars", root.stars);
+    for i in 3: VerticalLayout {
+        alignment: center;
+        Icon {
+            name: "star";
+            width: root.size;
+            height: root.size;
+            filled: true;
+            stroke: 1px;
+            tint: i < root.stars ? Theme.gold : #FFFFFF29;
+        }
+    }
+}
+
+// A trophy's round gold medal, or a grey one with a lock until it's earned.
+export component Medal inherits Rectangle {
+    in property <string> icon;
+    in property <bool> on: true;
+    in property <length> size: 56px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.on ? @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%) : Theme.track;
+    border-width: root.on ? 4px : 3px;
+    border-color: root.on ? #FFFFFF59 : #FFFFFF1F;
+    drop-shadow-offset-y: root.on ? 4px : 0;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.gold-edge;
+    accessible-role: none;
+    Icon {
+        name: root.icon;
+        width: root.size * 0.43;
+        height: self.width;
+        stroke: 2.4px;
+        tint: root.on ? Theme.gold-ink : Theme.faint;
+    }
+}

@@ -1,0 +1,377 @@
+// The one template every goal screen is an instance of: header, one
+// staleness filter (plus an optional extra chip row), the grouped list, and a clean bar.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Button, Icon } from "../controls.slint";
+import { Surface } from "cards.slint";
+import { Blob, Tag } from "missions.slint";
+import { ChipRow, FilterChip } from "chips.slint";
+import { Crumbs, GoalHeader } from "layout.slint";
+import { GroupHeader, GroupList, SkeletonRow } from "lists.slint";
+import { EmptyState } from "feedback.slint";
+import { GoalGroupView } from "models.slint";
+import { HintBar } from "family.slint";
+import { AppHint } from "../types.slint";
+
+// The bar at the bottom: what's ticked here, and the way to Review, where cleaning happens.
+export component GoalCleanBar inherits Rectangle {
+    // "3 selected here · 10.9 GB".
+    in property <string> selection;
+    // "Review 5 items · 20.1 GB".
+    in property <string> review-text;
+    in property <bool> can-review;
+    callback review();
+    // A floating dock, as on the bag.
+    height: 76px;
+    Rectangle {
+        x: Theme.space-5;
+        y: 4px;
+        width: parent.width - 2 * Theme.space-5;
+        height: 60px;
+        border-radius: 20px;
+        background: #1D2480;
+        border-width: 2px;
+        border-color: #FFFFFF29;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-blur: 0;
+        drop-shadow-color: Theme.edge;
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 10px;
+            spacing: Theme.space-3;
+            VerticalLayout {
+                alignment: center;
+                Icon { name: "bag"; width: 18px; height: 18px; tint: Theme.muted; }
+            }
+            Text {
+                text: root.selection;
+                color: Theme.text;
+                font-size: Theme.text-sm + 1px;
+                font-weight: 700;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                accessible-role: AccessibleRole.text;
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    text: root.review-text;
+                    icon: "bag";
+                    primary: true;
+                    enabled: root.can-review;
+                    clicked => { root.review(); }
+                }
+            }
+        }
+    }
+}
+
+export component GoalScreen inherits Rectangle {
+    // The breadcrumbs: "Home › Apps › {title}".
+    in property <string> home-label: @tr("Home");
+    in property <string> area;
+    in property <string> title;
+    in property <string> description;
+    in property <string> total;
+    // "31 GB" under "Not used in 6 mo"; no figure when the label is empty (View all).
+    in property <string> stale;
+    in property <string> stale-label;
+    in property <string> selected;
+    in property <bool> loading;
+    // The mission's sticker, and how much of it is in the bag (0 to 1).
+    in property <string> icon;
+    in property <int> tone;
+    in property <float> bag-fraction;
+
+    in property <string> filter-label;
+    // Under the filter: what it does; nothing when empty.
+    in property <string> filter-hint;
+    // "Select recommended · 11.9 GB", and whether there's anything to select or clear.
+    in property <string> recommend-text: @tr("Select recommended");
+    in property <bool> can-recommend;
+    in property <bool> can-clear;
+    in property <[string]> filter-options;
+    in property <int> filter;
+    // An optional second row of on/off chips ("iPhone", "Android").
+    in property <[string]> extra-options;
+    in property <[bool]> extra-selected;
+
+    in property <[GoalGroupView]> groups;
+    // Some rows have buttons, so every row keeps a column for them.
+    in property <bool> actions;
+    // What the tables are sorted by (0 as found, 1 the date, 2 size), and which way.
+    in property <int> sort-key;
+    in property <bool> sort-flipped;
+    in property <string> tick-label;
+    in property <string> expand-label;
+    in property <string> empty-title;
+    in property <string> empty-text;
+
+    in property <string> selection;
+    in property <string> review-text: @tr("Review");
+    in property <bool> can-review;
+
+    callback pick-filter(int);
+    callback toggle-extra(int);
+    callback toggle-group(string);
+    callback toggle-item(string);
+    callback expand-item(string);
+    // A suggestion of one of Amazynk's apps for this goal (none: nothing shown).
+    in property <AppHint> hint;
+    callback act(string);
+    callback sort(int);
+    callback go-home();
+    callback go-area();
+    callback select-recommended();
+    callback clear-selection();
+    callback review();
+
+    background: transparent;
+
+    VerticalLayout {
+        VerticalLayout {
+            vertical-stretch: 0;
+            padding: Theme.space-5;
+            padding-bottom: Theme.space-4;
+            spacing: Theme.space-4;
+            VerticalLayout {
+                spacing: Theme.space-2;
+                Crumbs {
+                    home: root.home-label;
+                    area: root.area;
+                    here: root.title;
+                    go-home => { root.go-home(); }
+                    go-area => { root.go-area(); }
+                }
+                HorizontalLayout {
+                    spacing: 16px;
+                    if root.icon != "": VerticalLayout {
+                        alignment: start;
+                        Blob { icon: root.icon; tone: root.tone; size: 60px; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        spacing: 4px;
+                        Text {
+                            text: root.title;
+                            color: Theme.text;
+                            font-family: Theme.display;
+                            font-size: 30px;
+                            font-weight: 700;
+                            accessible-role: AccessibleRole.text;
+                        }
+                        Text { text: root.description; color: Theme.muted; font-size: 14px; wrap: word-wrap; }
+                    }
+                }
+            }
+            // One of Amazynk's apps, when one fits this goal.
+            HintBar { hint: root.hint; }
+            // What's left in here, and how much of it is already in the bag.
+            Surface {
+                min-height: left.preferred-height;
+                left := VerticalLayout {
+                    padding: 14px;
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Text { text: @tr("Left in here"); color: Theme.muted; font-size: 12.5px; font-weight: 800; vertical-alignment: center; }
+                        Text {
+                            text: root.loading ? "…" : root.total;
+                            color: Theme.text;
+                            font-family: Theme.display;
+                            font-size: 20px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            accessible-role: AccessibleRole.text;
+                            accessible-label: @tr("Total") + ": " + root.total;
+                        }
+                        if root.selected != "—" && root.selected != "": VerticalLayout {
+                            alignment: center;
+                            Tag { bag: true; icon: "bag"; text: @tr("{} in your bag", root.selected); }
+                        }
+                        Rectangle { horizontal-stretch: 1; }
+                        if root.stale-label != "": Text {
+                            text: root.stale-label + " · " + root.stale;
+                            color: Theme.muted;
+                            font-size: 12.5px;
+                            vertical-alignment: center;
+                        }
+                    }
+                    // Orange for what can still go, green for what's in the bag.
+                    Rectangle {
+                        height: 18px;
+                        border-radius: 9px;
+                        background: Theme.track;
+                        clip: true;
+                        // The shares animate, not the widths, so a resize doesn't slide the bar.
+                        property <float> left: root.loading ? 0 : 1 - clamp(root.bag-fraction, 0, 1);
+                        property <float> bag: clamp(root.bag-fraction, 0, 1);
+                        animate left, bag { duration: Theme.motion; }
+                        Rectangle {
+                            x: 0;
+                            width: parent.width * parent.left;
+                            background: @linear-gradient(180deg, #FFB45E 0%, Theme.junk 100%);
+                        }
+                        Rectangle {
+                            x: parent.width * (1 - parent.bag);
+                            width: parent.width * parent.bag;
+                            background: @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%);
+                        }
+                        Rectangle { x: 0; y: 3px; height: 4px; background: #FFFFFF40; }
+                    }
+                }
+            }
+            VerticalLayout {
+                spacing: Theme.space-2;
+                HorizontalLayout {
+                    spacing: Theme.space-2;
+                    if root.filter-options.length > 0: ChipRow {
+                        label: root.filter-label;
+                        options: root.filter-options;
+                        selected: root.filter;
+                        picked(i) => { root.pick-filter(i); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    VerticalLayout {
+                        alignment: center;
+                        Button {
+                            text: @tr("Clear picks");
+                            label: @tr("Clear selection");
+                            icon: "close";
+                            enabled: root.can-clear;
+                            clicked => { root.clear-selection(); }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Button {
+                            text: root.recommend-text;
+                            gold: true;
+                            icon: "star";
+                            icon-filled: true;
+                            enabled: root.can-recommend;
+                            clicked => { root.select-recommended(); }
+                        }
+                    }
+                }
+                if root.filter-hint != "": Text {
+                    text: root.filter-hint;
+                    color: Theme.muted;
+                    font-size: Theme.text-xs + 1px;
+                }
+            }
+            if root.extra-options.length > 0: HorizontalLayout {
+                spacing: Theme.space-2;
+                alignment: start;
+                for o[i] in root.extra-options: FilterChip {
+                    text: o;
+                    selected: root.extra-selected[i];
+                    clicked => { root.toggle-extra(i); }
+                }
+            }
+        }
+        // The tables.
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: Theme.space-5;
+            padding-right: Theme.space-5;
+            padding-bottom: Theme.space-5;
+            alignment: start;
+            if root.loading: Rectangle {
+                background: Theme.card;
+                border-radius: Theme.radius-lg;
+                border-width: 1px;
+                border-color: Theme.border;
+                VerticalLayout {
+                    SkeletonRow { }
+                    SkeletonRow { }
+                    SkeletonRow { }
+                }
+            }
+            if !root.loading && root.groups.length == 0: EmptyState {
+                capy: true;
+                title: root.empty-title;
+                text: root.empty-text;
+            }
+            // One group: one table, whose header stays put while its rows scroll.
+            // The card takes the room there is, up to its rows' height; the rows scroll inside it.
+            if !root.loading && root.groups.length == 1: Rectangle {
+                background: Theme.card;
+                border-radius: Theme.radius-lg;
+                border-width: 1px;
+                border-color: Theme.border;
+                clip: self.height < Theme.layer-max;
+                // As tall as its rows, or the room there is (the layout shrinks it towards its
+                // minimum); the rows scroll inside.
+                preferred-height: 38px + 1px + rows.preferred-height + 2px;
+                max-height: self.preferred-height;
+                min-height: 160px;
+                VerticalLayout {
+                    padding: 1px;
+                    GroupHeader {
+                        group: root.groups[0];
+                        tick-label: root.tick-label;
+                        actions: root.actions;
+                        sort-key: root.sort-key;
+                        sort-flipped: root.sort-flipped;
+                        toggle(id) => { root.toggle-group(id); }
+                        sort(key) => { root.sort(key); }
+                    }
+                    Rectangle { height: 1px; background: Theme.hair; }
+                    ScrollView {
+                        vertical-stretch: 1;
+                        min-height: 0;
+                        // The rows are a card of their own, not a layout: say how tall they are,
+                        // or the scroll area squeezes them into what's on show.
+                        content-height: rows.preferred-height;
+                        rows := GroupList {
+                            group: root.groups[0];
+                            plain: true;
+                            show-header: false;
+                            actions: root.actions;
+                            tick-label: root.tick-label;
+                            expand-label: root.expand-label;
+                            toggle-group(id) => { root.toggle-group(id); }
+                            toggle-item(id) => { root.toggle-item(id); }
+                            expand-item(id) => { root.expand-item(id); }
+                            act(id) => { root.act(id); }
+                        }
+                    }
+                }
+            }
+            // Several groups: a table each, with its own header and tick-all, scrolling
+            // together.
+            if !root.loading && root.groups.length > 1: ScrollView {
+                preferred-height: tables.preferred-height;
+                max-height: tables.preferred-height;
+                tables := VerticalLayout {
+                    spacing: Theme.space-3;
+                    // Room for the scroll bar, so it doesn't sit on the cards.
+                    padding-right: Theme.space-3;
+                    for g in root.groups: GroupList {
+                        group: g;
+                        sort-key: root.sort-key;
+                        sort-flipped: root.sort-flipped;
+                        sort(key) => { root.sort(key); }
+                        tick-label: root.tick-label;
+                        expand-label: root.expand-label;
+                        toggle-group(id) => { root.toggle-group(id); }
+                        toggle-item(id) => { root.toggle-item(id); }
+                        expand-item(id) => { root.expand-item(id); }
+                        act(id) => { root.act(id); }
+                    }
+                }
+            }
+        }
+        GoalCleanBar {
+            selection: root.selection;
+            review-text: root.review-text;
+            can-review: root.can-review;
+            review => { root.review(); }
+        }
+    }
+}

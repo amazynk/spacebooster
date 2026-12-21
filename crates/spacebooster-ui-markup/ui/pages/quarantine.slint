@@ -1,0 +1,266 @@
+// The Safety net (quarantine) in the Arcade look: what's held and for how long, Restore, and
+// Delete now behind a dialog; the lifetime recap on top.
+
+import { NetNapCapy } from "../components/capy-scenes.slint";
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Icon } from "../controls.slint";
+import { Button } from "../components/buttons.slint";
+import { Surface } from "../components/cards.slint";
+import { Blob, PageTitle } from "../components/missions.slint";
+import { SessionView, Page } from "../types.slint";
+import { Ui } from "../state.slint";
+import { HintBar } from "../components/family.slint";
+
+// One earlier clean: when, what and how much, the time left, Restore and Delete now.
+component SessionCard inherits Surface {
+    in property <SessionView> session;
+    min-height: row.preferred-height;
+    row := HorizontalLayout {
+        padding: 14px;
+        padding-left: 16px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Blob { icon: "shield"; tone: root.session.expiring ? 1 : 3; size: 38px; }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.session.title;
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: 14.5px;
+                font-weight: 600;
+                overflow: elide;
+            }
+            Text {
+                text: root.session.detail + " · " + root.session.size + " · " + root.session.left;
+                color: root.session.expiring ? Theme.warn : Theme.muted;
+                font-size: 12px;
+                overflow: elide;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: @tr("Restore");
+                label: @tr("Restore {}", root.session.title);
+                icon: "undo";
+                enabled: root.session.alive;
+                clicked => { Ui.restore-session(root.session.id); }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: @tr("Delete now");
+                label: @tr("Delete {} now", root.session.title);
+                icon: "trash";
+                danger: true;
+                enabled: root.session.alive;
+                clicked => { Ui.purge-session(root.session.id); }
+            }
+        }
+    }
+}
+
+// Asks before a session is deleted for good.
+component DeleteDialog inherits Rectangle {
+    in property <SessionView> session;
+    forward-focus: keep;
+    Rectangle {
+        background: Theme.scrim;
+        TouchArea { clicked => { Ui.cancel-purge(); } }
+    }
+    Rectangle {
+        width: min(440px, root.width - 48px);
+        height: body.preferred-height;
+        border-radius: 24px;
+        background: Theme.raised;
+        border-width: 2px;
+        border-color: #FFFFFF2E;
+        drop-shadow-offset-y: 7px;
+        drop-shadow-blur: 0;
+        drop-shadow-color: Theme.edge;
+        accessible-role: AccessibleRole.groupbox;
+        accessible-label: @tr("Delete for good?");
+        TouchArea { }
+        body := VerticalLayout {
+            padding: 24px;
+            spacing: 12px;
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 52px;
+                    height: 52px;
+                    border-radius: 16px;
+                    background: Theme.bad-deep;
+                    Icon { name: "trash"; width: 24px; height: 24px; stroke: 2.2px; tint: Theme.bad; }
+                }
+            }
+            Text {
+                text: @tr("Delete for good?");
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: 22px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                accessible-role: AccessibleRole.text;
+            }
+            Text {
+                text: @tr("{} from {} will be gone for good. This can't be undone, and Restore won't bring it back.", root.session.size, root.session.title);
+                color: Theme.muted;
+                font-size: 13.5px;
+                wrap: word-wrap;
+                horizontal-alignment: center;
+            }
+            // Want a copy somewhere first? Zynk sends it to another device.
+            HintBar { hint: Ui.purge-hint; }
+            HorizontalLayout {
+                padding-top: 6px;
+                alignment: center;
+                spacing: 12px;
+                keep := Button {
+                    text: @tr("Keep it");
+                    clicked => { Ui.cancel-purge(); }
+                }
+                Button {
+                    text: @tr("Delete for good");
+                    label: @tr("Confirm: delete {} for good", root.session.title);
+                    icon: "trash";
+                    armed: true;
+                    clicked => { Ui.purge-session(root.session.id); }
+                }
+            }
+        }
+    }
+}
+
+export component QuarantinePage inherits Rectangle {
+    ScrollView {
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                max-width: 900px;
+                horizontal-stretch: 1;
+                padding: Theme.space-6;
+                padding-top: Theme.space-5;
+                spacing: 14px;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 14px;
+                    VerticalLayout {
+                        alignment: center;
+                        Blob { icon: "shield"; tone: 3; }
+                    }
+                    PageTitle {
+                        horizontal-stretch: 1;
+                        title: @tr("Safety net");
+                        text: @tr("Cleaned things wait here until their time runs out. Restore puts everything back exactly where it was.");
+                    }
+                }
+                // Since the start, and what's held now.
+                Surface {
+                    min-height: recap.preferred-height;
+                    recap := HorizontalLayout {
+                        padding: 16px;
+                        padding-left: 18px;
+                        padding-right: 18px;
+                        spacing: 16px;
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 52px;
+                                height: 52px;
+                                border-radius: 26px;
+                                background: @linear-gradient(180deg, #7FD8FF 0%, #2E9BE0 100%);
+                                drop-shadow-offset-y: 3px;
+                                drop-shadow-blur: 0;
+                                drop-shadow-color: #1A5F94;
+                                Icon { name: "gem"; width: 26px; height: 26px; stroke: 2.2px; tint: #FFFFFF; }
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: @tr("Since you started using Spacebooster"); color: Theme.muted; font-size: 12px; font-weight: 800; }
+                            Text {
+                                text: @tr("{} freed", Ui.lifetime);
+                                color: Theme.gold;
+                                font-family: Theme.display;
+                                font-size: 32px;
+                                font-weight: 700;
+                                accessible-role: AccessibleRole.text;
+                                accessible-label: Ui.recap-headline;
+                            }
+                            Text { text: Ui.recap-detail; color: Theme.muted; font-size: 12px; wrap: word-wrap; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Text { text: @tr("Held here now"); color: Theme.muted; font-size: 12px; font-weight: 800; horizontal-alignment: right; }
+                            Text { text: Ui.held; color: Theme.text; font-family: Theme.display; font-size: 17px; font-weight: 600; horizontal-alignment: right; }
+                        }
+                    }
+                }
+                if Ui.sessions.length == 0: Surface {
+                    min-height: empty.preferred-height;
+                    empty := VerticalLayout {
+                        padding: 32px;
+                        spacing: 8px;
+                        // Nothing in the net, so Capy naps in it.
+                        HorizontalLayout {
+                            alignment: center;
+                            NetNapCapy { }
+                        }
+                        Text {
+                            text: @tr("The Safety net is empty");
+                            color: Theme.text;
+                            font-family: Theme.display;
+                            font-size: 18px;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            accessible-role: AccessibleRole.text;
+                        }
+                        Text {
+                            text: @tr("When you clean, things land here first so you can always change your mind.");
+                            color: Theme.muted;
+                            font-size: 13.5px;
+                            wrap: word-wrap;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+                for s in Ui.sessions: SessionCard { session: s; }
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: start;
+                    Text {
+                        text: @tr("Things that skip the Safety net (rebuilds, the Trash, system cleanups) aren't listed here.");
+                        color: Theme.muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                    }
+                    Button {
+                        text: @tr("Safety net settings");
+                        ghost: true;
+                        small: true;
+                        clicked => { Ui.go(Page.settings); }
+                    }
+                }
+            }
+        }
+    }
+    for s in Ui.sessions: Rectangle {
+        if s.id == Ui.purge-armed: DeleteDialog {
+            width: root.width;
+            height: root.height;
+            session: s;
+            init => { self.focus(); }
+        }
+    }
+}

@@ -1,0 +1,173 @@
+// Trophies in the Arcade look: your level and rank, the tallies, every trophy with how far
+// along it is, and the road of ranks.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Surface } from "../components/cards.slint";
+import { LevelBadge, Meter } from "../components/frame.slint";
+import { Kick, Medal, PageTitle } from "../components/missions.slint";
+import { TrophyView } from "../components/models.slint";
+import { Ui } from "../state.slint";
+
+component Tally inherits VerticalLayout {
+    in property <string> value;
+    in property <string> text;
+    alignment: center;
+    spacing: 2px;
+    Text { text: root.value; color: Theme.text; font-family: Theme.display; font-size: 24px; font-weight: 600; horizontal-alignment: center; }
+    Text { text: root.text; color: Theme.muted; font-size: 12px; font-weight: 800; horizontal-alignment: center; }
+}
+
+component TrophyCard inherits Surface {
+    in property <TrophyView> trophy;
+    min-height: body.preferred-height;
+    horizontal-stretch: 1;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.trophy.name + (root.trophy.on ? ", " + @tr("unlocked") : ", " + @tr("locked"));
+    accessible-description: root.trophy.say;
+    body := VerticalLayout {
+        padding: 14px;
+        spacing: 6px;
+        HorizontalLayout { alignment: center; Medal { icon: root.trophy.icon; on: root.trophy.on; } }
+        Text {
+            text: root.trophy.name;
+            color: root.trophy.on ? Theme.text : Theme.muted;
+            font-family: Theme.display;
+            font-size: 14.5px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            accessible-role: none;
+        }
+        Text { text: root.trophy.say; color: Theme.muted; font-size: 12px; wrap: word-wrap; horizontal-alignment: center; accessible-role: none; }
+        if root.trophy.progress != "": VerticalLayout {
+            padding-top: 4px;
+            spacing: 4px;
+            Meter {
+                height: 8px;
+                fraction: root.trophy.fraction;
+                fill: root.trophy.on
+                    ? @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%)
+                    : @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%);
+            }
+            Text { text: root.trophy.progress; color: Theme.muted; font-size: 12px; horizontal-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+export component TrophiesPage inherits Rectangle {
+    property <int> cols: max(1, Math.floor((min(root.width, 964px) - 64px + 12px) / (190px + 12px)));
+    ScrollView {
+        HorizontalLayout {
+            alignment: center;
+            VerticalLayout {
+                max-width: 900px;
+                horizontal-stretch: 1;
+                padding: Theme.space-6;
+                padding-top: Theme.space-5;
+                spacing: 14px;
+                alignment: start;
+                PageTitle {
+                    title: @tr("Trophies");
+                    text: @tr("Every GB you free is 10 XP. Undo something and its XP goes back too.");
+                }
+                // Your level, and the tallies.
+                Surface {
+                    min-height: lv.preferred-height;
+                    lv := HorizontalLayout {
+                        padding: 20px;
+                        padding-left: 22px;
+                        spacing: 18px;
+                        VerticalLayout {
+                            alignment: center;
+                            LevelBadge { level: Ui.level; size: 72px; }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            spacing: 6px;
+                            Kick { gold: true; text: @tr("Level {}", Ui.level); }
+                            Text { text: Ui.rank; color: Theme.text; font-family: Theme.display; font-size: 26px; font-weight: 600; accessible-role: AccessibleRole.text; }
+                            Meter { height: 16px; fraction: Ui.xp-fraction; fill: @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%); }
+                            Text { text: Ui.xp-text; color: Theme.muted; font-size: 13px; }
+                        }
+                        HorizontalLayout {
+                            width: 330px;
+                            spacing: 8px;
+                            Tally { value: Ui.freed-total; text: @tr("freed all-time"); }
+                            Tally { value: Ui.cleanups; text: @tr("cleanups"); }
+                            Tally { value: Ui.streak; text: @tr("months in a row"); }
+                        }
+                    }
+                }
+                Text {
+                    text: @tr("Trophies · {}", Ui.trophy-count);
+                    color: Theme.text;
+                    font-family: Theme.display;
+                    font-size: 17px;
+                    font-weight: 600;
+                    accessible-role: AccessibleRole.text;
+                }
+                for r in Math.ceil(Ui.trophies.length / root.cols): HorizontalLayout {
+                    spacing: 12px;
+                    for c in root.cols: VerticalLayout {
+                        min-width: 150px;
+                        preferred-width: 150px;
+                        horizontal-stretch: 1;
+                        if r * root.cols + c < Ui.trophies.length: TrophyCard { trophy: Ui.trophies[r * root.cols + c]; }
+                    }
+                }
+                Text {
+                    text: @tr("Ranks");
+                    color: Theme.text;
+                    font-family: Theme.display;
+                    font-size: 17px;
+                    font-weight: 600;
+                    accessible-role: AccessibleRole.text;
+                }
+                // The road: each rank, reached ones in gold, yours ringed.
+                Surface {
+                    min-height: road.preferred-height;
+                    road := HorizontalLayout {
+                        padding: 16px;
+                        spacing: 4px;
+                        for k in Ui.ranks: VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 6px;
+                            accessible-role: AccessibleRole.text;
+                            accessible-label: @tr("Level {}: {}, from {}", k.level, k.name, k.xp);
+                            HorizontalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 30px;
+                                    height: 30px;
+                                    border-radius: 15px;
+                                    background: k.level <= Ui.level ? @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%) : Theme.track;
+                                    border-width: k.level == Ui.level ? 3px : 0;
+                                    border-color: #FFFFFF;
+                                    Text {
+                                        text: k.level;
+                                        color: k.level <= Ui.level ? Theme.gold-ink : Theme.faint;
+                                        font-family: Theme.display;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                        accessible-role: none;
+                                    }
+                                }
+                            }
+                            Text {
+                                text: k.name;
+                                color: k.level <= Ui.level ? Theme.text : Theme.faint;
+                                font-size: 11px;
+                                font-weight: 800;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                                accessible-role: none;
+                            }
+                            Text { text: k.xp; color: Theme.faint; font-size: 10.5px; horizontal-alignment: center; accessible-role: none; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

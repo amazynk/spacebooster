@@ -1,0 +1,196 @@
+// Data for the goal components. The Rust side fills these in with
+// every text already translated and formatted; the gallery fills them with sample data.
+
+// A small label on a row or card: "In use", "No lockfile", "Can't be undone".
+export struct BadgeView {
+    text: string,
+    // 0 neutral, 1 warning, 2 danger, 3 good, 4 info.
+    tone: int,
+}
+
+// One part of an item, shown when the row is expanded, with how it comes back.
+export struct PartView {
+    name: string,
+    size: string,
+    // "`npm install`", "Xcode → Settings → Components".
+    how: string,
+}
+
+// One row of a goal screen: a simulator, a project, a cache, a game.
+export struct GoalItemView {
+    id: string,
+    icon: string,
+    name: string,
+    // "iOS 17.5 · iPhone 15 Pro", "~/Work/shop · Node + Rust".
+    detail: string,
+    size: string,
+    // "25 Jul 2021": the date, under the group's date column ("Last changed").
+    last-used: string,
+    // "4 years ago", under the date; empty when there's no date.
+    ago: string,
+    badges: [BadgeView],
+    parts: [PartView],
+    ticked: bool,
+    // Can't be ticked at all (running, booted, in use).
+    locked: bool,
+    // Removing it can't be undone; it needs its own tick in the confirm sheet.
+    permanent: bool,
+    expanded: bool,
+    // A button in place of the tick: "Uninstall…" for apps, which the system removes.
+    action: string,
+    // What it's read as: "Uninstall Discord".
+    action-label: string,
+    // The button works (some apps can't be uninstalled from here).
+    can-act: bool,
+    // One of Amazynk's apps to open it in (empty for none), and the button's words.
+    app: string,
+    app-label: string,
+}
+
+// A group of rows: "iPhone", "Android", one project.
+export struct GoalGroupView {
+    id: string,
+    title: string,
+    // "4 items · 18.2 GB".
+    detail: string,
+    size: string,
+    ticked: bool,
+    mixed: bool,
+    // Something in it can be ticked, so the header has a tick-all.
+    tickable: bool,
+    // The title of the date column: "Last opened", "Last changed".
+    when-label: string,
+    // Its rows have buttons, so the table has a column for them.
+    actions: bool,
+    items: [GoalItemView],
+}
+
+// A goal on Home or in an area: icon, title, total and the stale part.
+export struct GoalCardView {
+    id: string,
+    icon: string,
+    title: string,
+    // "38 GB".
+    total: string,
+    // "31 GB not used in 6 months".
+    stale: string,
+    // 0..1, the stale share of the total, for the card's bar.
+    stale-fraction: float,
+    // Nothing found: drawn dimmed with `stale` as "Nothing to clean".
+    empty: bool,
+    // Still measuring: drawn as a skeleton.
+    loading: bool,
+    // Found some, still looking for more (large files and duplicates after the scan).
+    looking: bool,
+    // One line on what it is, for a mission card.
+    blurb: string,
+    // Its area's colour, an index into Theme.tones.
+    tone: int,
+    // "4 GB" of safe picks not yet in the bag, and "2 GB" already in it; empty when none.
+    safe: string,
+    in-bag: string,
+    // Emptied this run: stamped "Cleared".
+    cleared: bool,
+    // For its (i): 0 safe, 1 check first, 2 careful; and what cleaning it does.
+    risk: int,
+    irreversible: bool,
+    online-only: bool,
+}
+
+// One line of the confirm sheet.
+export struct ConfirmLine {
+    id: string,
+    text: string,
+    size: string,
+    // For "can't be undone" lines: ticked by the user, one by one.
+    ticked: bool,
+}
+
+// An area on Home: its title and its goals' cards, ranked.
+export struct AreaView {
+    id: string,
+    // "Files", "Developer".
+    title: string,
+    // "12 GB to free", or empty while nothing is measured.
+    detail: string,
+    cards: [GoalCardView],
+    icon: string,
+    tone: int,
+    // Safe picks in this area not yet in the bag ("6 GB"), for its Pick safe button.
+    safe: string,
+    // This run's stars (0 to 3): one for cleaning anything here, two once more safe space is
+    // gone than left, three when none is left. "4 GB safe left", and how much safe space is gone.
+    stars: int,
+    safe-left: string,
+    safe-done: float,
+}
+
+// A trophy: unlocked or not, and how far along when it counts up to something.
+export struct TrophyView {
+    id: string,
+    icon: string,
+    name: string,
+    say: string,
+    on: bool,
+    // 0 to 1, and "38 GB / 50 GB"; empty for a one-off.
+    fraction: float,
+    progress: string,
+}
+
+// A piece of confetti, for the software renderer (on wgpu the effects come as images).
+export struct FxPiece {
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    angle: angle,
+    color: color,
+    dot: bool,
+}
+
+// One step on the road of ranks.
+export struct RankView {
+    level: int,
+    name: string,
+    xp: string,
+}
+
+// One item in Review: what it is, where, its size; permanent ones carry the user's own tick,
+// apps their uninstall button.
+export struct ReviewItemView {
+    id: string,
+    name: string,
+    // How it comes back, or why it needs a look: "Download it again in Xcode → Settings".
+    detail: string,
+    size: string,
+    // Permanent items: ticked by the user, one by one, before Clean takes them.
+    ok: bool,
+    // "Uninstall…" for apps; empty otherwise.
+    action: string,
+    action-label: string,
+    badges: [BadgeView],
+}
+
+// The items of one goal in a Review section: "Developer › Simulators · 4 · 11.9 GB".
+export struct ReviewGroupView {
+    // Which group this is, for folding it.
+    key: string,
+    // Its rows show; the header folds them away.
+    expanded: bool,
+    // The goal to open from its title; empty when it has no screen.
+    goal: string,
+    title: string,
+    count: string,
+    size: string,
+    items: [ReviewItemView],
+}
+
+// What happens to a set of items: 0 they can be put back, 1 they can't be undone, 2 another
+// app removes them.
+export struct ReviewSectionView {
+    kind: int,
+    title: string,
+    note: string,
+    size: string,
+    groups: [ReviewGroupView],
+}

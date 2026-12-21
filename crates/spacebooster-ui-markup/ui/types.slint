@@ -1,0 +1,228 @@
+// Data the Rust side fills in. Every text is already translated and formatted.
+
+export enum Page { home, review, duplicates, large, map, quarantine, settings, goal, area, trophies, amazynk }
+
+// A goal in the sidebar, under its area.
+export struct SideGoal {
+    id: string,
+    title: string,
+    // The screen on show is this goal's.
+    active: bool,
+}
+
+// An area in the sidebar: its size, and its goals when it's open.
+export struct SideArea {
+    id: string,
+    title: string,
+    icon: string,
+    // "24 GB", or empty while nothing is measured.
+    size: string,
+    open: bool,
+    // The screen on show belongs to this area.
+    current: bool,
+    goals: [SideGoal],
+}
+
+export struct NavEntry {
+    page: Page,
+    label: string,
+    icon: string,
+    // A number to show beside the label ("3" duplicate sets); empty for none.
+    badge: string,
+}
+
+export struct DriveView {
+    name: string,
+    // "112 GB free of 512 GB".
+    detail: string,
+    used: float,
+    low: bool,
+    // Read by screen readers: name and detail in one sentence.
+    label: string,
+    // The drive the home folder is on: drawn big on Home, with what can be freed on it.
+    primary: bool,
+    // What can be freed, as a share of the whole drive, and as text ("980 GB").
+    freeable: float,
+    freeable-text: string,
+    // What can be freed beyond the biggest wins: a share of the drive, and as text.
+    other: float,
+    other-text: string,
+    // "112 GB" and "512 GB", for the drive's big number on Missions.
+    free-text: string,
+    total-text: string,
+}
+
+// One of the biggest wins on Home: a goal, its icon and what it can free.
+export struct WinChip {
+    id: string,
+    icon: string,
+    title: string,
+    size: string,
+    // Its share of the drive, for its part of the drive bar.
+    share: float,
+}
+
+// One finding, on any screen.
+export struct ItemView {
+    id: string,
+    name: string,
+    // The folder or path, or what it is.
+    detail: string,
+    // An extra line: "Installed as Firefox", "Last opened 3 Mar 2024".
+    note: string,
+    size: string,
+    date: string,
+    icon: string,
+    ticked: bool,
+    // Whether the user may tick it at all (kept copies, info-only items and items needing
+    // administrator rights can't be).
+    tickable: bool,
+    personal: bool,
+    irreversible: bool,
+    admin: bool,
+    online-only: bool,
+    kept: bool,
+    can-open: bool,
+    can-reveal: bool,
+    has-thumb: bool,
+    thumb: image,
+    // One of Amazynk's apps to open it in ("specular", "pagebara"; empty for none), and the
+    // button's words: "Watch in Specular", "Get Pagebara".
+    app: string,
+    app-label: string,
+}
+
+// A suggestion of one of Amazynk's apps over a list: which app, the line, the button, and the
+// file or folder the button opens in it (empty: just the app). No app: nothing shown.
+export struct AppHint {
+    app: string,
+    // A short title ("Keep a copy elsewhere"), and a line on what the app does for it.
+    title: string,
+    text: string,
+    button: string,
+    target: string,
+}
+
+// One app on the Amazynk page.
+export struct AppCard {
+    id: string,
+    name: string,
+    blurb: string,
+    installed: bool,
+    // This app (Spacebooster): "You're using it".
+    current: bool,
+    // "Open Zynk", "Get Zynk".
+    button: string,
+}
+
+export struct GroupView {
+    id: string,
+    icon: string,
+    title: string,
+    why: string,
+    notice: string,
+    size: string,
+    // "4 items".
+    count: string,
+    // 0 safe, 1 check first, 2 careful.
+    risk: int,
+    risk-text: string,
+    // 0 none ticked, 1 some, 2 all tickable items.
+    tick: int,
+    tickable: bool,
+    expanded: bool,
+    irreversible: bool,
+    admin: bool,
+    online-only: bool,
+    items: [ItemView],
+    // "Showing 200 of 1,250"; empty when all are shown.
+    more: string,
+}
+
+// A summary card that leads to another screen (duplicates, large files, apps).
+export struct LinkView {
+    page: Page,
+    // A goal to open instead of `page`, when set.
+    goal: string,
+    icon: string,
+    title: string,
+    detail: string,
+    size: string,
+}
+
+export struct DupSetView {
+    index: int,
+    title: string,
+    detail: string,
+    copies: [ItemView],
+}
+
+export struct SessionView {
+    id: string,
+    title: string,
+    detail: string,
+    size: string,
+    left: string,
+    expiring: bool,
+    alive: bool,
+}
+
+// One rectangle of the space map, in pixels of the map area.
+export struct TileView {
+    x: length,
+    y: length,
+    w: length,
+    h: length,
+    name: string,
+    size: string,
+    // Index into the theme's tile colours and patterns (0 folders, 1 videos, …).
+    kind: int,
+    kind-text: string,
+    // Room for a label inside the tile.
+    labelled: bool,
+    // Room for a pattern.
+    patterned: bool,
+    // "37 smaller items": not a single file or folder.
+    aggregate: bool,
+    // Drawn inside a folder tile (that folder's contents).
+    inner: bool,
+    // A folder tile with its contents drawn inside: its name sits in a header strip.
+    nested: bool,
+}
+
+// A row of the list beside the map: one of the folder's own tiles.
+export struct MapRow {
+    // Index into the tiles.
+    index: int,
+    name: string,
+    size: string,
+    kind: int,
+    kind-text: string,
+    // A single file or folder, not a group of small ones: it gets the right-click menu.
+    real: bool,
+}
+
+export struct CrumbView {
+    name: string,
+    depth: int,
+}
+
+export struct ChoiceView {
+    key: string,
+    label: string,
+}
+
+// Two legend entries side by side.
+export struct KindPair {
+    a-kind: int,
+    a-label: string,
+    b-kind: int,
+    b-label: string,
+}
+
+export struct SwitchView {
+    key: string,
+    label: string,
+    detail: string,
+    on: bool,
+}

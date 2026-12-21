@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Spacebooster
+GenericName=Disk Space Cleaner
+Comment=Find and safely free space on your drives
+Exec=spacebooster app
+Icon=com.amazynk.Spacebooster
+Terminal=false
+Categories=System;Filesystem;
+Keywords=disk;space;storage;cleaner;duplicates;cache;junk;free;
+StartupWMClass=spacebooster
+SingleMainWindow=true
+Actions=find-space;
+
+[Desktop Action find-space]
+Name=Find space
+Exec=spacebooster app --summary

@@ -1,0 +1,17 @@
+{
+  "session_id": "20261115-120000-ab12",
+  "created_at": 1794760000,
+  "ttl_seconds": 2592000,
+  "items": [
+    {
+      "target_id": "rust-cargo-registry-cache",
+      "target_name": "Cargo registry cache",
+      "category": "Rust",
+      "risk": "Safe",
+      "cleanup_method": "Delete",
+      "original_path": "/home/u/.cargo/registry/cache",
+      "quarantine_subpath": "items/0001",
+      "original_bytes": 7593984
+    }
+  ]
+}

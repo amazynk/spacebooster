@@ -1,0 +1,419 @@
+// Everything the screens show and every action they can take, in one global the Rust side
+// drives. Screens read from it; nothing here does any work itself.
+
+import { AreaView, GoalCardView, GoalGroupView, ReviewSectionView, TrophyView, RankView, FxPiece } from "components/models.slint";
+import { Page, NavEntry, SideArea, WinChip, DriveView, GroupView, ItemView, LinkView, DupSetView, SessionView, TileView, CrumbView, ChoiceView, KindPair, MapRow, SwitchView, AppHint, AppCard } from "types.slint";
+
+export global Ui {
+    // ── Navigation ──
+    in-out property <Page> page: Page.home;
+    in property <[NavEntry]> nav;
+    callback go(Page);
+    // Back and forward through the screens visited, like a browser (⌘[ and ⌘]).
+    in property <bool> can-back;
+    in property <bool> can-forward;
+    callback back();
+    callback forward();
+    // The level in the top bar, from what Spacebooster has freed so far: "3", "Sweeper",
+    // "40 / 250 XP", how far through the level, and the lifetime total ("82.4 GB").
+    in property <int> level: 1;
+    in property <string> rank;
+    in property <string> xp-text;
+    in property <float> xp-fraction;
+    in property <string> freed-total;
+
+    // The run on Missions: Scan, Pick, Clean, Spotless. How many of the four are done.
+    in property <int> run-done;
+    // Freed since Spacebooster opened ("" when nothing yet).
+    in property <string> freed-run;
+    // "12 things": the safe picks.
+    in property <string> safe-count;
+    // What cleaning every safe pick earns: "+40 XP", "Level 2 → 3 · Sweeper", the level it
+    // reaches, and the XP bar now and after (after is past 1 when it levels up).
+    in property <string> reward-xp;
+    in property <string> reward-level;
+    in property <int> reward-badge: 1;
+    in property <float> reward-after;
+    in property <bool> reward-up;
+    // "40 XP to Sweeper", or "Top rank".
+    in property <string> next-rank;
+    // While scanning: what can go so far, and the missions found, newest last.
+    in property <string> found-total;
+    in property <[GoalCardView]> drops;
+    // Every safe pick into the bag, then the bag; and an area's safe picks.
+    callback quick-clean();
+    callback pick-area(string);
+
+    // ── The bag (Review) in the Arcade look ──
+    // Free space now and after Clean ("61 GB" → "73 GB"), the XP it earns, and what it leads
+    // to: "Level 1 → 2 · Tidier", or "40 XP to Tidier after this".
+    in property <string> free-now;
+    in property <string> free-after;
+    in property <string> bag-xp;
+    in property <string> bag-level;
+    in property <bool> bag-level-up;
+    // "12 things in your bag · 2 wait for a tick · 1 app to uninstall".
+    in property <string> bag-count;
+    // Take a whole section (by kind) or one goal's line (by its key) out of the bag.
+    callback review-clear-section(int);
+    callback review-clear-group(string);
+    // Hold to clean was let go too soon.
+    callback hold-short();
+
+    // ── After cleaning: the results ──
+    in property <bool> results-open;
+    // "12.4 GB", 1 to 3 stars, and the tallies.
+    in property <string> results-amount;
+    in property <int> results-stars;
+    in property <string> results-count;
+    // "things cleaned", under the count.
+    in property <string> results-count-label;
+    in property <string> results-xp;
+    in property <string> results-free;
+    in property <int> results-level: 1;
+    in property <string> results-rank;
+    in property <string> results-progress;
+    in property <float> results-fraction;
+    in property <bool> results-up;
+    callback close-results();
+    // The effects over the results: rays behind the panel and confetti over everything, drawn
+    // on the GPU; or, on the software renderer, the confetti as pieces.
+    in property <image> fx-rays;
+    in property <image> fx-confetti;
+    in property <[FxPiece]> fx-pieces;
+    // Trophies this clean unlocked.
+    in property <[TrophyView]> results-trophies;
+
+    // ── Trophies ──
+    in property <[TrophyView]> trophies;
+    // "4 of 12".
+    in property <string> trophy-count;
+    in property <[RankView]> ranks;
+    // The tallies: cleanups so far, and months in a row with one.
+    in property <string> cleanups;
+    in property <string> streak;
+    // The sidebar's areas, one open at a time.
+    in property <[SideArea]> side-areas;
+    callback toggle-area(string);
+    // The area page: which area, its name, and "144 GB can be freed here, across 2 goals".
+    in property <string> area-id;
+    in property <string> area-title;
+    in property <string> area-summary;
+    in property <[GoalCardView]> area-cards;
+    callback open-side-goal(string);
+
+    // ── Home ──
+    in property <[DriveView]> drives;
+    in property <bool> searching;
+    // The scan is done but large files and duplicates are still being looked for.
+    in property <bool> files-searching;
+    in property <bool> searched;
+    // "You can safely free 23.4 GB" and "12.1 GB more to review".
+    in property <string> headline;
+    in property <string> subline;
+    // "Looking in 4 more places…".
+    in property <string> progress;
+    in property <float> progress-fraction;
+    in property <[GroupView]> found;
+    // The areas found on this computer, each with its goal cards, biggest win first.
+    in property <[AreaView]> areas;
+    // "Biggest wins: Downloads 12 GB · Large files 9 GB".
+    in property <string> wins;
+    // The biggest wins as chips, and the safe total alone ("131 GB"; empty when there's none).
+    in property <[WinChip]> win-chips;
+    in property <string> safe-amount;
+    // "Macintosh HD": the drive the home folder is on.
+    in property <string> home-drive;
+    callback open-goal(string);
+    // "What do you use this computer for?": the areas, each on or off, and whether Home hides
+    // the question (Settings always has it).
+    in property <[SwitchView]> uses;
+    in property <bool> ask-hidden;
+    // Any use is picked (none is the everyday default).
+    in property <bool> uses-any;
+    callback toggle-use(string);
+    callback clear-uses();
+    // First launch: the welcome with Capy (pages/onboarding.slint). `onboard-mac` adds the Full
+    // Disk Access step. "Scan my drive" starts the scan (`onboarding-scan`) as Capy flies to the
+    // top bar; `onboarding-done` once it has landed.
+    in-out property <bool> onboarding;
+    // Capy is on its way to the top bar: the app shows under the fading welcome. Until then the
+    // app isn't drawn at all under it.
+    in-out property <bool> onboarding-leaving;
+    in property <bool> onboard-mac;
+    callback onboarding-scan();
+    callback onboarding-done();
+    callback open-disk-access();
+    // The welcome's sounds, timed in Rust to its animation: "hello" (Capy zooms in), "step"
+    // (a flight between steps), "home" (the trip to the top bar).
+    callback onboarding-sound(string);
+    // Settings' "Show the welcome again".
+    callback show-welcome();
+    callback hide-ask();
+    callback find();
+    callback cancel-find();
+    // Tick what's recommended in every goal (Home, and an empty Review).
+    callback select-recommended();
+
+    // ── Ticking, on every screen with ticks; what's ticked is what's in Review ──
+    // "12 in Review · 4.2 GB".
+    in property <string> selection;
+    // "Review 12 items · 4.2 GB" and whether there's anything in Review.
+    in property <string> review-text;
+    in property <bool> can-review;
+    in property <bool> cleaning;
+    // The cleaning run, a tick at a time: the thing just done and its size, the combo
+    // ("×12"), what's freed so far, and how full the bar is.
+    in property <string> run-name;
+    in property <string> run-size;
+    in property <string> run-combo;
+    in property <string> run-freed;
+    in property <float> run-fraction: 0.03;
+    callback toggle-group(string);
+    callback expand-group(string);
+    callback toggle-item(string);
+
+    // ── Review: everything ticked, by what happens to it; the one place that cleans ──
+    in property <[ReviewSectionView]> review;
+    // The figures under the title: how many, their size, what Clean takes now.
+    in property <string> review-count;
+    in property <string> review-size;
+    in property <string> review-now;
+    // "26 to clean · 82.2 GB · 3 permanent not ticked".
+    in property <string> review-summary;
+    // "Clean 82.2 GB", "Keep online only".
+    in property <string> clean-text;
+    in property <bool> can-clean;
+    callback review-remove(string);
+    // Fold a goal's rows away in Review, or open them again.
+    callback review-fold(string);
+    // A permanent item: ticked, one by one, before Clean takes it; or all of them.
+    callback review-ok(string);
+    callback review-ok-all();
+    callback review-clear();
+    // Anything in the bag at all (the sections can be empty while a search matches nothing).
+    in property <bool> bag-filled;
+    // Sort and search: shown for a long bag. 0 biggest first, 1 A to Z, 2 oldest first.
+    in property <bool> review-tools;
+    in property <int> review-sort;
+    // "3 of 198" while searching; empty otherwise.
+    in property <string> review-matches;
+    // The words in its search box, kept here so the box and the list never disagree.
+    in-out property <string> review-query;
+    callback review-search(string);
+    callback review-sort-by(int);
+    callback clean();
+
+    // The bar after cleaning: what moved, and Undo for the whole session.
+    in property <bool> undo-visible;
+    in property <string> undo-text;
+    in property <bool> can-undo;
+    callback undo();
+    callback dismiss-undo();
+
+    // ── A goal ──
+    // The area it's in, for the breadcrumbs.
+    in property <string> goal-area-id;
+    in property <string> goal-area-title;
+    in property <string> goal-title;
+    in property <string> goal-description;
+    // The mission's sticker, and how much of what's left in it is in the bag (0 to 1).
+    in property <string> goal-icon;
+    in property <int> goal-tone;
+    in property <float> goal-bag-fraction;
+    in property <string> goal-total;
+    // "31 GB" under "Not used in 6 mo" (no figure for View all), and what's selected.
+    in property <string> goal-stale;
+    in property <string> goal-stale-label;
+    in property <string> goal-selected;
+    in property <bool> goal-loading;
+    in property <[string]> goal-filters;
+    in property <int> goal-filter;
+    in property <[GoalGroupView]> goal-groups;
+    // Some rows of the goal have buttons (a column for them in the single-group table).
+    in property <bool> goal-actions;
+    // "3 selected here · 10.9 GB".
+    in property <string> goal-selection;
+    // "Select recommended · 11.9 GB", and whether there's anything to select or clear.
+    in property <string> goal-recommend-text;
+    in property <bool> goal-can-recommend;
+    in property <bool> goal-can-clear;
+    in property <string> goal-empty-text;
+    // What the goal's tables are sorted by (0 as found, 1 the date, 2 size), and whether
+    // that's turned round (newest or smallest first).
+    in property <int> goal-sort;
+    in property <bool> goal-sort-flipped;
+    callback pick-goal-filter(int);
+    callback sort-goal(int);
+    callback expand-goal-item(string);
+    // The tick-all of a goal table: its rows on show.
+    callback toggle-goal-group(string);
+    // Home's view: the board by area and mission, or every item in one list, biggest first.
+    in property <bool> home-flat;
+    callback set-home-flat(bool);
+    // The one list: every item of the missions on the board, as one table.
+    in property <GoalGroupView> home-all;
+    in property <int> home-all-sort;
+    in property <bool> home-all-sort-flipped;
+    in property <[string]> home-all-filters;
+    in property <int> home-all-filter;
+    // "Showing the biggest 300 of 955"; empty when it's all of them.
+    in property <string> home-all-note;
+    callback pick-home-all-filter(int);
+    callback sort-home-all(int);
+    callback toggle-home-all();
+    callback select-goal-recommended();
+    callback clear-goal();
+
+    // ── Duplicates ──
+    in property <[DupSetView]> dup-sets;
+    in property <string> dup-summary;
+    in property <[string]> keep-rules;
+    in property <int> keep-rule;
+    callback pick-keep-rule(int);
+    callback keep-copy(string);
+    // Similar photos and bursts are Specular's job: open a photos folder there, or get it.
+    in property <bool> specular-installed;
+    in property <[string]> photo-folders;
+    in property <int> photo-folder;
+    in property <string> get-specular-note;
+    callback pick-photo-folder(int);
+    callback open-specular();
+    callback get-specular();
+
+    // ── Amazynk: the family's other apps, suggested where they fit ──
+    in property <[AppCard]> family;
+    // The user lets the suggestions show (Settings).
+    in-out property <bool> suggest-apps: true;
+    callback set-suggest-apps(bool);
+    // Open an app from the Amazynk page, or go and get it.
+    callback family-launch(string);
+    // The rail's Discord button: the Amazynk Discord, in the browser.
+    callback open-discord();
+    // A row's app button: open that item in the app (or get the app).
+    callback open-in-app(string);
+    // A suggestion's button (app, target) and its × (app: no more suggestions of it).
+    callback hint-act(string, string);
+    callback hint-dismiss(string);
+    // The one suggestion each screen may show.
+    in property <AppHint> large-hint;
+    in property <AppHint> goal-hint;
+    in property <AppHint> map-hint;
+    in property <AppHint> bag-hint;
+    in property <AppHint> purge-hint;
+
+    // ── Large files ──
+    in property <[GroupView]> large;
+    in property <string> large-summary;
+
+    // ── Shared item actions ──
+    callback reveal(string);
+    callback open(string);
+
+    // ── Apps ──
+    callback uninstall(string);
+
+    // ── Space map ──
+    in property <[ChoiceView]> map-roots;
+    in property <string> map-root;
+    in property <bool> map-scanning;
+    in property <string> map-status;
+    in property <[CrumbView]> map-crumbs;
+    in property <[TileView]> tiles;
+    in property <[KindPair]> map-kinds;
+    in property <[MapRow]> map-list;
+    // The tile under the pointer or the keyboard cursor; -1 for none.
+    in property <int> map-selected: -1;
+    // The tile under the pointer once a selection is chosen (it keeps the panel): -1 for none.
+    in property <int> map-hovered: -1;
+    // The tile under the pointer is a folder (the right-click menu offers to look inside).
+    in property <bool> map-under-folder;
+    // …and a single file or folder, not a group of small ones (only those get the menu).
+    in property <bool> map-under-real;
+    in property <string> map-info-name;
+    in property <string> map-info-detail;
+    in property <bool> map-info-folder;
+    in property <bool> map-info-real;
+    in property <bool> map-can-up;
+    // The folder on show can be measured again now (it isn't being measured).
+    in property <bool> map-can-refresh;
+    // The ncdu-style list beside the map: the same tiles, biggest first.
+    callback map-pick-root(string);
+    // Measure the folder on show again now.
+    callback map-refresh();
+    callback map-resized(length, length);
+    callback map-point(length, length);
+    callback map-click(length, length);
+    // The pointer left the map: a hovered (not clicked) tile lets go.
+    callback map-leave();
+    callback map-select(int);
+    callback map-key(string);
+    callback map-enter();
+    callback map-up();
+    callback map-crumb(int);
+    callback map-reveal();
+    callback map-open();
+    callback map-add();
+    // The right-click menu on the map: "add", "enter", "reveal" or "open", for the tile under
+    // the pointer (which it chooses first).
+    callback map-menu(string);
+    // "Show in Finder", "Show in File Explorer", "Show in folder": the file manager by name.
+    in property <string> reveal-text: @tr("Show in folder");
+
+    // ── Quarantine and history ──
+    in property <[SessionView]> sessions;
+    in property <string> recap-headline;
+    in property <string> recap-detail;
+    in property <string> held;
+    // The session whose purge waits for a second click.
+    in property <string> purge-armed;
+    callback restore-session(string);
+    callback purge-session(string);
+    callback cancel-purge();
+    // "3.4 GB" freed since the start, for the Safety net's recap.
+    in property <string> lifetime;
+
+    // ── Settings ──
+    in property <[SwitchView]> sections;
+    in property <bool> developer;
+    in property <string> developer-detail;
+    in property <[string]> ttl-options;
+    in property <int> ttl-index;
+    in property <[string]> cap-options;
+    in property <int> cap-index;
+    // Sound effects, and their volume (Quiet, Medium, Loud).
+    in property <bool> sound-on;
+    in property <[string]> volume-options;
+    in property <int> volume-index;
+    callback set-sound(bool);
+    callback pick-volume(int);
+    // While Clean is held, 0 to 1 (for its rising tone).
+    callback hold-step(float);
+    in property <[string]> languages;
+    in property <int> language-index;
+    in property <[string]> themes;
+    in property <int> theme-index;
+    in property <string> version;
+    callback set-section(string, bool);
+    callback set-developer(bool);
+    callback pick-ttl(int);
+    callback pick-cap(int);
+    callback pick-language(int);
+    callback pick-theme(int);
+    // Reminders: the scheduled low-space check and the monthly reminder.
+    in property <bool> low-space;
+    in property <bool> monthly;
+    in property <[string]> threshold-options;
+    in property <int> threshold-index;
+    in property <string> watch-status;
+    callback set-low-space(bool);
+    callback set-monthly(bool);
+    callback pick-threshold(int);
+
+    // A one-line message ("Couldn't open the file manager"), with a button when it leads
+    // somewhere ("Review").
+    in property <string> toast;
+    in property <string> toast-action;
+    callback toast-act();
+    callback dismiss-toast();
+}

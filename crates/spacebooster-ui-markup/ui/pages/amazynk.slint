@@ -1,0 +1,82 @@
+// Amazynk: the family of apps Spacebooster belongs to, one card each, with Open when it's
+// installed and Get when it isn't. Spacebooster's own card says you're using it.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { Button } from "../controls.slint";
+import { Surface } from "../components/cards.slint";
+import { PageTitle } from "../components/missions.slint";
+import { AppIcon } from "../components/family.slint";
+import { AppCard } from "../types.slint";
+import { Ui } from "../state.slint";
+
+component Card inherits Surface {
+    in property <AppCard> app;
+    min-height: body.preferred-height;
+    horizontal-stretch: 1;
+    accessible-role: AccessibleRole.groupbox;
+    accessible-label: root.app.name;
+    accessible-description: root.app.blurb;
+    body := HorizontalLayout {
+        padding: Theme.space-4;
+        spacing: Theme.space-4;
+        VerticalLayout { alignment: center; AppIcon { app: root.app.id; size: 56px; } }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+            Text {
+                text: root.app.name;
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: 18px;
+                font-weight: 600;
+                accessible-role: none;
+            }
+            Text {
+                text: root.app.blurb;
+                color: Theme.muted;
+                font-size: Theme.text-sm;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            if root.app.current: Text {
+                text: @tr("You're using it");
+                color: Theme.accent-text;
+                font-size: Theme.text-sm;
+                font-weight: Theme.weight-semibold;
+            }
+            if !root.app.current: Button {
+                small: true;
+                primary: root.app.installed;
+                text: root.app.button;
+                label: root.app.button;
+                clicked => { Ui.family-launch(root.app.id); }
+            }
+        }
+    }
+}
+
+export component AmazynkPage inherits Rectangle {
+    ScrollView {
+      HorizontalLayout {
+        alignment: center;
+        padding: Theme.space-6;
+        VerticalLayout {
+            max-width: 720px;
+            horizontal-stretch: 1;
+            spacing: Theme.space-3;
+            alignment: start;
+            PageTitle {
+                title: @tr("Amazynk");
+                text: @tr("Spacebooster is one of a family of free apps from Amazynk. No accounts, no tracking: they work on your own computer.");
+            }
+            Rectangle { height: Theme.space-2; }
+            for a in Ui.family: Card { app: a; }
+        }
+      }
+    }
+}

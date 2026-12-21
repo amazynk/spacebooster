@@ -1,0 +1,45 @@
+[package]
+name = "spacebooster-core"
+description = "Spacebooster's engine: catalogue, scanning, sizing, cleaning, quarantine, history and config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+# `clap::ValueEnum` on the few core enums the command line parses directly.
+clap = ["dep:clap"]
+
+[dependencies]
+fastwalk.workspace = true
+anyhow.workspace = true
+blake3.workspace = true
+chrono.workspace = true
+clap = { workspace = true, optional = true }
+ctrlc.workspace = true
+dirs.workspace = true
+humansize.workspace = true
+# Progress bars handed in by the front end; the scanner and cleaner drive them.
+indicatif.workspace = true
+jwalk.workspace = true
+owo-colors.workspace = true
+rayon.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+trash.workspace = true
+walkdir.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+spacebooster-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

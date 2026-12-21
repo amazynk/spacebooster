@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 80 400 380" width="400" height="380">
+<!-- Capy's jetpack flame. Same frame as body.svg; scaled from (112, 300) to flicker. -->
+<defs><radialGradient id="flame-grad" cx="50%" cy="30%" r="70%"> <stop offset="0%" stop-color="#FFF88A" /> <stop offset="40%" stop-color="#FFAD26" /> <stop offset="100%" stop-color="#FF4D1A" /> </radialGradient></defs>
+<path d="M112 284 C86 312, 74 346, 82 368 C92 352, 108 348, 114 354 C132 328, 144 306, 134 282 Z" fill="url(#flame-grad)" stroke="#121A3D" stroke-width="11" stroke-linejoin="round" /><path d="M106 296 C92 316, 88 336, 94 352 C102 342, 112 336, 114 340 C122 326, 126 312, 122 296 Z" fill="#FFFDB3" />
+</svg>

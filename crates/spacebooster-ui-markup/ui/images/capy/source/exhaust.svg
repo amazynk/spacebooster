@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="204 430 104 124" width="104" height="124">
+<!-- The flame under the disc when Capy flies. Its top sits at y 430 of the shared frame. -->
+<defs><radialGradient id="flame-grad" cx="50%" cy="30%" r="70%"> <stop offset="0%" stop-color="#FFF88A" /> <stop offset="40%" stop-color="#FFAD26" /> <stop offset="100%" stop-color="#FF4D1A" /> </radialGradient></defs>
+<path d="M214 436 C220 488 240 520 256 548 C272 520 292 488 298 436 Z" fill="url(#flame-grad)" stroke="#121A3D" stroke-width="9" stroke-linejoin="round"/><path d="M234 440 C238 474 248 496 256 512 C264 496 274 474 278 440 Z" fill="#FFFDB3"/>
+</svg>

@@ -1,0 +1,289 @@
+// Cleaning in the Arcade look: a panel while it runs, then the results with stars, the XP it
+// earned and the level it reached (prototype/arcade.html, playClean and results).
+
+import { CleanCapy, LaunchCapy } from "capy-scenes.slint";
+import { Theme } from "../theme.slint";
+import { Button, Icon } from "../controls.slint";
+import { LevelBadge, Meter } from "frame.slint";
+import { Kick, Medal } from "missions.slint";
+import { Ui } from "../state.slint";
+
+// Dims the window behind a panel and keeps clicks off it.
+component Scrim inherits Rectangle {
+    background: Theme.scrim;
+    TouchArea { }
+}
+
+// The floating panel itself.
+component Panel inherits Rectangle {
+    border-radius: 28px;
+    background: @linear-gradient(170deg, #3A47CC 0%, #26309A 100%);
+    border-width: 2px;
+    border-color: #FFFFFF2E;
+    drop-shadow-offset-y: 8px;
+    drop-shadow-blur: 0;
+    drop-shadow-color: Theme.edge;
+}
+
+// One of the three stars: gold when earned, popping in one after another.
+component Star inherits Rectangle {
+    in property <bool> on;
+    in property <int> index;
+    property <bool> shown;
+    width: 52px;
+    height: 52px;
+    init => { self.shown = true; }
+    Icon {
+        width: root.shown && root.on ? 48px : 30px;
+        height: self.width;
+        name: "star";
+        filled: true;
+        stroke: 1px;
+        tint: root.on ? Theme.gold : #FFFFFF29;
+        animate width {
+            duration: Theme.reduce-motion ? 0ms : 420ms;
+            delay: Theme.reduce-motion ? 0ms : 200ms + root.index * 280ms;
+            easing: cubic-bezier(0.2, 1.6, 0.4, 1);
+        }
+    }
+}
+
+// A number over what it counts.
+component Tally inherits VerticalLayout {
+    in property <string> value;
+    in property <string> text;
+    in property <bool> gold;
+    horizontal-stretch: 1;
+    spacing: 2px;
+    Text { text: root.value; color: root.gold ? Theme.gold : Theme.text; font-family: Theme.display; font-size: 24px; font-weight: 600; horizontal-alignment: center; }
+    Text { text: root.text; color: Theme.muted; font-size: 12px; font-weight: 800; horizontal-alignment: center; }
+}
+
+// While Clean runs: the results in progress, slot for slot (so the dialog doesn't change size
+// when they arrive): Capy's disc spinning as its junk shrinks, three stars waiting to light up,
+// the freed amount counting up, the combo and the item just done, and the green bar in the
+// level bar's box. Then the results take over in place.
+export component CleaningPanel inherits Rectangle {
+    accessible-role: AccessibleRole.text;
+    accessible-label: @tr("Cleaning {}", Ui.review-now);
+    Scrim { }
+    Panel {
+        width: min(520px, root.width - 48px);
+        height: body.preferred-height;
+        body := VerticalLayout {
+            alignment: start;
+            padding: 28px;
+            spacing: 12px;
+            HorizontalLayout { alignment: center; CleanCapy { } }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 4px;
+                for i in 3: Star { on: false; index: i; }
+            }
+            HorizontalLayout { alignment: center; Kick { text: @tr("Cleaning"); } }
+            Text {
+                text: Ui.run-freed == "" ? Ui.review-now : "+" + Ui.run-freed;
+                color: Theme.text;
+                font-family: Theme.display;
+                font-size: 56px;
+                font-weight: 700;
+                horizontal-alignment: center;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Tally { value: Ui.run-combo == "" ? "×0" : Ui.run-combo; text: @tr("combo"); gold: true; }
+                Tally { value: Ui.run-size == "" ? "…" : Ui.run-size; text: @tr("this one"); }
+                Tally { value: Math.round(clamp(Ui.run-fraction, 0, 1) * 100) + "%"; text: @tr("done"); }
+            }
+            // The level bar's box: the run's green bar and what it's on now.
+            Rectangle {
+                height: 64px;
+                border-radius: 16px;
+                background: #00000033;
+                VerticalLayout {
+                    x: 14px;
+                    width: parent.width - 28px;
+                    alignment: center;
+                    spacing: 7px;
+                    Rectangle {
+                        height: 18px;
+                        border-radius: 9px;
+                        background: Theme.track;
+                        // The share animates, not the width, so a resize doesn't slide the bar.
+                        property <float> shown: clamp(Ui.run-fraction, 0, 1);
+                        animate shown { duration: Theme.reduce-motion ? 0ms : 120ms; easing: ease-out; }
+                        Rectangle {
+                            x: 3px;
+                            y: 3px;
+                            height: parent.height - 6px;
+                            width: max(12px, (parent.width - 6px) * parent.shown);
+                            border-radius: self.height / 2;
+                            background: @linear-gradient(180deg, Theme.accent-hi 0%, Theme.accent 100%);
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 6px;
+                        if Ui.run-name != "": Icon { name: "check"; width: 13px; height: 13px; y: 2px; tint: Theme.accent-hi; }
+                        Text {
+                            text: Ui.run-name == "" ? @tr("Moving things into the Safety net…") : Ui.run-name;
+                            color: Theme.muted;
+                            font-size: 12.5px;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            // Where the buttons will be: what's happening to it all.
+            HorizontalLayout {
+                padding-top: 6px;
+                height: 58px;
+                alignment: center;
+                spacing: 8px;
+                Icon { name: "shield"; width: 16px; height: 16px; y: (parent.height - 6px - 16px) / 2 + 6px; tint: Theme.ok; }
+                Text {
+                    text: @tr("Everything waits in the Safety net. One Undo brings it back.");
+                    color: Theme.muted;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+// After Clean: what it freed, the stars, the XP and the level, then Undo or Continue.
+export component ResultsPanel inherits Rectangle {
+    forward-focus: go;
+    Scrim { }
+    // The rays, behind the panel.
+    Image {
+        width: parent.width;
+        height: parent.height;
+        source: Ui.fx-rays;
+        image-fit: fill;
+        accessible-role: none;
+    }
+    Panel {
+        width: min(520px, root.width - 48px);
+        height: body.preferred-height;
+        accessible-role: AccessibleRole.groupbox;
+        accessible-label: @tr("Space freed: {}", Ui.results-amount);
+        // A warm glow behind the stars.
+        Rectangle {
+            border-radius: parent.border-radius;
+            clip: true;
+            Rectangle {
+                x: (parent.width - 420px) / 2;
+                y: -200px;
+                width: 420px;
+                height: 420px;
+                background: @radial-gradient(circle, #FFE27D4D 0%, #FFE27D00 70%);
+            }
+        }
+        body := VerticalLayout {
+            padding: 28px;
+            spacing: 12px;
+            // Capy launches with both flames and lands again.
+            HorizontalLayout { alignment: center; LaunchCapy { } }
+            HorizontalLayout {
+                alignment: center;
+                spacing: 4px;
+                for i in 3: Star { on: i < Ui.results-stars; index: i; }
+            }
+            HorizontalLayout {
+                alignment: center;
+                Kick { gold: true; text: Ui.results-stars >= 3 ? @tr("Spotless run") : @tr("Space freed"); }
+            }
+            Text {
+                text: "+" + Ui.results-amount;
+                color: Theme.gold;
+                font-family: Theme.display;
+                font-size: 56px;
+                font-weight: 700;
+                horizontal-alignment: center;
+                accessible-role: none;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Tally { value: Ui.results-count; text: Ui.results-count-label; }
+                Tally { value: Ui.results-xp; text: @tr("XP earned"); gold: true; }
+                Tally { value: Ui.results-free; text: @tr("free now"); }
+            }
+            Rectangle {
+                height: level.preferred-height + 24px;
+                border-radius: 16px;
+                background: #00000033;
+                level := HorizontalLayout {
+                    x: 14px;
+                    width: parent.width - 28px;
+                    spacing: 12px;
+                    LevelBadge { level: Ui.results-level; size: 40px; }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 6px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Text { text: Ui.results-rank; color: Theme.text; font-family: Theme.display; font-size: 16px; font-weight: 600; vertical-alignment: center; }
+                            if Ui.results-up: Rectangle {
+                                width: up.preferred-width + 16px;
+                                height: 20px;
+                                border-radius: 10px;
+                                background: Theme.gold;
+                                up := Text { text: @tr("Level up!"); color: Theme.gold-ink; font-size: 11px; font-weight: 800; }
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                            Text { text: Ui.results-progress; color: Theme.muted; font-size: 12px; vertical-alignment: center; }
+                        }
+                        Meter {
+                            fraction: Ui.results-fraction;
+                            fill: @linear-gradient(180deg, Theme.gold-hi 0%, Theme.gold 100%);
+                        }
+                    }
+                }
+            }
+            // Trophies this clean unlocked.
+            if Ui.results-trophies.length > 0: VerticalLayout {
+                spacing: 8px;
+                Text {
+                    text: (Ui.results-trophies.length == 1 ? @tr("Trophy unlocked") : @tr("Trophies unlocked")).to-uppercase();
+                    color: Theme.muted;
+                    font-family: Theme.display;
+                    font-size: 12px;
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    horizontal-alignment: center;
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 8px;
+                    for t in Ui.results-trophies: VerticalLayout {
+                        spacing: 4px;
+                        accessible-role: AccessibleRole.text;
+                        accessible-label: @tr("Trophy unlocked: {}", t.name);
+                        HorizontalLayout { alignment: center; Medal { icon: t.icon; size: 42px; } }
+                        Text { text: t.name; color: Theme.text; font-size: 11px; font-weight: 800; horizontal-alignment: center; accessible-role: none; }
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding-top: 6px;
+                alignment: center;
+                spacing: 12px;
+                if Ui.can-undo: Button {
+                    big: true;
+                    icon: "undo";
+                    text: @tr("Undo");
+                    clicked => { Ui.close-results(); Ui.undo(); }
+                }
+                go := Button {
+                    big: true;
+                    primary: true;
+                    text: @tr("Continue");
+                    clicked => { Ui.close-results(); }
+                }
+            }
+        }
+    }
+}

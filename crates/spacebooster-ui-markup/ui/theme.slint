@@ -1,0 +1,156 @@
+// Spacebooster's palette and type: the Arcade look (prototype/arcade.html). One art direction,
+// a royal-blue stage with raised "toy" controls; there is no light theme.
+// Every colour the markup draws is defined here; `tools/contrast.py` checks each text colour
+// against the backgrounds it is drawn on.
+
+export enum ThemeMode { system, light, dark }
+
+export global Theme {
+    // Kept for the saved preference and the gallery; the Arcade look draws the same in every mode.
+    in-out property <ThemeMode> mode;
+    // Set from Rust when the OS asks for less motion; every animation then takes no time.
+    in property <bool> reduce-motion;
+    out property <bool> dark: true;
+
+    // The window: a royal-blue stage, lighter at the top.
+    out property <brush> stage: @linear-gradient(180deg, #2F3BB8 0%, #232C90 40%, #171D66 100%);
+
+    // Surfaces, back to front.
+    out property <color> bg: #1D2480;
+    out property <color> sidebar: #141A5E;
+    out property <color> surface: #2B36A6;
+    out property <color> card: #2B36A6;
+    out property <color> raised: #3642BC;
+    out property <color> hover: #3340B4;
+    out property <color> nav-active: #3642BC;
+    out property <color> border: #FFFFFF1F;
+    // Sunk wells: bar tracks, switches, segmented controls, inputs.
+    out property <color> track: #141A5C;
+    out property <color> scrim: #050720B3;
+    // The solid edge under raised cards and the top bar.
+    out property <color> edge: #151B5E;
+
+    // Text.
+    out property <color> text: #FFFFFF;
+    out property <color> muted: #C3C9F8;
+    out property <color> faint: #8D96DD;
+    out property <color> strong: #FFFFFF;
+
+    // Go: the green of every main action (Scan, Clean, Add to bag), with dark ink on it.
+    out property <color> accent: #3FC527;
+    out property <color> accent-hover: #4BD630;
+    out property <color> accent-hi: #74E655;
+    out property <color> accent-edge: #1F7A10;
+    out property <color> on-accent: #0B3300;
+    out property <color> accent-deep: #1E5B3E;
+    // Accent used as text on cards and surfaces.
+    out property <color> accent-text: #7FF2B2;
+
+    // Gold: rewards, XP, suggestions and the bag.
+    out property <color> gold: #FFC42E;
+    out property <color> gold-hi: #FFE27D;
+    out property <color> gold-edge: #B77700;
+    out property <color> gold-ink: #4A2C00;
+    // Mint: free space. Orange: what can go.
+    out property <color> free: #35E0B4;
+    out property <color> junk: #FF8F3C;
+
+    // Plain raised buttons: top, bottom and the edge under them.
+    out property <color> button-hi: #4F5EE4;
+    out property <color> button: #3B48C6;
+    out property <color> button-edge: #222A88;
+
+    // Risk and status tones: text colour, and a deep background for badges and notes.
+    out property <color> ok: #7FF2B2;
+    out property <color> ok-deep: #1E4E55;
+    out property <color> warn: #FFD27D;
+    out property <color> warn-deep: #4A3A55;
+    out property <color> bad: #FFB3C0;
+    out property <color> bad-deep: #5A2560;
+    out property <color> bad-fill: #E63E5C;
+    out property <color> bad-edge: #9A1A35;
+    out property <color> info: #B4DDFF;
+    out property <color> info-deep: #24407E;
+
+    // Drive bars: used space, and used space on a nearly full drive.
+    out property <color> used: #58B6FF;
+    out property <color> used-low: #FF6F87;
+
+    // Area tones (peach, apricot, butter, lime, sky, lilac, plum, rose): sticker fills, with
+    // the dark ink drawn on them. The space map uses deeper versions, with white labels.
+    out property <[color]> tones: [#FF8068, #FFA54F, #FFD24A, #93E24E, #58B6FF, #AC9CFF, #DE82F8, #FF7AAC];
+    out property <[color]> tone-inks: [#4D1206, #4A2400, #4A3600, #173F00, #06284D, #1B1260, #3D0A52, #550A2B];
+    out property <[color]> tiles: [#854B62, #855D56, #857253, #517A55, #3565AA, #5D58AA, #754CA7, #854882];
+    out property <color> tile-ink: #FFFFFF;
+    out property <color> tile-pattern: #FFFFFF40;
+    out property <color> tile-edge: #1D2480;
+
+    // Keyboard focus: a ring around whatever has it (3:1 against what it sits on).
+    out property <color> focus: #FFE27D;
+    out property <length> focus-width: 2px;
+
+    // Body text is Nunito; headings, numbers and buttons are Fredoka.
+    out property <string> font: "Nunito";
+    out property <string> display: "Fredoka";
+    out property <length> radius: 12px;
+    out property <length> gap: 12px;
+
+    // ── Design tokens. Components use these, not literal sizes. ──
+
+    // A divider between rows inside a card (decorative, not checked).
+    out property <color> hair: #FFFFFF17;
+    // Skeleton placeholders while a number is still being measured.
+    out property <color> skeleton: #3642BC;
+    // The thin light line along the top of raised things.
+    out property <color> highlight: #FFFFFF26;
+
+    // Spacing, on a 4px grid.
+    out property <length> space-1: 4px;
+    out property <length> space-2: 8px;
+    out property <length> space-3: 12px;
+    out property <length> space-4: 16px;
+    out property <length> space-5: 24px;
+    out property <length> space-6: 32px;
+
+    // Corner radii: rounder than a desktop app, like a toy.
+    out property <length> radius-sm: 8px;
+    out property <length> radius-md: 12px;
+    out property <length> radius-lg: 18px;
+    out property <length> radius-xl: 24px;
+    out property <length> radius-pill: 999px;
+
+    // Type scale: caption, body, emphasis, title, page heading, display number.
+    out property <length> text-xs: 11px;
+    out property <length> text-sm: 13px;
+    out property <length> text-md: 15px;
+    out property <length> text-lg: 20px;
+    out property <length> text-xl: 28px;
+    out property <length> text-xxl: 34px;
+    // Nunito is drawn heavy in this look: 600 body, 700 emphasis, 800 strong.
+    out property <int> weight-regular: 600;
+    out property <int> weight-medium: 700;
+    out property <int> weight-semibold: 800;
+
+    // Depth: the solid edge under raised things, in px it sits below them.
+    out property <length> depth-card: 5px;
+    out property <length> depth-button: 4px;
+    out property <length> depth-small: 3px;
+    // The renderer draws each drop shadow, and each rounded clip, into one GPU texture, and
+    // textures stop at 16384px. So panels taller than this drop their edge and stop clipping
+    // to their corners (a long list at 2x or 3x scale would otherwise crash the app).
+    out property <length> layer-max: 4000px;
+    // Sheets, toasts and menus float with a soft shadow; cards use the solid edge instead.
+    out property <length> shadow-1: 0px;
+    out property <length> shadow-2: 28px;
+    out property <color> shadow-color: #05072099;
+
+    // Motion.
+    out property <duration> motion-fast: reduce-motion ? 0ms : 150ms;
+    out property <duration> motion: reduce-motion ? 0ms : 200ms;
+    out property <duration> motion-press: reduce-motion ? 0ms : 70ms;
+
+    // Control heights.
+    out property <length> control-sm: 28px;
+    out property <length> control-md: 36px;
+    out property <length> control-lg: 44px;
+}

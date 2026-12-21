@@ -1,0 +1,243 @@
+// Chips and badges: the goal screen's one filter ("Not used for 1 / 3 / 6 / 12 months"),
+// extra chip rows (device family, language), and the small labels on rows.
+
+import { Theme } from "../theme.slint";
+import { Focus, Icon } from "../controls.slint";
+import { BadgeView } from "models.slint";
+import { SwitchView } from "../types.slint";
+
+export { Segmented, RiskBadge, Chip } from "../controls.slint";
+
+// The look of a pill, without its role: `FilterChip` (on/off) and `RadioChip` (one of a row)
+// put a role on top.
+component ChipFace inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> selected;
+    in property <bool> hovered;
+    height: Theme.control-sm + 2px;
+    min-width: row.preferred-width + 2 * Theme.space-3;
+    border-radius: Theme.radius-pill;
+    border-width: 2px;
+    border-color: root.selected ? Theme.gold : root.hovered ? Theme.faint : #FFFFFF33;
+    background: root.selected ? Theme.gold : root.hovered ? Theme.hover : transparent;
+    animate background, border-color { duration: Theme.motion-fast; }
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: Theme.space-1 + 2px;
+        if root.selected && root.icon == "": VerticalLayout {
+            alignment: center;
+            Icon { name: "check"; width: 13px; height: 13px; stroke: 3px; tint: Theme.gold-ink; }
+        }
+        if root.icon != "": VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 14px; height: 14px; tint: root.selected ? Theme.gold-ink : Theme.muted; }
+        }
+        Text {
+            text: root.text;
+            color: root.selected ? Theme.gold-ink : Theme.muted;
+            font-size: Theme.text-sm;
+            font-weight: 800;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// A pill that is on or off, for multi-select rows ("iPhone", "Android").
+export component FilterChip inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> selected;
+    // Read with each chip: what the row filters.
+    in property <string> group-label;
+    callback clicked;
+    height: face.height;
+    min-width: face.min-width;
+    horizontal-stretch: 0;
+    accessible-role: checkbox;
+    accessible-label: root.text;
+    accessible-description: root.group-label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    face := ChipFace { width: root.width; text: root.text; icon: root.icon; selected: root.selected; hovered: touch.has-hover; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    focus := Focus { radius: root.height / 2; activate => { root.clicked(); } }
+}
+
+// A pill that is one choice of a row (`ChipRow`).
+export component RadioChip inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <string> group-label;
+    callback clicked;
+    height: face.height;
+    min-width: face.min-width;
+    horizontal-stretch: 0;
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-description: root.group-label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    face := ChipFace { width: root.width; text: root.text; selected: root.selected; hovered: touch.has-hover; }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    focus := Focus { radius: root.height / 2; activate => { root.clicked(); } }
+}
+
+// One option of a segmented choice: plain text, raised when chosen.
+component SegOption inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <string> group-label;
+    callback clicked;
+    height: 28px;
+    min-width: caption.preferred-width + 2 * Theme.space-3;
+    border-radius: Theme.radius-sm;
+    background: root.selected ? Theme.raised : touch.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.motion-fast; }
+    accessible-role: radio-button;
+    accessible-label: root.text;
+    accessible-description: root.group-label;
+    accessible-checkable: true;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    caption := Text {
+        text: root.text;
+        color: root.selected ? Theme.text : Theme.muted;
+        font-size: Theme.text-sm;
+        font-weight: root.selected ? Theme.weight-semibold : Theme.weight-regular;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    focus := Focus { radius: Theme.radius-sm; activate => { root.clicked(); } }
+}
+
+// A segmented choice where exactly one is chosen: the staleness filter.
+export component ChipRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> selected;
+    // False when a title above already shows the label; options still read it.
+    in property <bool> label-visible: true;
+    callback picked(int);
+    spacing: Theme.space-3;
+    alignment: start;
+    if root.label != "" && root.label-visible: Text {
+        text: root.label;
+        color: Theme.muted;
+        font-size: Theme.text-sm;
+        vertical-alignment: center;
+    }
+    // Its own height, in the middle of a taller row (beside raised buttons), not stretched
+    // with empty space under the options.
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            background: Theme.card;
+            border-width: 1px;
+            border-color: Theme.border;
+            border-radius: Theme.radius-sm + 2px;
+            HorizontalLayout {
+                padding: 2px;
+                spacing: 2px;
+                for option[i] in root.options: SegOption {
+                    text: option;
+                    selected: i == root.selected;
+                    group-label: root.label;
+                    clicked => { root.picked(i); }
+                }
+            }
+        }
+    }
+}
+
+// A label on a row or card, tone by tone (see `BadgeView`).
+export component Badge inherits Rectangle {
+    in property <BadgeView> badge;
+    in property <string> icon;
+    height: 20px;
+    width: row.preferred-width + 2 * Theme.space-2;
+    border-radius: Theme.radius-sm;
+    background: root.badge.tone == 1 ? Theme.warn-deep : root.badge.tone == 2 ? Theme.bad-deep : root.badge.tone == 3 ? Theme.ok-deep : root.badge.tone == 4 ? Theme.info-deep : Theme.raised;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.badge.text;
+    property <color> ink: root.badge.tone == 1 ? Theme.warn : root.badge.tone == 2 ? Theme.bad : root.badge.tone == 3 ? Theme.ok : root.badge.tone == 4 ? Theme.info : Theme.text;
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: Theme.space-1;
+        if root.icon != "": VerticalLayout {
+            alignment: center;
+            Icon { name: root.icon; width: 12px; height: 12px; stroke: 2.2px; tint: root.ink; }
+        }
+        Text {
+            text: root.badge.text;
+            font-size: Theme.text-xs;
+            font-weight: Theme.weight-semibold;
+            color: root.ink;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+// The small "× Clear" after the picked chips: text only until hovered.
+component ClearChip inherits Rectangle {
+    callback clicked;
+    height: Theme.control-sm + 2px;
+    min-width: row.preferred-width + 2 * Theme.space-2;
+    horizontal-stretch: 0;
+    border-radius: Theme.radius-pill;
+    background: touch.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: @tr("Clear choices");
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    row := HorizontalLayout {
+        alignment: center;
+        spacing: Theme.space-1;
+        VerticalLayout {
+            alignment: center;
+            Icon { name: "close"; width: 12px; height: 12px; stroke: 2.6px; tint: touch.has-hover ? Theme.text : Theme.muted; }
+        }
+        Text {
+            text: @tr("Clear");
+            color: touch.has-hover ? Theme.text : Theme.muted;
+            font-size: Theme.text-sm;
+            font-weight: 700;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    focus := Focus { radius: root.height / 2; activate => { root.clicked(); } }
+}
+
+// "What do you use this computer for?": an on/off chip per area (Home and Settings). None
+// picked is the everyday default: the junk every computer makes. Once any is on, a small
+// "Clear" at the end turns them all off again.
+export component UseChips inherits HorizontalLayout {
+    in property <[SwitchView]> uses;
+    in property <string> group-label;
+    callback toggled(string);
+    callback cleared();
+    // Any chip is on: shows "Clear".
+    in property <bool> any;
+    spacing: Theme.space-2;
+    alignment: start;
+    for u in root.uses: FilterChip {
+        text: u.label;
+        selected: u.on;
+        group-label: root.group-label;
+        clicked => { root.toggled(u.key); }
+    }
+    if root.any: ClearChip {
+        clicked => { root.cleared(); }
+    }
+}

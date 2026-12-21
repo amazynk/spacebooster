@@ -1,0 +1,53 @@
+// One area (Games, Files, Developer…): a way back Home, what it can free, and a card per goal.
+// Opened from the sidebar; the cards are the same as Home's.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { GoalCard } from "../components/cards.slint";
+import { Crumbs, PageHeader } from "../components/layout.slint";
+import { Ui } from "../state.slint";
+import { Page } from "../types.slint";
+
+export component AreaPage inherits Rectangle {
+    // Cards per row: three when there's room.
+    property <int> cols: root.width > 900px ? 3 : 2;
+    property <length> gap: Theme.space-3;
+
+    ScrollView {
+        VerticalLayout {
+            padding: Theme.space-6;
+            padding-top: Theme.space-5;
+            spacing: Theme.space-5;
+            alignment: start;
+            VerticalLayout {
+                spacing: Theme.space-2;
+                Crumbs {
+                    home: @tr("Home");
+                    here: Ui.area-title;
+                    go-home => { Ui.go(Page.home); }
+                }
+                PageHeader {
+                    title: Ui.area-title;
+                    subtitle: Ui.area-summary;
+                }
+            }
+            // The goal cards, 12 px apart both ways.
+            VerticalLayout {
+                spacing: root.gap;
+                for r in Math.ceil(Ui.area-cards.length / root.cols): HorizontalLayout {
+                    spacing: root.gap;
+                    for c in root.cols: VerticalLayout {
+                        // Same min and preferred width in every cell, so the columns are equal.
+                        min-width: 200px;
+                        preferred-width: 200px;
+                        horizontal-stretch: 1;
+                        if r * root.cols + c < Ui.area-cards.length: GoalCard {
+                            goal: Ui.area-cards[r * root.cols + c];
+                            open(id) => { Ui.open-goal(id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

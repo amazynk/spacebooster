@@ -1,0 +1,38 @@
+[package]
+name = "spacebooster-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Deliberately outside the main workspace: these targets need nightly sanitizer builds and
+# libFuzzer, which `cargo test --workspace` must not. Run with `cargo fuzz run <target>`.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+spacebooster-core = { path = "../crates/spacebooster-core" }
+
+[[bin]]
+name = "config_toml"
+path = "fuzz_targets/config_toml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "recipe_toml"
+path = "fuzz_targets/recipe_toml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "quarantine_manifest"
+path = "fuzz_targets/quarantine_manifest.rs"
+test = false
+doc = false
+bench = false
