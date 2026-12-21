@@ -5,7 +5,7 @@
 <h1>Spacebooster</h1>
 
 <p>
-  A free, open-source disk cleaner for macOS.
+  A free, open-source disk cleaner for macOS and Linux.
   <br>
   It finds what fills your drive, says in plain words what each thing is,
   <br>
@@ -32,10 +32,10 @@ Get the [latest release](https://github.com/amazynk/spacebooster/releases/latest
 - **macOS 11 or newer:** the `.dmg`, for Apple silicon and Intel Macs. Open it
   and drag Spacebooster to Applications.
 
-`SHA256SUMS` in the release lists the file's checksum.
+- **Linux (x86-64, glibc 2.35 or newer):** the `.AppImage`, the `.deb` for
+  Debian and Ubuntu, or the `.tar.gz` to unpack into `~/.local`.
 
-The source also builds on Linux ([build from source](#build-from-source)), but
-there are no Linux packages yet.
+`SHA256SUMS` in the release lists the checksum of each file.
 
 ## What it does
 
@@ -185,7 +185,7 @@ file names and paths out of public posts.
 | `packaging/` | Scripts for the macOS, Linux and Windows packages |
 | `patches/` | A vendored renderer with local fixes, described in `patches/README.md` |
 
-Checks, as CI runs them (the tests on macOS):
+Checks, as CI runs them on Linux, macOS and Windows:
 
 ```bash
 cargo fmt --all --check

@@ -1,11 +1,11 @@
 name: Release
 
 # Push a tag vX.Y.Z (matching the version in Cargo.toml) to build the Mac disk image, signed
-# with the Developer ID and notarised by Apple, and open a draft GitHub release with it and
-# its checksum. A manual run builds the image without a release (without the Apple secrets it
-# packs an unsigned one to try) and also the Linux AppImage, .deb and tarball, which are not
-# released yet. The secrets are listed in packaging/macos/ci-sign.sh. The Flatpak and the
-# Windows package are still built by hand with the scripts in packaging/.
+# with the Developer ID and notarised by Apple, and the Linux AppImage, .deb and tarball, and
+# open a draft GitHub release with them and their checksums. A manual run builds the same
+# files without a release; without the Apple secrets it packs an unsigned image to try. The
+# secrets are listed in packaging/macos/ci-sign.sh. The Flatpak and the Windows package are
+# still built by hand with the scripts in packaging/.
 on:
   push:
     tags: ["v*"]
@@ -93,7 +93,6 @@ jobs:
 
   linux:
     needs: version
-    if: github.event_name == 'workflow_dispatch'
     # The oldest supported runner, so the binary runs on glibc 2.35 and newer.
     runs-on: ubuntu-22.04
     env:
@@ -148,7 +147,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, macos]
+    needs: [version, macos, linux]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:

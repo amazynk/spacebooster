@@ -5100,7 +5100,7 @@ dependencies = [
 
 [[package]]
 name = "spacebooster-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5131,7 +5131,7 @@ dependencies = [
 
 [[package]]
 name = "spacebooster-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "blake3",
@@ -5161,7 +5161,7 @@ dependencies = [
 
 [[package]]
 name = "spacebooster-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "spacebooster-core",
  "tempfile",
@@ -5169,7 +5169,7 @@ dependencies = [
 
 [[package]]
 name = "spacebooster-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5190,7 +5190,7 @@ dependencies = [
 
 [[package]]
 name = "spacebooster-ui-markup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "slint",
  "slint-build",
