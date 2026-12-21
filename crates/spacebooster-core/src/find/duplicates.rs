@@ -9,7 +9,6 @@
 use std::{
     cmp::Ordering as CmpOrdering,
     collections::{HashMap, HashSet},
-    fs::File,
     io::{self, Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
@@ -30,7 +29,7 @@ const EDGE: u64 = 16 * 1024;
 
 /// BLAKE3 of the first and last 16 KiB (the whole file when it is smaller than 32 KiB).
 pub fn partial_hash(path: &Path, len: u64) -> io::Result<blake3::Hash> {
-    let mut f = File::open(path)?;
+    let mut f = fsinfo::open_unnoticed(path)?;
     let mut h = blake3::Hasher::new();
     h.update(&len.to_le_bytes());
     if len <= 2 * EDGE {
@@ -48,7 +47,7 @@ pub fn partial_hash(path: &Path, len: u64) -> io::Result<blake3::Hash> {
 
 /// BLAKE3 of the whole content.
 pub fn full_hash(path: &Path) -> io::Result<blake3::Hash> {
-    let mut f = File::open(path)?;
+    let mut f = fsinfo::open_unnoticed(path)?;
     let mut h = blake3::Hasher::new();
     let mut buf = vec![0u8; 256 * 1024];
     loop {
@@ -69,21 +68,26 @@ fn unchanged(e: &IndexEntry) -> bool {
 /// Sets of identical files (each set has at least two distinct files), with their hash.
 pub fn find_sets<'a>(scan: &Scan<'_>, index: &'a [IndexEntry]) -> Vec<(blake3::Hash, Vec<&'a IndexEntry>)> {
     let min = scan.opts.duplicate_min_bytes.max(1);
-    // 1. By size, one entry per (device, inode).
+    // 1. By size, one entry per file: a hard link is another name for it, not a copy. Only
+    //    files that share their size with another are asked which file they are, because on
+    //    Windows that means opening each one.
     let mut by_len: HashMap<u64, Vec<&IndexEntry>> = HashMap::new();
-    let mut inodes: HashSet<(u64, u64)> = HashSet::new();
     for e in index {
         if e.stat.len < min || e.stat.is_symlink || !e.stat.is_file {
             continue;
         }
-        if let Some(id) = e.stat.dev_ino
-            && !inodes.insert(id)
-        {
-            continue;
-        }
         by_len.entry(e.stat.len).or_default().push(e);
     }
-    let candidates: Vec<Vec<&IndexEntry>> = by_len.into_values().filter(|v| v.len() > 1).collect();
+    let mut seen: HashSet<(u64, u64)> = HashSet::new();
+    let candidates: Vec<Vec<&IndexEntry>> = by_len
+        .into_values()
+        .filter(|v| v.len() > 1)
+        .map(|mut v| {
+            v.retain(|e| fsinfo::file_id(&e.path, &e.stat).is_none_or(|id| seen.insert(id)));
+            v
+        })
+        .filter(|v| v.len() > 1)
+        .collect();
 
     // 2. Partial hash, 3. full hash, in parallel per size bucket.
     let mut sets: Vec<(blake3::Hash, Vec<&IndexEntry>)> = candidates

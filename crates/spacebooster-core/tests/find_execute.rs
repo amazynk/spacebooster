@@ -131,11 +131,12 @@ fn keep_online_only_runs_the_provider_command() {
     let c = fixtures::cloud(&fs);
     let r = run(&fs, FakeRunner::new(), fixture_options());
     let (_, f) = finding(&r, &c.big_local).unwrap();
-    let line = format!("attrib +U -P {}", c.big_local.display());
+    // The path as the search found it: on Windows the fixture's own spelling mixes separators.
+    let line = format!("attrib +U -P {}", f.path.display());
     let fake = std::sync::Arc::new(FakeRunner::new().respond(&line, CmdOutput::default()));
     let ctx = spacebooster_core::find::FindContext::new(fs.layout.clone(), fake.clone());
     let rep = execute(&ctx, &[f], &ExecOptions::default()).unwrap();
-    assert!(matches!(rep.outcomes[0].status, ExecStatus::Done { .. }));
+    assert!(matches!(rep.outcomes[0].status, ExecStatus::Done { .. }), "{:?}", rep.outcomes[0].status);
     assert_eq!(fake.call_lines(), vec![line]);
     assert!(c.big_local.exists(), "nothing is deleted");
 }

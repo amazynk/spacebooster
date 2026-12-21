@@ -5156,6 +5156,7 @@ dependencies = [
  "toml",
  "trash",
  "walkdir",
+ "winapi-util",
 ]
 
 [[package]]

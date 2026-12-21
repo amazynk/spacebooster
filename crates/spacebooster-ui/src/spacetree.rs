@@ -803,8 +803,9 @@ mod tests {
         let root = dir.path();
         write(&root.join("big/movie.mkv"), 2 << 20);
         write(&root.join("big/tiny/a.txt"), 300);
+        // Whole blocks, so the folder is as big where sizes are lengths (Windows).
         for i in 0..40 {
-            write(&root.join(format!("big/crumbs/{i}.txt")), 100);
+            write(&root.join(format!("big/crumbs/{i}.txt")), 4096);
         }
         let opts = Opts { limits: Limits::default(), now: 5, ..Opts::default() };
         let tree = scan_parts(root, &opts, &AtomicBool::new(false), &Progress::default(), &mut |_| {})

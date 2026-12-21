@@ -93,6 +93,47 @@ fn secs(t: std::io::Result<SystemTime>) -> Option<i64> {
     }
 }
 
+/// Open a file to read its content without that counting as a use of it.
+///
+/// Linux records a read as the file's last access, so every file a scan hashed would look
+/// used today in the next one. A file's owner may ask for the read to go unrecorded; for
+/// anyone else's file the plain open is all there is.
+#[cfg(target_os = "linux")]
+pub fn open_unnoticed(path: &Path) -> std::io::Result<std::fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let no_atime = i32::try_from(rustix::fs::OFlags::NOATIME.bits()).unwrap_or(0);
+    std::fs::File::options()
+        .read(true)
+        .custom_flags(no_atime)
+        .open(path)
+        .or_else(|_| std::fs::File::open(path))
+}
+
+/// Open a file to read its content without that counting as a use of it.
+#[cfg(not(target_os = "linux"))]
+pub fn open_unnoticed(path: &Path) -> std::io::Result<std::fs::File> {
+    std::fs::File::open(path)
+}
+
+/// What names one file on its drive, so two hard links to it count once: `stat`'s device and
+/// inode on Unix, and on Windows (where that needs the file opened) its volume and file index.
+#[cfg(not(windows))]
+pub fn file_id(_path: &Path, stat: &FileStat) -> Option<(u64, u64)> {
+    stat.dev_ino
+}
+
+/// What names one file on its drive, so two hard links to it count once: `stat`'s device and
+/// inode on Unix, and on Windows (where that needs the file opened) its volume and file index.
+#[cfg(windows)]
+pub fn file_id(path: &Path, stat: &FileStat) -> Option<(u64, u64)> {
+    if !stat.is_file {
+        return None;
+    }
+    let handle = winapi_util::Handle::from_path_any(path).ok()?;
+    let info = winapi_util::file::information(&handle).ok()?;
+    Some((info.volume_serial_number(), info.file_index()))
+}
+
 /// Facts from `symlink_metadata`-style metadata.
 pub fn stat_of(meta: &Metadata) -> FileStat {
     let ft = meta.file_type();

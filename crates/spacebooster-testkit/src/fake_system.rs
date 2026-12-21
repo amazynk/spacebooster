@@ -579,8 +579,9 @@ pub mod fixtures {
             TargetOs::Linux => fs.home().join("Dropbox"),
         };
         let big_local = fs.file(&root.join("Videos/wedding.mov"), 2 * MIB);
-        // Online-only on Linux: content but no blocks, inside a cloud folder.
-        let placeholder = (fs.os() == TargetOs::Linux).then(|| {
+        // Online-only on Linux: content but no blocks, inside a cloud folder. Only a Unix host
+        // can make one: elsewhere a file's size on disk is its length.
+        let placeholder = (fs.os() == TargetOs::Linux && cfg!(unix)).then(|| {
             let p = root.join("Archive/raw-footage.mov");
             fs.mkdir(&root.join("Archive"));
             if let Ok(f) = std::fs::File::create(&p) {

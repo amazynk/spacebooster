@@ -41,9 +41,12 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   test:
-    # macOS is the released system. Some tests still fail on Linux and Windows.
-    name: test (macos)
-    runs-on: macos-latest
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - id: toolchain
@@ -55,6 +58,9 @@ jobs:
           components: rustfmt, clippy, rust-src
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
+      # The app's sound (cpal) builds against ALSA on Linux, and its text against fontconfig.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libfontconfig1-dev
       # Slint's debug info lets the accessibility tests query the element tree.
       - name: Test
         run: cargo test --workspace --no-fail-fast

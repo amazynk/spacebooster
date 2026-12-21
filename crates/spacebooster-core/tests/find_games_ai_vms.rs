@@ -38,6 +38,11 @@ fn manifest(fs: &FakeSystem, apps: &Path, id: &str, name: &str, dir: &str, last_
     fs.file(&apps.join("common").join(dir).join("game.pak"), 64 * 1024);
 }
 
+/// A path as Steam writes it in its files: each backslash doubled.
+fn vdf(path: &Path) -> String {
+    path.display().to_string().replace('\\', "\\\\")
+}
+
 #[test]
 fn steam_games_from_every_library_by_last_played() {
     let fs = FakeSystem::new(TargetOs::Linux);
@@ -47,8 +52,8 @@ fn steam_games_from_every_library_by_last_played() {
         &root.join("steamapps/libraryfolders.vdf"),
         format!(
             "\"libraryfolders\"\n{{\n\"0\" {{ \"path\" \"{}\" }}\n\"1\" {{ \"path\" \"{}\" }}\n}}\n",
-            root.display(),
-            other.display()
+            vdf(&root),
+            vdf(&other)
         )
         .as_bytes(),
     );
